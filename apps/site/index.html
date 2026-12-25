@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EngiMCP: engineering tools for Claude and your computer</title>
   <meta name="description" content="Civil, mechanical, fluids, electrical, control and maths tools for engineers. Add them to Claude with one address, or download the free Windows app.">
-  <meta name="theme-color" content="#a9d8f5">
+  <meta name="theme-color" content="#0a1330">
   <meta property="og:title" content="EngiMCP: Engineering Without Boundaries">
   <meta property="og:description" content="Civil, mechanical, fluids, electrical, control and maths tools for Claude and your computer. Free and open source.">
   <meta property="og:type" content="website">
@@ -18,6 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
 <header><div class="wrap">
   <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
   <nav aria-label="Main"><ul>
@@ -30,49 +31,51 @@
 <div id="stage">
   <picture><source srcset="/poster-tall.webp" media="(max-aspect-ratio: 1/1)"><img class="poster" src="/poster.webp" alt="" width="1600" height="1000"></picture>
   <canvas id="model" role="img" aria-label="A miniature engineering site: a truss bridge with a lorry, a building with a crane, gears, tanks and pipes, wind turbines, a circuit board and a robot arm"></canvas>
-  <div class="veil"></div>
+</div>
   <div class="panels">
-    <div class="panel hero"><div class="wrap"><div class="copy">
+    <div class="panel hero" data-stop><div class="wrap"><div class="copy">
       <h1>Engineering Without Boundaries</h1>
       <p class="lead">One toolbox for civil, mechanical, fluids, electrical and control engineering. Use it inside Claude, or on your own computer.</p>
       <div class="actions"><a class="button" href="#connect">Add to Claude</a><a class="button quiet" href="#download">Download for Windows</a></div>
     </div></div></div>
-    <div class="panel civil"><div class="wrap"><div class="copy">
+    <div class="panel civil" data-stop><div class="wrap"><div class="copy">
       <h2>Civil and structural</h2>
       <p>Beams, frames, trusses, columns, concrete, foundations and channels. Drive the 20 tonne lorry over the bridge. The model bends more than a real one would, so you can see it.</p>
       <div class="tryit"><div><label for="lorry">Lorry position <output id="lorry-out" for="lorry"></output></label><input id="lorry" type="range" min="0.5" max="19.5" step="0.5" value="8"></div><div aria-live="polite"><p class="what">Largest bending moment</p><output class="big" id="moment"></output><p id="moment-note"></p></div></div>
     </div></div></div>
-    <div class="panel mechanical"><div class="wrap"><div class="copy">
+    <div class="panel mechanical" data-stop><div class="wrap"><div class="copy">
       <h2>Mechanical</h2>
       <p>Stress, shafts, fatigue, springs, gears, bolts, pressure vessels and vibration. Change the small gear and watch the torque.</p>
       <div class="tryit"><div><label for="teeth">Teeth on the small gear <output id="teeth-out" for="teeth"></output></label><input id="teeth" type="range" min="12" max="36" step="1" value="16"></div><div aria-live="polite"><p class="what">Torque on the big gear</p><output class="big" id="torque"></output><p id="torque-note"></p></div></div>
     </div></div></div>
-    <div class="panel fluids"><div class="wrap"><div class="copy">
+    <div class="panel fluids" data-stop><div class="wrap"><div class="copy">
       <h2>Fluids, heat and process</h2>
       <p>Pipes and pumps, heat loss, heat exchangers, high-speed gas and chemical reactors. Turn up the flow.</p>
       <div class="tryit"><div><label for="flow">Water flow <output id="flow-out" for="flow"></output></label><input id="flow" type="range" min="2" max="20" step="1" value="10"></div><div aria-live="polite"><p class="what">Pressure lost in 200 m of pipe</p><output class="big" id="pressure"></output><p id="pressure-note"></p></div></div>
     </div></div></div>
-    <div class="panel electronics"><div class="wrap"><div class="copy">
+    <div class="panel electronics" data-stop><div class="wrap"><div class="copy">
       <h2>Electrical and electronics</h2>
       <p>Circuit design and analysis, with real simulation in ngspice. The LED and the resistor bands follow the sliders.</p>
       <div class="tryit"><div><label for="volts">Supply <output id="volts-out" for="volts"></output></label><input id="volts" type="range" min="3" max="24" step="1" value="12"></div><div><label for="current">LED current <output id="current-out" for="current"></output></label><input id="current" type="range" min="2" max="30" step="1" value="20"></div><div aria-live="polite"><p class="what">Series resistor</p><output class="big" id="ohms"></output><p id="ohms-note"></p></div></div>
     </div></div></div>
-    <div class="panel robotics"><div class="wrap"><div class="copy">
+    <div class="panel robotics" data-stop><div class="wrap"><div class="copy">
       <h2>Control and robotics</h2>
       <p>Stability, PID feedback and step response, and robot arm motion. Move the gripper, and the maths finds the joint angles.</p>
       <div class="tryit"><div><label for="reach">Reach <output id="reach-out" for="reach"></output></label><input id="reach" type="range" min="0" max="100" step="1" value="60"></div><div><label for="height">Height <output id="height-out" for="height"></output></label><input id="height" type="range" min="0" max="100" step="1" value="35"></div><div aria-live="polite"><p class="what">Shoulder and elbow</p><output class="big" id="angles"></output><p id="angles-note">Worked out from the arm’s two link lengths</p></div></div>
     </div></div></div>
   </div>
-</div>
 
-<section id="download"><div class="wrap">
+
+<div class="strip" aria-hidden="true"><ul><li>Beams</li><li>Frames and trusses</li><li>Columns</li><li>Concrete</li><li>Footings</li><li>Channels</li><li>Shafts</li><li>Gears</li><li>Bolts</li><li>Springs</li><li>Fatigue</li><li>Vibration</li><li>Pressure vessels</li><li>Pipe flow</li><li>Heat exchangers</li><li>Reactors</li><li>Circuits</li><li>ngspice</li><li>PID control</li><li>Robot arms</li><li>Firmware</li><li>Matrices</li><li>Calculus</li></ul><ul><li>Beams</li><li>Frames and trusses</li><li>Columns</li><li>Concrete</li><li>Footings</li><li>Channels</li><li>Shafts</li><li>Gears</li><li>Bolts</li><li>Springs</li><li>Fatigue</li><li>Vibration</li><li>Pressure vessels</li><li>Pipe flow</li><li>Heat exchangers</li><li>Reactors</li><li>Circuits</li><li>ngspice</li><li>PID control</li><li>Robot arms</li><li>Firmware</li><li>Matrices</li><li>Calculus</li></ul></div>
+
+<section id="download" data-stop><div class="wrap"><div class="slab">
   <h2>Use it on your Windows computer</h2>
   <p>The desktop app has every tool, works offline, and keeps your projects and files with you. It can also give its tools to Claude Desktop. It is free.</p>
   <div class="actions"><a class="button" href="https://github.com/oluyemi30/engimcp/releases/latest/download/EngiMCP-win-x64.exe">Download for Windows</a></div>
   <p class="fine">For Windows 10 or 11. <strong>Windows will show a warning the first time,</strong> because the app has no paid security certificate yet. Choose More info, then Run anyway. Circuit simulation also needs <a href="https://ngspice.sourceforge.io/download.html">ngspice</a>.</p>
-</div></section>
+</div></div></section>
 
-<section id="connect"><div class="wrap">
+<section id="connect" data-stop><div class="wrap"><div class="slab wide">
   <h2>Or add it to Claude in a minute</h2>
   <p>Copy this address. There is no account to create.</p>
   <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button class="button" data-copy="#address">Copy address</button></div>
@@ -94,23 +97,23 @@
     <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button class="button" data-copy="#cc">Copy</button></div>
   </div>
   <p class="fine">The address gives Claude 39 calculation tools. It does not save what you send. Like any website, its hosting provider handles your requests, so use the desktop app for confidential work.</p>
-</div></section>
+</div></div></section>
 
-<section id="how"><div class="wrap split">
+<section id="how" data-stop><div class="wrap"><div class="slab right">
   <div><h2>Ask in plain words. Get an answer you can check.</h2><p>A language model writes a convincing answer whether or not the numbers are right. EngiMCP does the working instead, and shows what it relied on.</p></div>
   <div class="talk">
     <p class="ask">A 6 m steel beam rests on both ends and carries 4 kN/m. What is the largest bending moment?</p>
     <p class="did">Claude calls EngiMCP’s beam tool</p>
     <div class="sheet">
       <svg viewBox="0 0 600 150" role="img" aria-label="Bending moment diagram, zero at both ends and largest in the middle"><path class="grid" d="M20 20h560M160 20v110M300 20v110M440 20v110"/><path class="fill" d="M20 20Q300 240 580 20z"/><path class="curve" pathLength="1" d="M20 20Q300 240 580 20"/></svg>
-      <p class="value">Largest sagging moment<strong>18 kN·m</strong></p>
+      <p class="value">Largest sagging moment<strong data-count="18" data-tail=" kN·m">18 kN·m</strong></p>
       <dl class="rows"><dt>Where</dt><dd>3 m from the end</dd><dt>Reactions</dt><dd>12 kN at each support</dd><dt>Assumes</dt><dd>Small deflections, and no self-weight</dd><dt>Warning</dt><dd>Compare it with the resistance in your design code</dd></dl>
       <dl class="title"><div><dt>Origin</dt><dd>Calculated</dd></div><div><dt>Checks</dt><dd>3 passed</dd></div><div><dt>Hardware test</dt><dd>None</dd></div></dl>
     </div>
   </div>
-</div></section>
+</div></div></section>
 
-<section id="fields"><div class="wrap">
+<section id="fields" data-stop><div class="wrap">
   <h2>Works today</h2>
   <ul class="fields">
     <li class="maths"><svg viewBox="0 0 84 84" aria-hidden="true" class="draw"><path d="M8 40c10-44 18-44 26 0s16 40 26-6 14-20 18-14"/><path class="faint" d="M4 40h76M8 8v64"/></svg><h3>Mathematics</h3><p>Units, algebra, calculus, equations, matrices, numerical methods</p></li>
@@ -134,33 +137,33 @@
   </div>
 </div></section>
 
-<section id="flows"><div class="wrap split">
-  <div><h2>One form. The whole job. A report at the end.</h2><p>A workflow runs the tools in order and passes each answer to the next step. If a check fails, it stops there and tells you. Then print the report or save it as a PDF.</p>
-    <div class="actions"><a class="button" href="#download">Get the desktop app</a></div></div>
+<section id="flows" data-stop><div class="wrap"><div class="slab">
+  <h2>One form. The whole job. A report at the end.</h2><p>A workflow runs the tools in order and passes each answer to the next step. If a check fails, it stops there and tells you. Then print the report or save it as a PDF.</p>
   <ol class="flow">
     <li><h3>Concrete beam</h3><p>Loads, then moment and shear, then bending and shear strength to ACI 318-19</p></li>
     <li><h3>Motor shaft</h3><p>Torque, then bending, then a diameter, then a fatigue check</p></li>
     <li><h3>LED circuit</h3><p>Resistor, then a simulation in ngspice, then a schematic</p></li>
   </ol>
-</div></section>
+  <div class="actions"><a class="button" href="#download">Get the desktop app</a></div>
+</div></div></section>
 
-<section id="more"><div class="wrap">
+<section id="more" data-stop><div class="wrap"><div class="slab">
   <h2>Need a tool that we do not have?</h2>
   <p>FreeCAD, KiCad, ROS, Jupyter and more have MCP servers of their own. The Hub shows what each one can reach, and gives you the settings for Claude, Cursor, VS Code or Codex.</p>
   <div class="actions"><a class="button" href="/hub/">Open the MCP Hub</a></div>
-</div></section>
+</div></div></section>
 
-<section id="safety"><div class="wrap">
+<section id="safety" data-stop><div class="wrap"><div class="slab">
   <h2>Built to be doubted</h2>
   <ul class="three">
     <li><h3>It shows its working</h3><p>Results list their method, assumptions, warnings and the checks that ran.</p></li>
     <li><h3>It is not a sign-off</h3><p>Nothing here is tested on real hardware or approved to a design code. A qualified engineer still has to review the design.</p></li>
     <li><h3>It asks before it writes</h3><p>The hosted version cannot write files or run commands. On your computer, making a file waits for your approval.</p></li>
   </ul>
-</div></section>
+</div></div></section>
 </main>
 
-<footer><div class="wrap">
+<footer data-stop><div class="wrap">
   <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
   <p>Version 0.3 is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
   <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p>

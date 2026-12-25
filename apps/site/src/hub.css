@@ -1,24 +1,29 @@
 .hub header { position: sticky; top: 0; }
 .hub main:focus, .hub h1:focus { outline: none; }
-.hubtop { background: var(--yellow); padding: clamp(3.5rem, 8vw, 6.5rem) 0 3rem; }
+.hubtop { position: relative; overflow: hidden; background: linear-gradient(#0b1440, #3a2458 78%, #6b3350); padding: clamp(4.5rem, 10vw, 8rem) 0 3rem; }
+.hubtop .wrap { position: relative; } #hub3d { position: absolute; right: -4%; top: 0; width: min(64%, 62rem); height: 100%; }
+.hub section { min-height: 0; display: block; }
 .hub h1 { font-size: clamp(2.9rem, 6.4vw, 5.6rem); max-width: 15ch; }
 .hubtop .lead { max-width: 46ch; }
 #search { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.25rem; } #search > div { flex: 1 1 14rem; } #search .grow { flex: 3 1 20rem; }
-.hub :is(input[type=search], input[type=text], select) { width: 100%; min-height: 3.25rem; margin-top: .35rem; padding: 0 .9rem; font: inherit; color: var(--ink); background: var(--white); border: 2px solid var(--ink); border-radius: 6px; }
-.hub section.results { background: var(--pale); padding: 3.5rem 0 5rem; } .results h2, #server h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+.hub :is(input[type=search], input[type=text], select) { width: 100%; min-height: 3.25rem; margin-top: .35rem; padding: 0 .9rem; font: inherit; color: var(--text); background: rgb(7 13 32 / .88); border: 1px solid rgb(150 178 255 / .5); border-radius: 6px; }
+.hub section.results { background: var(--night); padding: 3.5rem 0 5rem; } .results h2, #server h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
 .servers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
-.servers a { display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.25rem; background: var(--white); border: 2px solid transparent; border-radius: 6px; text-decoration: none; } .servers a:hover { border-color: var(--ink); }
+.servers a { display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.25rem; background: radial-gradient(20rem circle at var(--x, 50%) var(--y, -40%), rgb(255 160 80 / .2), transparent 70%), #0e1836; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; transition: transform .25s ease-out, border-color .25s; } .servers a:hover { border-color: var(--orange); }
 .servers .top { display: flex; justify-content: space-between; align-items: start; gap: .75rem; } .servers strong { font: 600 1.5rem/1.1 "Barlow Semi Condensed", Barlow, sans-serif; overflow-wrap: anywhere; }
-.servers .by { margin-top: auto; color: var(--steel); font-size: 1.0625rem; }
-.badge { flex: none; border: 2px solid var(--steel); color: var(--steel); border-radius: 99px; padding: 0 .65rem; font-size: 1rem; font-weight: 500; line-height: 1.6; } .badge.official { border-color: var(--ink); background: var(--ink); color: var(--white); } .badge.verified { border-color: var(--blue); color: var(--blue); }
-#submit { background: var(--sky); } #submit h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+.servers .by { margin-top: auto; color: var(--soft); font-size: 1.0625rem; }
+.badge { flex: none; border: 2px solid var(--soft); color: var(--soft); border-radius: 99px; padding: 0 .65rem; font-size: 1rem; font-weight: 500; line-height: 1.6; } .badge.official { border-color: var(--orange); background: var(--orange); color: #160a05; } .badge.verified { border-color: var(--blue); color: var(--blue); }
+#submit { background: linear-gradient(var(--night), #1a1a48); } #submit h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 #server { padding: 3rem 0 6rem; display: grid; gap: 2.5rem; } #server[hidden] { display: none; }
 #server > * { min-width: 0; } #server .lead { margin-top: -1.25rem; max-width: 50ch; }
-.before { border: 3px solid var(--ink); padding: 1.5rem; } .before .badge { margin-right: .4rem; white-space: nowrap; } .before ul, .do { padding-left: 1.4rem; margin-top: .75rem; } .before ul { list-style: disc; } .before li, .do li { max-width: 62ch; } .warn { font-weight: 500; color: #a02a06; }
-.connect { background: var(--white); padding: clamp(1.25rem, 3vw, 2.25rem); } .do { list-style: decimal; } .do li + li { margin-top: .3rem; } .do li { overflow-wrap: anywhere; }
+.before { border: 2px solid var(--lamp); padding: 1.5rem; } .before .badge { margin-right: .4rem; white-space: nowrap; } .before ul, .do { padding-left: 1.4rem; margin-top: .75rem; } .before ul { list-style: disc; } .before li, .do li { max-width: 62ch; } .warn { font-weight: 500; color: var(--lamp); }
+.connect { background: #0e1836; border: 1px solid var(--line); border-radius: 6px; padding: clamp(1.25rem, 3vw, 2.25rem); } .do { list-style: decimal; } .do li + li { margin-top: .3rem; } .do li { overflow-wrap: anywhere; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1.25rem 0; }
-.connect .command pre { font: 500 1rem/1.5 ui-monospace, Consolas, monospace; max-height: 26rem; overflow: auto; min-width: 0; } .connect .what { margin-top: 1.5rem; overflow-wrap: anywhere; } .note { border-left: 6px solid var(--orange); background: var(--pale); padding: 1rem 1.25rem; }
+.connect .command pre { font: 500 1rem/1.5 ui-monospace, Consolas, monospace; max-height: 26rem; overflow: auto; min-width: 0; } .connect .what { margin-top: 1.5rem; overflow-wrap: anywhere; } .note { border-left: 6px solid var(--orange); background: rgb(255 106 58 / .12); padding: 1rem 1.25rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; } .facts > div { min-width: 0; }
-.facts dl { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .35rem 1rem; margin: 1rem 0; } .facts dt { color: var(--steel); } .facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts dl { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .35rem 1rem; margin: 1rem 0; } .facts dt { color: var(--soft); } .facts dd { margin: 0; overflow-wrap: anywhere; }
 .tools { columns: 14rem; margin-top: 1rem; max-height: 26rem; overflow: auto; } .tools li { break-inside: avoid; overflow-wrap: anywhere; }
 #explore[hidden] { display: none; }
+@media (max-width: 60rem) { #hub3d { right: 0; width: 100%; height: 21rem; top: 3.5rem; } .hubtop { padding-top: 24rem; } }
+@media (prefers-reduced-motion: no-preference) { .servers li { animation: arrive .6s calc(min(var(--i, 0), 12) * 45ms) cubic-bezier(.16, 1, .3, 1) both; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(34px); } }

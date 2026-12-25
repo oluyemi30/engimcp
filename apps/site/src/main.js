@@ -81,14 +81,40 @@ for (const list of $$("[role=tablist]")) {
   });
 }
 
+// --- Motion. All of it is off for people who ask for less, and nothing is hidden without JavaScript. ---
+if (!still) {
+  document.documentElement.classList.add("moves");
+  // Headlines rise word by word.
+  for (const title of $$("h1, h2")) {
+    const words = title.textContent.trim().split(/\s+/); title.setAttribute("aria-label", title.textContent.trim());
+    title.replaceChildren(...words.flatMap((w, i) => { const outer = document.createElement("span"), inner = document.createElement("span"); outer.className = "word"; outer.setAttribute("aria-hidden", "true"); inner.textContent = w; inner.style.setProperty("--i", i); outer.append(inner); return i ? [" ", outer] : [outer]; }));
+  }
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); if (e.target.dataset.count) count(e.target); } }), { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
+  for (const group of $$(".copy, .slab, .fields, .plans, .flow, .steps, .three, .talk")) [...group.children].forEach((child, i) => { if (!child.matches("h1, h2")) { child.classList.add("rise"); child.style.setProperty("--i", i % 9); } seen.observe(child); });
+  $$("h1, h2, [data-count], .sheet svg").forEach((x) => seen.observe(x));
+  const count = (node) => { const to = +node.dataset.count, tail = node.dataset.tail ?? "", began = performance.now(); (function step(now) { const u = Math.min(1, (now - began) / 1300), v = to * (1 - (1 - u) ** 4); node.textContent = `${Math.round(v)}${tail}`; if (u < 1) requestAnimationFrame(step); })(began); };
+  // Cards lean towards the pointer.
+  if (matchMedia("(pointer: fine)").matches) for (const card of $$(".fields li, .flow li, .three li")) {
+    card.addEventListener("pointermove", (e) => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; card.style.transform = `perspective(700px) rotateX(${-y * 12}deg) rotateY(${x * 14}deg) translateZ(14px)`; card.style.setProperty("--x", `${(x + 0.5) * 100}%`); card.style.setProperty("--y", `${(y + 0.5) * 100}%`); });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  }
+  const bar = $("#progress"), progress = () => { bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`; };
+  addEventListener("scroll", progress, { passive: true }); progress();
+}
+
 // --- 3D model ---
 async function start() {
-  const canvas = $("#model"), stage = $("#stage"), small = innerWidth < 760;
+  const canvas = $("#model"), small = innerWidth < 760, stops = $$("[data-stop]");
   await Promise.all(['600 40px "Barlow Semi Condensed"', "500 40px Barlow"].map((f) => document.fonts.load(f)));
   const { createScene } = await import("./scene.js");
   const model = (scene.current = createScene(canvas, { small, still }));
-  const scroll = () => { const r = stage.getBoundingClientRect(); model.scrollTo(Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * (model.panels - 1)); redraw(); };
-  if (still) redraw = () => requestAnimationFrame(() => model.render(3, 0.1));
+  // The camera moves on while the edge between two parts crosses the window, and holds still inside a long part.
+  const scroll = () => {
+    const h = innerHeight; let at = 0;
+    for (const stop of stops.slice(1)) at += Math.max(0, Math.min(1, (h * 0.92 - stop.getBoundingClientRect().top) / (h * 0.8)));
+    model.scrollTo(at); redraw();
+  };
+  if (still) redraw = model.changed = () => requestAnimationFrame(() => model.render(3, 0.1));
   new ResizeObserver(() => { model.resize(canvas.clientWidth, canvas.clientHeight); scroll(); }).observe(canvas); addEventListener("scroll", scroll, { passive: true });
   if (matchMedia("(pointer: fine)").matches && !still) addEventListener("pointermove", (e) => model.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
   model.resize(canvas.clientWidth, canvas.clientHeight); scroll(); model.jump(); refresh();
@@ -97,9 +123,10 @@ async function start() {
   let frames = 0, since = last, canSave = true;
   const loop = (now) => {
     if (++frames === 40) { if (canSave && (now - since) / 40 > 24) canSave = model.lighter(); frames = 0; since = now; }
-    model.render(now / 1000, Math.min((now - last) / 1000, 0.1)); last = now; frame = requestAnimationFrame(loop);
+    model.render(now / 1000, Math.max(0, Math.min((now - last) / 1000, 0.1)) /* the first frame can be stamped before "last" */); last = now; frame = requestAnimationFrame(loop);
   };
   model.render(last / 1000, 0.1); canvas.classList.add("ready");
-  if (!still) new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) { last = since = performance.now(); frames = 0; frame = requestAnimationFrame(loop); } }).observe(stage);
+  if (!still) frame = requestAnimationFrame(loop);
+  document.addEventListener("visibilitychange", () => { cancelAnimationFrame(frame); if (!still && !document.hidden) { last = since = performance.now(); frames = 0; frame = requestAnimationFrame(loop); } });
 }
 start().catch(() => { scene.current = null; document.documentElement.classList.add("no-3d"); });

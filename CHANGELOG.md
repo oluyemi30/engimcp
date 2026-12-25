@@ -1,5 +1,12 @@
 # Changelog
 
+## Website, December 2026
+
+- One 3D world behind the whole page, from sunset into night, with traffic, boats, drones, welding, a
+  computer that shows Studio and a model of the MCP Hub. The Hub page has the model too.
+- Headlines, cards and numbers move. All motion stops for people who ask their device for less.
+- Fixed: the scene could stop on its first frame.
+
 ## 0.3.0, December 2026
 
 ### Added
