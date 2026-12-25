@@ -1,29 +1,33 @@
-.hub header { position: sticky; top: 0; }
+.hub { padding-top: 4.75rem; }
 .hub main:focus, .hub h1:focus { outline: none; }
-.hubtop { position: relative; overflow: hidden; background: linear-gradient(#0b1440, #3a2458 78%, #6b3350); padding: clamp(4.5rem, 10vw, 8rem) 0 3rem; }
-.hubtop .wrap { position: relative; } #hub3d { position: absolute; right: -4%; top: 0; width: min(64%, 62rem); height: 100%; }
+/* The robot stands on the right of the picture, and its bare wall carries the words */
+.hubtop { position: relative; display: grid; align-items: end; min-height: min(52vw, 41rem); padding: clamp(3rem, 6vw, 5rem) 0 2.5rem; background: var(--concrete); }
+.hubtop .film { position: absolute; inset: 0; height: 100%; min-height: 0; --fy: .42; } .hubtop .wrap { position: relative; pointer-events: none; } .hubtop .wrap > * { pointer-events: auto; }
 .hub section { min-height: 0; display: block; }
-.hub h1 { font-size: clamp(2.9rem, 6.4vw, 5.6rem); max-width: 15ch; }
-.hubtop .lead { max-width: 46ch; }
-#search { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.25rem; } #search > div { flex: 1 1 14rem; } #search .grow { flex: 3 1 20rem; }
-.hub :is(input[type=search], input[type=text], select) { width: 100%; min-height: 3.25rem; margin-top: .35rem; padding: 0 .9rem; font: inherit; color: var(--text); background: rgb(7 13 32 / .88); border: 1px solid rgb(150 178 255 / .5); border-radius: 6px; }
-.hub section.results { background: var(--night); padding: 3.5rem 0 5rem; } .results h2, #server h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
-.servers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
-.servers a { display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.25rem; background: radial-gradient(20rem circle at var(--x, 50%) var(--y, -40%), rgb(255 160 80 / .2), transparent 70%), #0e1836; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; transition: transform .25s ease-out, border-color .25s; } .servers a:hover { border-color: var(--orange); }
+.hub h1 { font-size: clamp(2.9rem, 5.3vw, 5.2rem); max-width: 12ch; }
+.hubtop .lead { max-width: min(38ch, 40vw); margin-top: 1.25rem; }
+#search { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.25rem; padding: 1.25rem; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 24px 40px -28px rgb(19 35 58 / .5); } #search > div { flex: 1 1 14rem; } #search .grow { flex: 3 1 20rem; }
+.hub :is(input[type=search], input[type=text], select) { width: 100%; min-height: 3.25rem; margin-top: .35rem; padding: 0 .9rem; font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid #75838f; border-radius: 6px; transition: border-color .15s; } .hub :is(input[type=search], input[type=text], select):focus { border-color: var(--blue); }
+.hub section.results { padding: 3.5rem 0 5rem; } .results h2, #server h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+/* A catalogue, ruled like a parts list */
+.servers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); column-gap: 2.5rem; margin: 1.5rem 0; }
+.servers a { position: relative; display: flex; flex-direction: column; gap: .5rem; height: 100%; padding: 1.35rem 0 1.5rem; border-top: 1.5px solid var(--ink); text-decoration: none; }
+.servers a::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 4px; background: var(--orange); transform: scaleX(0); transform-origin: 0; transition: transform .3s var(--out); }
+.servers a:active { background: var(--concrete); }
+@media (hover: hover) and (pointer: fine) { .servers a:hover::before { transform: none; } .servers a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
 .servers .top { display: flex; justify-content: space-between; align-items: start; gap: .75rem; } .servers strong { font: 600 1.5rem/1.1 "Barlow Semi Condensed", Barlow, sans-serif; overflow-wrap: anywhere; }
 .servers .by { margin-top: auto; color: var(--soft); font-size: 1.0625rem; }
-.badge { flex: none; border: 2px solid var(--soft); color: var(--soft); border-radius: 99px; padding: 0 .65rem; font-size: 1rem; font-weight: 500; line-height: 1.6; } .badge.official { border-color: var(--orange); background: var(--orange); color: #160a05; } .badge.verified { border-color: var(--blue); color: var(--blue); }
-#submit { background: linear-gradient(var(--night), #1a1a48); } #submit h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+.badge { flex: none; border: 1.5px solid #75838f; color: var(--soft); border-radius: 4px; padding: 0 .55rem; font-size: 1rem; font-weight: 500; line-height: 1.6; } .badge.official { border-color: var(--ink); background: var(--ink); color: #fff; } .badge.verified { border-color: var(--blue); color: var(--blue); }
+#submit { background: var(--concrete); } #submit h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 #server { padding: 3rem 0 6rem; display: grid; gap: 2.5rem; } #server[hidden] { display: none; }
 #server > * { min-width: 0; } #server .lead { margin-top: -1.25rem; max-width: 50ch; }
-.before { border: 2px solid var(--lamp); padding: 1.5rem; } .before .badge { margin-right: .4rem; white-space: nowrap; } .before ul, .do { padding-left: 1.4rem; margin-top: .75rem; } .before ul { list-style: disc; } .before li, .do li { max-width: 62ch; } .warn { font-weight: 500; color: var(--lamp); }
-.connect { background: #0e1836; border: 1px solid var(--line); border-radius: 6px; padding: clamp(1.25rem, 3vw, 2.25rem); } .do { list-style: decimal; } .do li + li { margin-top: .3rem; } .do li { overflow-wrap: anywhere; }
+.before { border: 1.5px solid var(--ink); background: var(--paper); padding: 1.5rem; } .before .badge { margin-right: .4rem; white-space: nowrap; } .before ul, .do { padding-left: 1.4rem; margin-top: .75rem; } .before ul { list-style: disc; } .before li, .do li { max-width: 62ch; } .warn { font-weight: 500; color: #a8321a; }
+.connect { background: var(--paper); border-radius: 8px; padding: clamp(1.25rem, 3vw, 2.25rem); } .do { list-style: decimal; } .do li + li { margin-top: .3rem; } .do li { overflow-wrap: anywhere; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1.25rem 0; }
-.connect .command pre { font: 500 1rem/1.5 ui-monospace, Consolas, monospace; max-height: 26rem; overflow: auto; min-width: 0; } .connect .what { margin-top: 1.5rem; overflow-wrap: anywhere; } .note { border-left: 6px solid var(--orange); background: rgb(255 106 58 / .12); padding: 1rem 1.25rem; }
+.connect .command pre { font: 500 1rem/1.5 ui-monospace, Consolas, monospace; max-height: 26rem; overflow: auto; min-width: 0; } .connect .what { margin-top: 1.5rem; overflow-wrap: anywhere; } .note { border: 1.5px solid var(--orange); background: rgb(255 106 58 / .1); border-radius: 6px; padding: 1rem 1.25rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; } .facts > div { min-width: 0; }
 .facts dl { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .35rem 1rem; margin: 1rem 0; } .facts dt { color: var(--soft); } .facts dd { margin: 0; overflow-wrap: anywhere; }
 .tools { columns: 14rem; margin-top: 1rem; max-height: 26rem; overflow: auto; } .tools li { break-inside: avoid; overflow-wrap: anywhere; }
 #explore[hidden] { display: none; }
-@media (max-width: 60rem) { #hub3d { right: 0; width: 100%; height: 21rem; top: 3.5rem; } .hubtop { padding-top: 24rem; } }
-@media (prefers-reduced-motion: no-preference) { .servers li { animation: arrive .6s calc(min(var(--i, 0), 12) * 45ms) cubic-bezier(.16, 1, .3, 1) both; } }
-@keyframes arrive { from { opacity: 0; transform: translateY(34px); } }
+@media (max-width: 48rem) { .hubtop { display: flex; flex-direction: column-reverse; min-height: 0; padding: 2.5rem 0 0; background: var(--day); } .hubtop .lead { max-width: none; } .hubtop .film { position: relative; height: 76vw; margin-top: 2rem; } }
+@media (min-width: 48.01rem) { .hub { padding-top: 0; } .hubtop { padding-top: 7.5rem; } #server { padding-top: 7.5rem; } }

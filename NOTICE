@@ -17,5 +17,8 @@ PlatformIO Core, https://github.com/platformio/platformio-core, Apache License 2
   Used as a separate program through its command line. It is not included or installed by EngiMCP. The
   compilers and frameworks that it downloads have their own licenses.
 
+The footage on the website is computer-generated, with Google Gemini and Blender. It shows no real
+project, product or place.
+
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.
