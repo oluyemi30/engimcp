@@ -19,6 +19,19 @@ engineering software, calculations, simulations and hardware through a modular M
 You can use the tools from any MCP client, from the command line, or in EngiMCP Studio, a web
 workspace that runs on your computer.
 
+## Add it to Claude
+
+The hosted server has the mathematics and electronics tools, ngspice included. There is no account.
+
+1. In Claude, open [Customize > Connectors](https://claude.ai/customize/connectors) and choose
+   **Add custom connector**.
+2. Name it EngiMCP and enter `https://engimcp.vercel.app/mcp`. Leave the sign-in fields empty.
+
+For Claude Code: `claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp`
+
+The server does not save what you send, but requests do pass through its hosting provider. Run
+EngiMCP on your own computer for confidential work, projects, history, schematics and KiCad export.
+
 ## Quick start
 
 You need Python 3.11 or later, [uv](https://docs.astral.sh/uv/), and Node.js 22 or later for Studio.
@@ -89,7 +102,8 @@ See [permissions](docs/security/permissions.md) for the model and its limits.
 
 ## Website
 
-The public site is one page in `apps/site`. `npm run build` there copies it and its fonts to `public`.
+The public site is a Vite page in `apps/site`: `npm ci`, then `npm run dev`. It forwards `/mcp` to the
+hosted server, which is built from `Dockerfile.vercel`.
 
 ## Contributing
 
