@@ -343,7 +343,7 @@ def analyze_frame(data: FrameInput, ctx: ToolContext) -> ToolOutput:
             raise InvalidInputError(f"truss member '{m.id}' cannot carry a distributed load")
         t = np.zeros((6, 6))
         for o in (0, 3):
-            t[o:o + 3, o:o + 3] = [[c, s, 0], [-s, c, 0], [0, 0, 1]]
+            t[o:o + 3, o:o + 3] = np.array([[c, s, 0.0], [-s, c, 0.0], [0.0, 0.0, 1.0]])
         at = [3 * index[m.start] + j for j in range(3)] + [3 * index[m.end] + j for j in range(3)]
         k[np.ix_(at, at)] += t.T @ ke @ t
         f[at] += t.T @ fe
