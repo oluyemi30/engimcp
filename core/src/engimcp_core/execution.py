@@ -64,11 +64,12 @@ def describe(exc: ValidationError) -> list[dict[str, Any]]:
 
 class ExecutionManager:
     def __init__(self, database: Database, registry: ModuleRegistry, artifacts: ArtifactStore,
-                 config: Callable[[], Config]) -> None:
+                 config: Callable[[], Config], record: bool = True) -> None:
         self._db = database
         self._registry = registry
         self._artifacts = artifacts
         self._config = config
+        self._record = record
         self._slots = asyncio.Semaphore(MAX_CONCURRENT)
 
     # -- entry points ---------------------------------------------------------------------------
@@ -120,16 +121,20 @@ class ExecutionManager:
                             result=early.model_dump(mode="json") if early else None,
                             started_at=None if early else now(),
                             finished_at=now() if early and early.status == "error" else None)
-        with self._db.session() as session:
-            session.add(row)
-            if early and early.error and early.error.code in ("permission_denied",
-                                                              "approval_required"):
-                record_audit(session, early.error.code, source, tool,
-                             {"execution_id": str(execution_id)})
+        if self._record:
+            self._store(row, early, source)
         if early:
             return early
         assert data is not None  # noqa: S101 - set whenever 'early' is not
         return await self._run(execution_id, project_id, record, spec, data, arguments)
+
+    def _store(self, row: ToolExecution, early: ToolResult | None, source: str) -> None:
+        with self._db.session() as session:
+            session.add(row)
+            if early and early.error and early.error.code in ("permission_denied",
+                                                              "approval_required"):
+                record_audit(session, early.error.code, source, row.tool,
+                             {"execution_id": str(row.id)})
 
     async def approve(self, execution_id: uuid.UUID, actor: str) -> ToolResult:
         with self._db.session() as session:
@@ -281,6 +286,8 @@ class ExecutionManager:
 
     def _finish(self, execution_id: uuid.UUID, result: ToolResult, duration: int,
                 status: str | None = None) -> None:
+        if not self._record:
+            return
         with self._db.session() as session:
             session.execute(update(ToolExecution).where(ToolExecution.id == execution_id).values(
                 status=status or result.status, result=result.model_dump(mode="json"),

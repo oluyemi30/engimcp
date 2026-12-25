@@ -1,0 +1,17 @@
+# The hosted MCP server. See docs/architecture/decisions/0005-hosted-server.md
+FROM python:3.13-slim-trixie AS build
+RUN pip install --no-cache-dir "uv==0.11.*"
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
+WORKDIR /app
+COPY . .
+RUN uv sync --locked --no-dev --no-editable
+
+FROM python:3.13-slim-trixie
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ngspice \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --home-dir /tmp engimcp
+COPY --from=build /app/.venv /app/.venv
+ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 HOME=/tmp
+USER engimcp
+CMD ["python", "-m", "engimcp_api.public"]
