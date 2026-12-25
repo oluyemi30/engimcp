@@ -311,6 +311,8 @@ def calculate_open_channel(data: ChannelInput, ctx: ToolContext) -> ToolOutput:
 
     def flow(y: float) -> float:
         area, wet, _ = shape(y)
+        if not wet:  # a V-shaped channel that is empty
+            return 0.0
         return area ** (5 / 3) / wet ** (2 / 3) * math.sqrt(data.bed_slope) / data.roughness
 
     if data.depth is not None:

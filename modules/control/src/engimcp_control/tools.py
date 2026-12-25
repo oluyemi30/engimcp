@@ -102,8 +102,13 @@ def analyze_control_system(data: LoopInput, ctx: ToolContext) -> ToolOutput:
     open_num, open_den = num, den
     if data.feedback:
         den = _trim(np.polyadd(den, num).tolist(), "closed loop")
-    poles, zeros = np.roots(den), np.roots(num)
+    try:
+        poles, zeros = np.roots(den), np.roots(num)
+    except np.linalg.LinAlgError as exc:
+        raise InvalidInputError("the coefficients are too far apart in size") from exc
     reach = float(np.abs(poles).max()) if poles.size else 1.0
+    if reach > 1e30:  # beyond this the step response exhausts memory instead of failing
+        raise InvalidInputError("the coefficients are too far apart in size")
     stable = bool((poles.real < -1e-9 * max(reach, 1e-12)).all())
     slowest = float(np.abs(poles.real).min()) if stable and poles.size else 0.0
     length = data.duration or (8 / slowest if slowest else 20 / max(reach, 1e-9))

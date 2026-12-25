@@ -17,6 +17,9 @@ from engimcp_sdk import EngineeringError, ToolContext
 
 from .registry import GROUP
 
+OUT_OF_RANGE = ("these values are too large or too small to calculate with: check the numbers "
+                "and their units")
+
 
 def limit_resources(cpu_seconds: int) -> None:
     try:
@@ -48,7 +51,14 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         return {"error": {"code": exc.code, "message": exc.message}}
     except (MemoryError, RecursionError):
         return {"error": {"code": "resource_limit", "message": "the calculation is too large"}}
-    return {"output": out.model_dump(mode="json")}
+    except (OverflowError, ZeroDivisionError):
+        return {"error": {"code": "invalid_input", "message": OUT_OF_RANGE}}
+    dumped = out.model_dump(mode="json")
+    try:
+        json.dumps(dumped, allow_nan=False)
+    except ValueError:  # an infinity or a NaN
+        return {"error": {"code": "invalid_input", "message": OUT_OF_RANGE}}
+    return {"output": dumped}
 
 
 def main() -> None:

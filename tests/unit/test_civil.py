@@ -195,3 +195,12 @@ async def test_open_channel(run: Run) -> None:
     back = await succeed(run, "calculate_open_channel", flow_rate=out["flow_rate"], **base)
     assert back["depth"] == pytest.approx(1.2)
     assert back["regime"] == "subcritical"
+
+
+async def test_v_shaped_channel(run: Run) -> None:
+    given = {"bottom_width": 0, "side_slope": 1, "bed_slope": 0.01, "roughness": 0.015}
+    out = await succeed(run, "calculate_open_channel", depth=0.5, **given)
+    # A = 0.25, P = 2 x 0.5 x sqrt 2, R = 0.17678
+    assert out["velocity"] == pytest.approx(0.1767767 ** (2 / 3) * 0.1 / 0.015)
+    back = await succeed(run, "calculate_open_channel", flow_rate=out["flow_rate"], **given)
+    assert back["depth"] == pytest.approx(0.5)
