@@ -13,3 +13,14 @@ ngspice, https://ngspice.sourceforge.io, mostly Modified BSD
 
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.
+
+The website in apps/site uses these:
+
+React Bits, https://reactbits.dev, copyright David Haz, MIT License with the Commons Clause
+  Seven components are copied into apps/site/src/react-bits, with the licence beside them. They are
+  not covered by this repository's Apache License. They may be used as part of a website or an app,
+  but not sold or redistributed on their own.
+
+The Archivo typeface comes from the @fontsource-variable/archivo package, SIL Open Font License 1.1.
+
+The pictures in apps/site/public/img were generated with Google Flow.

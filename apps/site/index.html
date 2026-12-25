@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>EngiMCP: engineering tools for Claude and other AI assistants</title>
   <meta name="description" content="Add real engineering tools to Claude with one address. EngiMCP calculates, analyses circuits and runs a real simulator, and shows its working. Free and open source.">
-  <meta name="theme-color" content="#03201a">
+  <meta name="theme-color" content="#1238c8">
   <meta property="og:title" content="EngiMCP: Engineering Without Boundaries">
   <meta property="og:description" content="Add real engineering tools to Claude with one address. Free and open source.">
   <meta property="og:type" content="website">
@@ -13,63 +13,81 @@
   <meta property="og:image" content="https://engimcp.vercel.app/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon.png" type="image/png">
-  <link rel="preload" href="/poster.webp" as="image">
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header id="top"><div class="wrap">
-  <a class="brand" href="#main">EngiMCP</a>
+  <a class="brand" href="#main"><svg viewBox="0 0 52 28" aria-hidden="true"><path d="M1 14h14M37 14h14M15 4v20l22-10zM37 4v20"/></svg>EngiMCP</a>
   <nav aria-label="Main"><ul>
     <li><a href="#how">How it works</a></li><li><a href="#next">What is next</a></li>
     <li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li><li><a class="button" href="#connect">Add to Claude</a></li>
   </ul></nav>
 </div></header>
 
+<nav class="rail" aria-label="Sections"><ul>
+  <li><a href="#main"><span>Start</span></a></li>
+  <li><a href="#maths"><span>Mathematics</span></a></li>
+  <li><a href="#try"><span>Electronics</span></a></li>
+  <li><a href="#simulation"><span>Simulation</span></a></li>
+  <li><a href="#connect"><span>Add to Claude</span></a></li>
+  <li><a href="#how"><span>Worked example</span></a></li>
+  <li><a href="#safety"><span>Trust</span></a></li>
+  <li><a href="#next"><span>Disciplines</span></a></li>
+</ul></nav>
+
 <main id="main">
 <div id="stage">
-  <img class="poster" src="/poster.webp" alt="" width="1600" height="1000">
-  <canvas id="board" role="img" aria-label="A green circuit board with a chip labelled EngiMCP, a resistor, glowing LEDs and a small screen showing a waveform"></canvas>
+  <canvas id="board" role="img" aria-label="A blueprint of a circuit board that turns into the real thing: a chip labelled EngiMCP, a resistor, glowing LEDs and a small screen showing a waveform"></canvas>
+  <img class="poster" src="/poster.webp" alt="" width="1600" height="1000" loading="lazy">
   <div class="veil"></div>
   <div class="panels">
-    <div class="panel hero"><div class="wrap"><div class="copy">
-      <h1>Engineering Without Boundaries</h1>
-      <p class="lead">EngiMCP gives Claude and other AI assistants real engineering tools, so answers come from calculations and simulators, not guesses.</p>
-      <div class="actions"><a class="button" href="#connect">Add to Claude</a><a class="button quiet" href="#try">Try a calculation</a></div>
-    </div></div></div>
+    <div class="panel hero"><div class="wrap">
+      <div class="copy">
+        <h1><span class="line"><span>Engineering</span></span> <span class="line"><span>Without</span></span> <span class="line"><span>Boundaries</span></span></h1>
+        <p class="lead">EngiMCP gives Claude and other AI assistants real engineering tools, so answers come from calculations and simulators, not guesses.</p>
+        <div class="actions"><span data-magnet><a class="button" href="#connect">Add to Claude</a></span><a class="button quiet" href="#try">Try a calculation</a></div>
+      </div>
+      <div class="titleblock">
+        <dl><div><dt>Release</dt><dd>0.1, early</dd></div><div><dt>Licence</dt><dd>Apache 2.0</dd></div><div><dt>Hosted tools</dt><dd>16</dd></div></dl>
+        <button type="button" class="view" id="view" aria-pressed="false" hidden><span class="knob" aria-hidden="true"></span>Show the drawing</button>
+      </div>
+    </div></div>
 
-    <div class="panel" data-c="c0"><div class="wrap"><div class="copy">
-      <h2><span class="lamp"></span>Mathematics</h2>
+    <div class="panel" id="maths"><div class="wrap"><div class="copy">
+      <h2>Mathematics</h2>
       <p>Units, algebra, calculus, equations, matrices and numerical methods. Exact where it can be, and checked a second way where possible.</p>
       <p class="sum">Integrate x² sin x<strong>−x² cos x + 2x sin x + 2 cos x</strong></p>
     </div></div></div>
 
-    <div class="panel" id="try" data-c="c1"><div class="wrap"><div class="copy">
-      <h2><span class="lamp"></span>Electronics</h2>
+    <div class="panel" id="try"><div class="wrap"><div class="copy">
+      <h2>Electronics</h2>
       <p>Move the sliders. The LED on the board follows the current, and the resistor changes its colour bands.</p>
       <div class="tryit">
-        <div><label for="volts">Supply <output id="volts-out" for="volts">12 V</output></label><input id="volts" type="range" min="3" max="24" value="12"></div>
-        <div><label for="current">LED current <output id="current-out" for="current">20 mA</output></label><input id="current" type="range" min="2" max="30" value="20"></div>
-        <div aria-live="polite"><output class="big" id="answer">500 Ω</output><p id="bands">Use 510 Ω: green, brown, brown, gold</p></div>
+        <div><p class="label">Supply <output id="volts-out">12 V</output></p><div class="slot" data-slider="volts" data-label="Supply voltage" data-unit="V" data-min="3" data-max="24"><input id="volts" aria-label="Supply voltage" type="range" min="3" max="24" value="12"></div></div>
+        <div><p class="label">LED current <output id="current-out">20 mA</output></p><div class="slot" data-slider="current" data-label="LED current" data-unit="mA" data-min="2" data-max="30"><input id="current" aria-label="LED current" type="range" min="2" max="30" value="20"></div></div>
+        <div aria-live="polite"><div class="big" id="answer">500 Ω</div><p id="bands">Use 510 Ω: green, brown, brown, gold</p></div>
       </div>
     </div></div></div>
 
-    <div class="panel" data-c="c2"><div class="wrap"><div class="copy">
-      <h2><span class="lamp"></span>Real simulation</h2>
+    <div class="panel" id="simulation"><div class="wrap"><div class="copy">
+      <h2>Real simulation</h2>
       <p>The screen is playing a real result: a capacitor charging through a resistor, simulated by EngiMCP in ngspice, an established circuit simulator.</p>
       <p>Run EngiMCP on your own computer and it can also draw schematics with <a href="https://github.com/shuvamk/openbench">OpenBench</a> and export them to KiCad.</p>
     </div></div></div>
   </div>
 </div>
 
-<section id="connect"><div class="wrap">
-  <h2>Add it to Claude in a minute</h2>
+<section id="connect"><div class="backdrop" data-breadboard aria-hidden="true"></div><div class="wrap">
+  <h2 class="cut">Add it to Claude in a minute</h2>
   <p>Copy this address. It is free, and there is no account to create.</p>
-  <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button class="button" data-copy="#address">Copy address</button></div>
-  <div role="tablist" aria-label="Ways to connect">
-    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Claude</button>
-    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Claude Code</button>
-    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">On your computer</button>
-  </div>
+  <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button type="button" class="button copy-button" data-copy="#address"><span class="before">Copy address</span><span class="after" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5 10 17.5 19.5 7"/></svg><b>Copied</b></span></button></div>
+  <div class="tabs"><div role="tablist" aria-label="Ways to connect">
+    <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">Claude</button>
+    <button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Claude Code</button>
+    <button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">On your computer</button>
+  </div></div>
+  <div class="tabpanels">
   <div role="tabpanel" id="p1" aria-labelledby="t1">
     <ol class="steps">
       <li>In Claude, open Customize, then <a href="https://claude.ai/customize/connectors">Connectors</a>.</li>
@@ -81,31 +99,35 @@
   </div>
   <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
     <p>Run this in a terminal:</p>
-    <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button class="button" data-copy="#cc">Copy</button></div>
+    <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button type="button" class="button copy-button" data-copy="#cc"><span class="before">Copy</span><span class="after" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5 10 17.5 19.5 7"/></svg><b>Copied</b></span></button></div>
   </div>
   <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
     <p>The local version keeps your history and projects, and adds schematics and KiCad export. Install <a href="https://docs.astral.sh/uv/">uv</a>, then paste this into Claude Desktop’s MCP configuration:</p>
-    <div class="command"><pre id="local" tabindex="0">{"mcpServers": {"engimcp": {"command": "uvx", "args": ["--from", "git+https://github.com/oluyemi30/engimcp#subdirectory=apps-cli", "engimcp", "mcp"]}}}</pre><button class="button" data-copy="#local">Copy</button></div>
+    <div class="command"><pre id="local" tabindex="0">{"mcpServers": {"engimcp": {"command": "uvx", "args": ["--from", "git+https://github.com/oluyemi30/engimcp#subdirectory=apps-cli", "engimcp", "mcp"]}}}</pre><button type="button" class="button copy-button" data-copy="#local"><span class="before">Copy</span><span class="after" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5 10 17.5 19.5 7"/></svg><b>Copied</b></span></button></div>
     <p class="fine">Simulation also needs ngspice on your computer. The <a href="https://github.com/oluyemi30/engimcp#readme">setup guide</a> has the details.</p>
+  </div>
   </div>
   <p class="fine">The hosted version has 16 mathematics and electronics tools. It does not save what you send. Like any website, its hosting provider handles your requests, so keep confidential work on the local version.</p>
 </div></section>
 
 <section id="how"><div class="wrap split">
-  <div><h2>Ask in plain words. Get an answer you can check.</h2><p>A language model writes a convincing answer whether or not the numbers are right. EngiMCP does the working instead, and shows every step it relied on.</p></div>
-  <div class="talk">
+  <div class="aside"><h2 class="cut">Ask in plain words. Get an answer you can check.</h2><p>A language model writes a convincing answer whether or not the numbers are right. EngiMCP does the working instead, and shows every step it relied on.</p>
+    <button type="button" class="button quiet again" id="again" hidden>Run it again</button></div>
+  <div class="talk" id="talk">
     <p class="ask">What resistor do I need to run an LED from 12 V, with a 2 V forward voltage and 20 mA?</p>
-    <p class="did">The assistant calls EngiMCP’s LED resistor tool</p>
+    <svg class="wire" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M330 0V18L306 42H40V64"/></svg>
+    <p class="did" data-tool>The assistant calls EngiMCP’s LED resistor tool</p>
+    <svg class="wire short" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0V36"/></svg>
     <div class="sheet">
-      <p class="value">Resistance<strong>500 Ω</strong></p>
+      <div class="value">Resistance<strong id="worked">500 Ω</strong></div>
       <dl class="rows"><dt>Standard value</dt><dd>510 Ω, giving 19.6 mA</dd><dt>Method</dt><dd>R = (12 − 2) / 0.02</dd><dt>Assumes</dt><dd>A steady supply and a constant LED voltage</dd><dt>Warning</dt><dd>Check the LED datasheet for its voltage range and maximum current</dd></dl>
-      <dl class="title"><div><dt>Origin</dt><dd>Calculated</dd></div><div><dt>Checks</dt><dd>2 passed</dd></div><div><dt>Hardware test</dt><dd>None</dd></div></dl>
+      <dl class="title"><div><dt>Origin</dt><dd>Calculated</dd></div><div><dt>Checks</dt><dd data-check="1">2 passed</dd></div><div><dt>Hardware test</dt><dd>None</dd></div></dl>
     </div>
   </div>
 </div></section>
 
 <section id="safety"><div class="wrap">
-  <h2>Built to be doubted</h2>
+  <h2 class="cut">Built to be doubted</h2>
   <ul class="three">
     <li><h3>It shows its working</h3><p>Results list their method, assumptions, warnings and the checks that ran.</p></li>
     <li><h3>It never claims a hardware test</h3><p>Every result says if it was calculated, simulated or generated. None of that replaces an engineer’s review.</p></li>
@@ -114,24 +136,26 @@
 </div></section>
 
 <section id="next"><div class="wrap">
-  <h2>One board, many disciplines</h2>
-  <p>We are building EngiMCP for students, researchers and working engineers. A lit lamp works today. The order of the others may change.</p>
-  <ul class="lights">
-    <li class="on" data-c="c0"><span class="bulb"></span><h3>Mathematics</h3><p>Units, algebra, calculus, matrices and numerical methods</p><span class="state">Works today</span></li>
-    <li class="on" data-c="c1"><span class="bulb"></span><h3>Electronics</h3><p>Circuit calculations, analysis and ngspice simulation</p><span class="state">Works today</span></li>
-    <li class="on" data-c="c2"><span class="bulb"></span><h3>Schematics</h3><p>OpenBench schematics and KiCad export, on your own computer</p><span class="state">Works today</span></li>
-    <li data-c="c3"><span class="bulb"></span><h3>Embedded systems</h3><p>ESP32 and Arduino projects with PlatformIO</p><span class="state">Planned first</span></li>
-    <li data-c="c4"><span class="bulb"></span><h3>Mechanical design</h3><p>Parametric 3D models and basic mechanics</p><span class="state">Planned</span></li>
-    <li data-c="c5"><span class="bulb"></span><h3>Structures and power</h3><p>Frame analysis and electrical networks</p><span class="state">Planned</span></li>
-    <li data-c="c6"><span class="bulb"></span><h3>Robotics</h3><p>Kinematics first, then ROS 2 and Gazebo</p><span class="state">Planned</span></li>
+  <h2 class="cut">One board, many disciplines</h2>
+  <p>We are building EngiMCP for students, researchers and working engineers. What is built works today. What is still a drawing is planned, and the order may change.</p>
+  <ul class="set">
+    <li class="built"><img src="/img/maths.webp" alt="" width="960" height="720" loading="lazy" decoding="async"><div><h3>Mathematics</h3><span class="state">Works today</span><p>Units, algebra, calculus, matrices and numerical methods</p></div></li>
+    <li class="built"><img src="/img/electronics.webp" alt="" width="960" height="720" loading="lazy" decoding="async"><div><h3>Electronics</h3><span class="state">Works today</span><p>Circuit calculations, analysis and ngspice simulation</p></div></li>
+    <li class="built"><img src="/img/schematics.webp" alt="" width="960" height="720" loading="lazy" decoding="async"><div><h3>Schematics</h3><span class="state">Works today</span><p>OpenBench schematics and KiCad export, on your own computer</p></div></li>
+    <li><img src="/img/embedded.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><div><h3>Embedded systems</h3><span class="state">Planned first</span><p>ESP32 and Arduino projects with PlatformIO</p></div></li>
+    <li><img src="/img/mechanical.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><div><h3>Mechanical design</h3><span class="state">Planned</span><p>Parametric 3D models and basic mechanics</p></div></li>
+    <li><img src="/img/structures.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><div><h3>Structures and power</h3><span class="state">Planned</span><p>Frame analysis and electrical networks</p></div></li>
+    <li><img src="/img/robotics.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><div><h3>Robotics</h3><span class="state">Planned</span><p>Kinematics first, then ROS 2 and Gazebo</p></div></li>
   </ul>
 </div></section>
 </main>
 
-<footer><div class="wrap">
-  <p><strong>EngiMCP 0.1</strong> is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
-  <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p>
+<footer><div class="backdrop" data-field aria-hidden="true"></div><div class="wrap">
+  <div class="closing"><h2>Give Claude the right tools</h2><span data-magnet><a class="button" href="#connect">Add to Claude</a></span></div>
+  <div class="small"><p><strong>EngiMCP 0.1</strong> is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
+  <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p></div>
 </div></footer>
+<div class="sr" role="status" id="said"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

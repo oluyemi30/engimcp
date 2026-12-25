@@ -5,7 +5,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 const W = 18, H = 11, TOP = 0.16;
 const BANDS = ["#111111", "#7a4322", "#d02c2c", "#f08020", "#f4d03a", "#2e9e4f", "#2f63d8", "#8a4bc9", "#8b8f92", "#f5f5f5"];
-export const LED = { maths: "#4aa8ff", electronics: "#4dff9a", schematics: "#ffb52e", next: "#ff5c7a" };
+// Copper is live current, green is a simulated result, pale blue is a drawing.
+export const LED = { maths: "#8fbcff", electronics: "#ff9a4d", simulation: "#5dffb0", next: "#8fa3e8" };
 // Capacitor voltage from a real ngspice 42 run: 1 kΩ, 1 µF, 5 V step, 0 to 5 ms in 0.1 ms steps.
 const CURVE = [0, .5, .88, 1.3, 1.66, 1.94, 2.26, 2.52, 2.74, 2.96, 3.16, 3.32, 3.5, 3.64, 3.76, 3.88, 4, 4.08, 4.18, 4.26, 4.32, 4.38, 4.44, 4.5, 4.54, 4.6, 4.62, 4.66, 4.7, 4.72, 4.76, 4.78, 4.8, 4.82, 4.84, 4.84, 4.86, 4.88, 4.88, 4.9, 4.9, 4.92, 4.92, 4.94, 4.94, 4.94, 4.96, 4.96, 4.96, 4.96, 4.96];
 
@@ -28,27 +29,27 @@ function boardTexture(traces, size) {
   const c = document.createElement("canvas"), s = size / W;
   c.width = size; c.height = Math.round(H * s);
   const g = c.getContext("2d"), X = (x) => (x + W / 2) * s, Y = (z) => (z + H / 2) * s;
-  g.fillStyle = "#0b5a41"; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = "#0e6b4d";
+  g.fillStyle = "#0c1f74"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#11288a";
   for (let x = -W / 2; x < W / 2; x += 0.34) for (let z = -H / 2; z < H / 2; z += 0.34) g.fillRect(X(x), Y(z), s * 0.2, s * 0.2);
   g.lineJoin = "round"; g.lineCap = "round";
-  for (const [width, color] of [[0.17, "#0b5a41"], [0.08, "#2fae7c"]]) {
+  for (const [width, color] of [[0.17, "#0c1f74"], [0.08, "#e58a48"]]) {
     g.lineWidth = width * s; g.strokeStyle = color;
     for (const t of traces) { g.beginPath(); t.forEach(([x, z], i) => (i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z)))); g.stroke(); }
   }
   for (const t of traces) {
     const [x, z] = t.at(-1);
-    g.fillStyle = "#f0c060"; g.beginPath(); g.arc(X(x), Y(z), s * 0.12, 0, 7); g.fill();
-    g.fillStyle = "#06301f"; g.beginPath(); g.arc(X(x), Y(z), s * 0.055, 0, 7); g.fill();
+    g.fillStyle = "#ffc48f"; g.beginPath(); g.arc(X(x), Y(z), s * 0.12, 0, 7); g.fill();
+    g.fillStyle = "#081242"; g.beginPath(); g.arc(X(x), Y(z), s * 0.055, 0, 7); g.fill();
   }
-  g.fillStyle = "#eafff4"; g.strokeStyle = "#eafff4"; g.lineWidth = s * 0.03;
-  const text = (t, x, z, h) => { g.font = `600 ${h * s}px "Barlow Semi Condensed"`; g.fillText(t, X(x), Y(z)); };
-  text("EngiMCP", -8.5, 5.0, 0.62); text("rev 0.1", -6.2, 5.0, 0.36);
+  g.fillStyle = "#eef3ff"; g.strokeStyle = "#eef3ff"; g.lineWidth = s * 0.03;
+  const text = (t, x, z, h) => { g.font = `700 expanded ${h * s * 0.82}px Archivo`; g.fillText(t, X(x), Y(z)); };
+  text("EngiMCP", -8.5, 5.0, 0.62); text("rev 0.1", -5.3, 5.0, 0.36);
   text("R1", 4.05, 2.35, 0.34); text("D1", 7.25, 2.35, 0.34); text("C1", -6.9, -1.75, 0.34); text("C2", -5.15, -1.75, 0.34); text("L1", -6.9, 3.55, 0.34);
   g.strokeRect(X(-1.95), Y(-1.95), s * 3.9, s * 3.9);
   for (const [x, z] of [[-8.45, -4.95], [8.45, -4.95], [8.45, 4.95]]) {
-    g.fillStyle = "#f0c060"; g.beginPath(); g.arc(X(x), Y(z), s * 0.3, 0, 7); g.fill();
-    g.fillStyle = "#04120d"; g.beginPath(); g.arc(X(x), Y(z), s * 0.17, 0, 7); g.fill();
+    g.fillStyle = "#ffc48f"; g.beginPath(); g.arc(X(x), Y(z), s * 0.3, 0, 7); g.fill();
+    g.fillStyle = "#081242"; g.beginPath(); g.arc(X(x), Y(z), s * 0.17, 0, 7); g.fill();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -66,41 +67,42 @@ export function createScene(canvas, { small, still }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.42;
   const key = new THREE.DirectionalLight("#fff1d6", 3.2);
   key.position.set(-6, 11, -5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
   Object.assign(key.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 30 });
-  const rim = new THREE.DirectionalLight("#5fd0ff", 1.6); rim.position.set(9, 4, -9);
+  const rim = new THREE.DirectionalLight("#7fa8ff", 1.3); rim.position.set(9, 4, -9);
   scene.add(key, rim);
 
   const mat = (color, roughness = 0.5, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
-  const gold = mat("#f0b95a", 0.28, 1), steel = mat("#d9dde0", 0.22, 1), black = mat("#15181a", 0.45);
+  const gold = mat("#f7a868", 0.28, 1), steel = mat("#d9dde0", 0.22, 1), black = mat("#0e1330", 0.45);
+  const parts = [];
   const add = (geometry, material, x, y, z, parent = scene) => {
-    const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+    const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); parts.push(m); return m;
   };
   const instances = (geometry, material, places) => {
     const mesh = new THREE.InstancedMesh(geometry, material, places.length), o = new THREE.Object3D();
     places.forEach(([x, y, z, ry = 0], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
-    mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); return mesh;
+    mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); parts.push(mesh); return mesh;
   };
 
   // Board
   const traces = routes();
-  add(new RoundedBoxGeometry(W, TOP * 2, H, 3, 0.12), mat("#0a4a36", 0.5), 0, 0, 0);
-  const face = add(new THREE.PlaneGeometry(W - 0.12, H - 0.12), new THREE.MeshStandardMaterial({ map: boardTexture(traces, small ? 2048 : 4096), roughness: 0.38, metalness: 0.12 }), 0, TOP + 0.002, 0);
+  add(new RoundedBoxGeometry(W, TOP * 2, H, 3, 0.12), mat("#0a1a62", 0.5), 0, 0, 0);
+  const face = add(new THREE.PlaneGeometry(W - 0.12, H - 0.12), new THREE.MeshStandardMaterial({ map: boardTexture(traces, small ? 2048 : 4096), roughness: 0.62, metalness: 0 }), 0, TOP + 0.002, 0);
   face.rotation.x = -Math.PI / 2; face.castShadow = false;
 
   // Main chip
   add(new RoundedBoxGeometry(2.9, 0.42, 2.9, 3, 0.05), black, 0, TOP + 0.27, 0);
   const label = labelTexture((g, w, h) => {
-    g.fillStyle = "#15181a"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#f0b95a"; g.lineWidth = 9; g.lineJoin = "round";
+    g.fillStyle = "#0e1330"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#ff9a4d"; g.lineWidth = 9; g.lineJoin = "round";
     g.beginPath(); g.moveTo(140, 180); g.lineTo(215, 180); g.moveTo(215, 115); g.lineTo(215, 245); g.lineTo(325, 180); g.closePath(); g.moveTo(325, 115); g.lineTo(325, 245); g.moveTo(325, 180); g.lineTo(400, 180); g.stroke();
-    g.fillStyle = "#f4f7f5"; g.font = '600 112px "Barlow Semi Condensed"'; g.fillText("EngiMCP", 72, 372);
-    g.fillStyle = "#9fb0a8"; g.font = '500 40px Barlow'; g.fillText("Open source  v0.1", 76, 432);
+    g.fillStyle = "#f4f7ff"; g.font = '700 expanded 82px Archivo'; g.fillText("EngiMCP", 72, 372);
+    g.fillStyle = "#a9b6de"; g.font = '500 34px Archivo'; g.fillText("Open source  v0.1", 76, 432);
   }, 512, 512);
   const cap = add(new THREE.PlaneGeometry(2.7, 2.7), new THREE.MeshStandardMaterial({ map: label.texture, roughness: 0.5 }), 0, TOP + 0.482, 0);
   cap.rotation.x = -Math.PI / 2; cap.castShadow = false;
@@ -121,10 +123,10 @@ export function createScene(canvas, { small, still }) {
   instances(new THREE.BoxGeometry(0.2, 0.15, 0.19), mat("#2a2420", 0.6), clear.map(([x, y, z, r]) => [x, y + 0.005, z, r]));
 
   // Electrolytic capacitors
-  for (const [x, z, r, h, color] of [[-6.5, -0.7, 0.62, 1.7, "#1f4fd1"], [-4.8, -0.75, 0.5, 1.35, "#e8602c"], [-6.55, -3.55, 0.46, 1.15, "#1f4fd1"]]) {
+  for (const [x, z, r, h, color] of [[-6.5, -0.7, 0.62, 1.7, "#eef2fb"], [-4.8, -0.75, 0.5, 1.35, "#ff8a3c"], [-6.55, -3.55, 0.46, 1.15, "#eef2fb"]]) {
     add(new THREE.CylinderGeometry(r, r, h, 40), mat(color, 0.32), x, TOP + h / 2, z);
     add(new THREE.CylinderGeometry(r * 0.88, r * 0.95, 0.06, 40), steel, x, TOP + h + 0.02, z);
-    add(new THREE.BoxGeometry(0.03, h * 0.9, r * 0.6), mat("#e9eef0", 0.5), x + r - 0.005, TOP + h / 2, z);
+    add(new THREE.BoxGeometry(0.03, h * 0.9, r * 0.6), mat("#0a1647", 0.5), x + r - 0.005, TOP + h / 2, z);
   }
   // Coil
   const coil = new THREE.Group(); coil.position.set(-6, TOP + 0.36, 2.6); coil.rotation.x = Math.PI / 2; scene.add(coil);
@@ -160,34 +162,51 @@ export function createScene(canvas, { small, still }) {
     return (b) => { shell.emissiveIntensity = 0.08 + b * 1.15; halo.scale.setScalar(k * (1 + b * 2.7)); halo.material.opacity = b * 0.5; pool.scale.setScalar(k * (2 + b * 4)); pool.material.opacity = b * 0.42; };
   };
   const main = makeLed(7.4, 3.1, LED.electronics, 1.15);
-  const row = [LED.maths, LED.electronics, LED.schematics, LED.next].map((c, i) => makeLed(1.9 + i * 0.72, 4.55, c, 0.5));
+  const row = [LED.maths, LED.electronics, LED.simulation, LED.next].map((c, i) => makeLed(1.9 + i * 0.72, 4.55, c, 0.5));
 
   // Screen that plays the simulated curve
   const S = { x: 6.35, z: -1.75 };
   add(new RoundedBoxGeometry(4.0, 0.34, 2.75, 3, 0.06), mat("#10161a", 0.35), S.x, TOP + 0.32, S.z);
   instances(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 20), gold, [[-1.82, -1.2], [1.82, -1.2], [-1.82, 1.2], [1.82, 1.2]].map(([a, b]) => [S.x + a, TOP + 0.5, S.z + b]));
-  const screen = labelTexture(() => {}, 768, 512);
-  const glass = add(new THREE.PlaneGeometry(3.4, 2.26), new THREE.MeshBasicMaterial({ map: screen.texture, toneMapped: false }), S.x, TOP + 0.495, S.z);
-  glass.rotation.x = -Math.PI / 2; glass.castShadow = false;
-  const drawScreen = (p) => {
-    const g = screen.context, X = (i) => 70 + (i / 50) * 640, Y = (v) => 430 - v * 68;
+  // The grid and the whole glowing trace are drawn once. Playing the result only moves a cut-off across the trace,
+  // because redrawing and uploading this picture on every frame was most of the cost of the page.
+  const PX = (i) => 70 + (i / 50) * 640, PY = (v) => 430 - v * 68;
+  const layer = (map, w, h, px, py, lift, extra) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry((w / 768) * 3.4, (h / 512) * 2.26), new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra }));
+    m.rotation.x = -Math.PI / 2; m.position.set(S.x + (px / 768 - 0.5) * 3.4, TOP + 0.495 + lift, S.z + (py / 512 - 0.5) * 2.26); scene.add(m); return m;
+  };
+  parts.push(layer(labelTexture((g) => {
     g.fillStyle = "#03110c"; g.fillRect(0, 0, 768, 512);
     g.strokeStyle = "#0f3f2e"; g.lineWidth = 2; g.beginPath();
-    for (let i = 0; i <= 10; i++) { g.moveTo(X(i * 5), 60); g.lineTo(X(i * 5), 430); }
-    for (let v = 0; v <= 5; v++) { g.moveTo(70, Y(v)); g.lineTo(710, Y(v)); }
+    for (let i = 0; i <= 10; i++) { g.moveTo(PX(i * 5), 60); g.lineTo(PX(i * 5), 430); }
+    for (let v = 0; v <= 5; v++) { g.moveTo(70, PY(v)); g.lineTo(710, PY(v)); }
     g.stroke();
-    g.fillStyle = "#8fe8bd"; g.font = "500 30px Barlow"; g.fillText("ngspice   v(out)", 70, 42); g.fillText("0", 62, 474); g.fillText("5 ms", 652, 474); g.fillText("5 V", 16, Y(5) + 10);
-    const n = p * 50, k = Math.min(Math.floor(n), 49), f = n - k;
-    const now = CURVE[k] + (CURVE[k + 1] - CURVE[k]) * f;
-    g.strokeStyle = LED.electronics; g.lineWidth = 7; g.lineJoin = g.lineCap = "round"; g.shadowColor = LED.electronics; g.shadowBlur = 18;
-    g.beginPath(); for (let i = 0; i <= k; i++) g.lineTo(X(i), Y(CURVE[i])); g.lineTo(X(n), Y(now)); g.stroke();
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(X(n), Y(now), 9, 0, 7); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = "#fff"; g.font = '600 58px "Barlow Semi Condensed"'; g.fillText(`${now.toFixed(2)} V`, 520, 370);
-    screen.texture.needsUpdate = true;
+    g.fillStyle = "#8fe8bd"; g.font = "500 27px Archivo"; g.fillText("ngspice   v(out)", 70, 42); g.fillText("0", 62, 474); g.fillText("5 ms", 652, 474); g.fillText("5 V", 16, PY(5) + 10);
+  }, 768, 512).texture, 768, 512, 384, 256, 0));
+  const reveal = { value: 0 }, trace = layer(labelTexture((g) => {
+    g.strokeStyle = g.shadowColor = LED.simulation; g.lineWidth = 7; g.lineJoin = g.lineCap = "round"; g.shadowBlur = 18;
+    g.beginPath(); CURVE.forEach((v, i) => g.lineTo(PX(i), PY(v))); g.stroke();
+  }, 768, 512).texture, 768, 512, 384, 256, 0.004, { transparent: true });
+  trace.material.onBeforeCompile = (shader) => {
+    shader.uniforms.reveal = reveal;
+    shader.fragmentShader = "uniform float reveal;\n" + shader.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  if (vMapUv.x > reveal) discard;");
+  };
+  const spot = layer(labelTexture((g) => { g.fillStyle = "#fff"; g.shadowColor = LED.simulation; g.shadowBlur = 14; g.beginPath(); g.arc(32, 32, 11, 0, 7); g.fill(); }, 64, 64).texture, 52, 52, 70, 430, 0.008, { transparent: true });
+  const digits = document.createElement("canvas"); digits.width = 224; digits.height = 72;
+  const pen = digits.getContext("2d", { willReadFrequently: true }), digitsMap = new THREE.CanvasTexture(digits); digitsMap.colorSpace = THREE.SRGBColorSpace;
+  layer(digitsMap, 224, 72, 610, 348, 0.006, { transparent: true });
+  let written = "";
+  const drawScreen = (p) => {
+    const n = p * 50, k = Math.min(Math.floor(n), 49), now = CURVE[k] + (CURVE[k + 1] - CURVE[k]) * (n - k);
+    reveal.value = PX(n) / 768;
+    spot.position.x = S.x + (PX(n) / 768 - 0.5) * 3.4; spot.position.z = S.z + (PY(now) / 512 - 0.5) * 2.26;
+    const text = `${(CURVE[k] + (CURVE[k + 1] - CURVE[k]) * (Math.floor((n - k) * 2) / 2)).toFixed(2)} V`; // Two readings per simulated step are enough to read
+    if (text === written) return;
+    written = text; pen.clearRect(0, 0, 224, 72); pen.fillStyle = "#fff"; pen.font = "700 48px Archivo"; pen.textAlign = "right"; pen.fillText(text, 218, 52); digitsMap.needsUpdate = true;
   };
 
   // Signals running along the traces
-  const count = small ? 40 : 80, colors = [LED.maths, LED.electronics, LED.schematics, "#ffffff"].map((c) => new THREE.Color(c).multiplyScalar(1.6));
+  const count = small ? 40 : 80, colors = ["#ffb27a", LED.electronics, "#ffd9b8", "#ffffff"].map((c) => new THREE.Color(c).multiplyScalar(1.6));
   const flow = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.035, 0.06), new THREE.MeshBasicMaterial({ toneMapped: false }), count), dummy = new THREE.Object3D();
   flow.frustumCulled = false; scene.add(flow);
   const lengths = traces.map((t) => t.slice(1).map(([x, z], i) => Math.hypot(x - t[i][0], z - t[i][1])));
@@ -201,6 +220,36 @@ export function createScene(canvas, { small, still }) {
       dummy.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); dummy.updateMatrix(); flow.setMatrixAt(i, dummy.matrix);
     });
     flow.instanceMatrix.needsUpdate = true;
+  };
+
+  // Blueprint: the same parts as line work. One plane cuts the solid board, its mirror cuts the drawing,
+  // so moving the cut across the board turns the drawing into the built thing, or back again.
+  const across = new THREE.Vector3(0.94, 0, 0.342), REACH = 10.6;
+  const solidCut = new THREE.Plane(across.clone().negate(), 0), drawingCut = new THREE.Plane(across.clone(), 0);
+  scene.updateMatrixWorld(true);
+  const points = [], edgesOf = new Map(), v3 = new THREE.Vector3(), m4 = new THREE.Matrix4();
+  for (const part of parts) {
+    if (part.geometry === turn) continue;
+    if (!edgesOf.has(part.geometry)) edgesOf.set(part.geometry, new THREE.EdgesGeometry(part.geometry, 32).attributes.position);
+    const edge = edgesOf.get(part.geometry), copies = part.isInstancedMesh ? part.count : 1;
+    for (let c = 0; c < copies; c++) {
+      if (part.isInstancedMesh) part.getMatrixAt(c, m4); else m4.copy(part.matrixWorld);
+      for (let i = 0; i < edge.count; i++) { v3.fromBufferAttribute(edge, i).applyMatrix4(m4); points.push(v3.x, v3.y, v3.z); }
+    }
+  }
+  for (const t of traces) for (let i = 1; i < t.length; i++) points.push(t[i - 1][0], TOP + 0.01, t[i - 1][1], t[i][0], TOP + 0.01, t[i][1]);
+  const drawing = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(points, 3)),
+    new THREE.LineBasicMaterial({ color: "#dbe6ff", transparent: true, opacity: 0.72, toneMapped: false, clippingPlanes: [drawingCut] }));
+  drawing.frustumCulled = false;
+  scene.traverse((o) => { if (o.material) o.material.clippingPlanes = [solidCut]; });
+  scene.add(drawing);
+  const sheet = labelTexture((g, w, h) => { const r = g.createLinearGradient(0, h, 0, 0); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.06, "rgba(255,255,255,.42)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); }, 8, 256).texture;
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 2.1), new THREE.MeshBasicMaterial({ map: sheet, color: "#ff9a4d", transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  beam.rotation.y = Math.atan2(across.x, across.z); scene.add(beam);
+  const cut = (built) => {
+    const s = (built * 2 - 1) * REACH; solidCut.constant = s; drawingCut.constant = -s;
+    beam.position.copy(across).multiplyScalar(s).setY(TOP + 1.05); beam.material.opacity = Math.min(1, Math.sin(Math.PI * Math.min(Math.max(built, 0), 1)) * 3) * 0.9; beam.visible = beam.material.opacity > 0.01;
+    drawing.visible = built < 0.999;
   };
 
   // Camera stops: opening view, chip, resistor and LED, screen
@@ -217,14 +266,14 @@ export function createScene(canvas, { small, still }) {
     { p: [4, 9.6, 6.2], t: [6.35, 0.3, -1.6], s: [0, 0.23] },
   ];
   const at = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
-  const state = { progress: 0, shown: 0, px: 0, py: 0, led: 0.66 };
+  const state = { progress: 0, shown: 0, px: 0, py: 0, sx: 0, sy: 0, led: 0.66, ledShown: 0, age: 0, built: still ? 1 : 0, speed: 0, target: 1 };
   let width = 1, height = 1;
   const place = (time) => {
     const stops = width / height > 1 ? wide : tall;
     const v = Math.max(0, Math.min(state.shown, 2.999)), i = Math.floor(v), f = THREE.MathUtils.smootherstep(v - i, 0, 1), from = stops[i], to = stops[i + 1];
     at.lerpVectors(a.fromArray(from.p), b.fromArray(to.p), f); look.lerpVectors(a.fromArray(from.t), b.fromArray(to.t), f);
     const sway = still ? 0 : 1, reach = at.distanceTo(look) * 0.035;
-    camera.position.set(at.x + (state.px * 1.4 + Math.sin(time * 0.35) * 0.5 * sway) * reach, at.y - state.py * reach, at.z);
+    camera.position.set(at.x + (state.sx * 1.4 + Math.sin(time * 0.35) * 0.5 * sway) * reach, at.y - state.sy * reach, at.z);
     camera.lookAt(look);
     const sx = THREE.MathUtils.lerp(from.s[0], to.s[0], f), sy = THREE.MathUtils.lerp(from.s[1], to.s[1], f);
     camera.setViewOffset(width, height, -sx * width, sy * height, width, height);
@@ -232,9 +281,13 @@ export function createScene(canvas, { small, still }) {
 
   const api = {
     resize(w, h) { width = w; height = h; camera.aspect = w / h; renderer.setSize(w, h, false); camera.updateProjectionMatrix(); },
+    /** Draws fewer pixels, for graphics chips that cannot keep up. Returns false when it is already at the floor. */
+    lighten() { const now = renderer.getPixelRatio(); if (now <= 1) return false; renderer.setPixelRatio(Math.max(1, now * 0.8)); renderer.setSize(width, height, false); return true; },
     scrollTo(p) { state.progress = p; }, jump() { state.shown = state.progress; },
     pointer(x, y) { state.px = x; state.py = y; },
     led(level) { state.led = level; },
+    /** true shows the built board, false shows the drawing. Can be changed while it is moving. */
+    show(built) { state.target = built ? 1 : 0; state.age = 9; },
     /** Colour bands for a two-digit value: 510 Ω is green, brown, brown, gold. */
     resistor(ohms) {
       const e = Math.floor(Math.log10(ohms) + 1e-9) - 1, digits = Math.round(ohms / 10 ** e);
@@ -243,8 +296,16 @@ export function createScene(canvas, { small, still }) {
     },
     render(time, delta) {
       state.shown += (state.progress - state.shown) * (still ? 1 : 1 - Math.exp(-delta * 5));
-      const t = still ? 3 : time;
-      main(state.led); row.forEach((set, i) => set(i === 3 ? 0.06 : 0.55 + (still ? 0 : Math.sin(t * 1.7 + i * 1.9) * 0.2)));
+      const t = still ? 3 : time, ease = still ? 1 : 1 - Math.exp(-delta * 6);
+      state.sx += (state.px - state.sx) * ease; state.sy += (state.py - state.sy) * ease; state.ledShown += (state.led - state.ledShown) * ease;
+      // The drawing appears first, then a damped spring carries the cut across the board.
+      state.age += delta;
+      if (state.age < 9 && state.progress > 0.25) { state.age = 9; state.built = 1; state.speed = 0; } // Already scrolling past: do not keep the visitor waiting for the build
+      drawing.geometry.setDrawRange(0, still ? Infinity : Math.floor(points.length / 3 * Math.min(1, (state.age / 0.9) ** 2)) & ~1);
+      if (still) state.built = state.target;
+      else if (state.age > 0.95) for (let left = delta; left > 0; left -= 1 / 120) { const step = Math.min(left, 1 / 120); state.speed += (9 * (state.target - state.built) - 6 * state.speed) * step; state.built += state.speed * step; }
+      cut(state.built);
+      main(state.ledShown); row.forEach((set, i) => set(i === 3 ? 0.06 : 0.55 + (still ? 0 : Math.sin(t * 1.7 + i * 1.9) * 0.2)));
       moveSignals(t); drawScreen(still ? 1 : Math.min(((t % 5) / 3.6), 1)); place(t);
       renderer.render(scene, camera);
       renderer.shadowMap.autoUpdate = false;
