@@ -9,6 +9,7 @@
 | `modules/*` | Disciplines, one package each, found through the `engimcp.modules` entry point |
 | `integrations/*` | Adapters for external programs |
 | `services/api`, `apps-cli`, `apps/studio` | HTTP API, command line, web workspace |
+| `apps/site` | The public website, hosted on Vercel. It must only claim what works, and mark plans as plans |
 | `tests` | `unit`, `integration` (real engines), `contract` (MCP, CLI, mocks), `security` |
 
 ## Commands

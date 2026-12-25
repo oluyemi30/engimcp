@@ -63,3 +63,6 @@ jobs:
           npm run e2e
         env:
           ENGIMCP_OPENBENCH_PATH: ${{ github.workspace }}/openbench-upstream
+      - name: Website
+        working-directory: engimcp/apps/site
+        run: npm ci && npm run build
