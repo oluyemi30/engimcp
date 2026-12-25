@@ -1,204 +1,137 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EngiMCP: Engineering Without Boundaries</title>
-<meta name="description" content="EngiMCP is an open-source platform that gives AI assistants real engineering tools: calculations, circuit simulation and schematics, with every result checked and explained.">
-<meta name="theme-color" content="#15191a">
-<meta property="og:title" content="EngiMCP: Engineering Without Boundaries">
-<meta property="og:description" content="Real engineering tools for AI assistants. Open source.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2315191a'/%3E%3Cpath d='M3 16h7M10 8v16l12-8zM22 8v16M22 16h7' fill='none' stroke='%237fd49a' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" href="/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/barlow-400.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:500 700;font-display:swap;src:url(/barlow-500.woff2) format("woff2")}
-@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(/barlow-semi-condensed-600.woff2) format("woff2")}
-:root{--ink:#15191a;--panel:#1f2526;--edge:#2c3436;--rule:#465255;--chalk:#e9ebe8;--ash:#aab1b2;--live:#7fd49a;--amber:#e0b05c;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:5rem}
-body{background:var(--ink);color:var(--chalk);font:400 1.125rem/1.55 Barlow,system-ui,sans-serif}
-h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600;text-wrap:balance}
-h1{font-size:clamp(3.2rem,8.5vw,7rem);line-height:.92;letter-spacing:-.025em}
-h2{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.02;letter-spacing:-.015em}
-h3{font-size:1.5rem;line-height:1.2}
-p{max-width:62ch}
-a{color:var(--live);text-underline-offset:4px}
-:focus-visible{outline:2px solid var(--live);outline-offset:3px}
-.wrap{width:min(100% - 2.5rem,76rem);margin-inline:auto}
-.grid{background-image:linear-gradient(rgb(127 212 154/.085) 1px,transparent 1px),linear-gradient(90deg,rgb(127 212 154/.085) 1px,transparent 1px),linear-gradient(rgb(127 212 154/.035) 1px,transparent 1px),linear-gradient(90deg,rgb(127 212 154/.035) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-.skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;z-index:9;background:var(--ink);padding:.75rem}
-.ash{color:var(--ash)}
-header{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:1px solid var(--edge)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4rem}
-.brand{font:600 1.5rem "Barlow Semi Condensed",Barlow,sans-serif;color:var(--chalk);text-decoration:none}
-header ul{display:flex;gap:clamp(1rem,3vw,2rem);list-style:none;padding:0}
-header li a{color:var(--ash);text-decoration:none;padding:.75rem 0;display:block}header li a:hover{color:var(--chalk)}
-.hero{border-bottom:1px solid var(--edge);padding:clamp(2.5rem,6vw,5rem) 0}
-.lead{font-size:clamp(1.2rem,2vw,1.4rem);line-height:1.45;margin-top:1.5rem;max-width:46ch}
-.bench{display:grid;grid-template-columns:1.35fr 1fr;margin-top:clamp(2rem,5vw,3.5rem);border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--ink)}
-.bench svg{display:block;width:100%;height:auto}
-.wire{fill:none;stroke:var(--live);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.flow{stroke:var(--chalk);stroke-width:3;stroke-dasharray:1 27;animation:flow 1.4s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-28}}
-.bench text{fill:var(--chalk);font:500 20px Barlow,sans-serif}
-.controls{background:var(--panel);padding:clamp(1.25rem,3vw,2rem);display:flex;flex-direction:column;gap:1.25rem}
-label{display:flex;justify-content:space-between;font-weight:500}
-input[type=range]{width:100%;accent-color:var(--live);height:2rem;cursor:pointer}
-output{font-variant-numeric:tabular-nums}
-.big{display:block;font-size:clamp(3.5rem,7vw,5rem);line-height:1;color:var(--live);text-shadow:0 0 32px rgb(127 212 154/.4)}
-section{padding:clamp(4rem,9vw,7rem) 0}
-.split{display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(2rem,6vw,5rem);align-items:start}
-.split p+p,h2+p{margin-top:1.25rem}
-ol.steps{list-style:none;padding:0;border-left:2px solid var(--live);display:grid;gap:2.5rem}
-.steps li{padding-left:1.75rem;position:relative}
-.steps li::before{content:"";position:absolute;left:-8px;top:.55rem;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--live)}
-.steps li:last-child::before{background:var(--live);box-shadow:0 0 16px var(--live)}
-.say{margin-top:.75rem;background:var(--panel);border-radius:4px 18px 18px;padding:1rem 1.25rem;max-width:44ch}
-.band .say{background:var(--edge)}
-.sheet{margin-top:1rem;border:1px solid var(--rule);background:var(--panel);border-radius:4px}
-.sheet dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.5rem;padding:1.25rem}
-.sheet dt{color:var(--ash)}.sheet dd{margin:0}
-.sheet .title{grid-template-columns:repeat(3,1fr);gap:0;padding:0;border-top:2px solid var(--rule)}
-.title div{padding:.6rem 1rem}.title div+div{border-left:1px solid var(--rule)}
-.band{background:var(--panel);border-block:1px solid var(--edge)}
-.mods{display:grid;margin-top:3rem;border-top:1px solid var(--rule)}
-.mods article{display:grid;grid-template-columns:1fr 2.4fr;gap:.5rem 3rem;padding:1.75rem 0;border-bottom:1px solid var(--rule)}
-.plot{border:1px solid var(--rule);border-radius:4px;background-color:var(--ink);padding:1rem}
-.plot svg{display:block;width:100%;height:auto;overflow:visible}.plot text{fill:var(--ash);font:400 24px Barlow,sans-serif}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:2.5rem;margin-top:3rem}
-.rules p{margin-top:.5rem;color:var(--ash)}
-.road{list-style:none;padding:0;margin-top:3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
-.road li{background:var(--ink);padding:1.5rem}.road li p{color:var(--ash);margin-top:.35rem}
-.now{color:var(--live);font-weight:500}.next{color:var(--amber);font-weight:500}
-footer{border-top:1px solid var(--edge);padding:3rem 0}
-@media(max-width:52rem){.bench,.split,.mods article{grid-template-columns:1fr}header li:nth-child(n+2):not(:last-child){display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flow{animation:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EngiMCP: engineering tools for Claude and other AI assistants</title>
+  <meta name="description" content="Add real engineering tools to Claude with one address. EngiMCP calculates, analyses circuits and runs a real simulator, and shows its working. Free and open source.">
+  <meta name="theme-color" content="#03201a">
+  <meta property="og:title" content="EngiMCP: Engineering Without Boundaries">
+  <meta property="og:description" content="Add real engineering tools to Claude with one address. Free and open source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://engimcp.vercel.app/">
+  <meta property="og:image" content="https://engimcp.vercel.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/poster.webp" as="image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap">
+<header id="top"><div class="wrap">
   <a class="brand" href="#main">EngiMCP</a>
-  <nav aria-label="Main"><ul><li><a href="#how">How it works</a></li><li><a href="#today">What works</a></li><li><a href="#safety">Safety</a></li><li><a href="#next">What is next</a></li><li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li></ul></nav>
+  <nav aria-label="Main"><ul>
+    <li><a href="#how">How it works</a></li><li><a href="#next">What is next</a></li>
+    <li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li><li><a class="button" href="#connect">Add to Claude</a></li>
+  </ul></nav>
 </div></header>
 
 <main id="main">
-<div class="hero grid"><div class="wrap">
-  <h1>Engineering Without Boundaries</h1>
-  <p class="lead">EngiMCP is an open-source platform that gives AI assistants real engineering tools. Ask a question in plain words, and the answer comes from a calculation or a simulator, not a guess.</p>
+<div id="stage">
+  <img class="poster" src="/poster.webp" alt="" width="1600" height="1000">
+  <canvas id="board" role="img" aria-label="A green circuit board with a chip labelled EngiMCP, a resistor, glowing LEDs and a small screen showing a waveform"></canvas>
+  <div class="veil"></div>
+  <div class="panels">
+    <div class="panel hero"><div class="wrap"><div class="copy">
+      <h1>Engineering Without Boundaries</h1>
+      <p class="lead">EngiMCP gives Claude and other AI assistants real engineering tools, so answers come from calculations and simulators, not guesses.</p>
+      <div class="actions"><a class="button" href="#connect">Add to Claude</a><a class="button quiet" href="#try">Try a calculation</a></div>
+    </div></div></div>
 
-  <div class="bench">
-    <svg viewBox="0 0 640 400" role="img" aria-labelledby="ct">
-      <title id="ct">A battery, a resistor and an LED in a loop. The LED gets brighter as the current rises.</title>
-      <defs><radialGradient id="g"><stop offset="0" stop-color="#7fd49a"/><stop offset="1" stop-color="#7fd49a" stop-opacity="0"/></radialGradient></defs>
-      <circle id="glow" cx="490" cy="200" r="150" fill="url(#g)" opacity=".5"/>
-      <g class="wire">
-        <path d="M120 160V80h110l10-18 20 36 20-36 20 36 20-36 20 36 10-18h140v90M120 240v80h370v-90"/>
-        <path d="M92 160h56M104 187h32M92 213h56M104 240h32"/>
-        <path id="led" d="M460 170h60l-30 60zM460 230h60" fill="#7fd49a"/>
-        <path d="M538 172l26-18M564 154h-13M564 154l-4 12M546 200l26-18M572 182h-13M572 182l-4 12"/>
-        <path d="M305 320v18M285 338h40M292 347h26M299 356h12"/>
-      </g>
-      <path class="flow" id="flow" fill="none" stroke-linecap="round" d="M120 155V80h105M350 80h140v85M490 235v85H120v-75"/>
-      <text x="78" y="207" text-anchor="end" id="tv">12 V</text>
-      <text x="290" y="42" text-anchor="middle" id="tr">500 Ω</text>
-      <text x="538" y="246" id="ti">20 mA</text>
-    </svg>
-    <div class="controls">
-      <div><label for="v">Supply <output id="ov" for="v">12 V</output></label><input id="v" type="range" min="3" max="24" step="1" value="12"></div>
-      <div><label for="i">LED current <output id="oi" for="i">20 mA</output></label><input id="i" type="range" min="2" max="30" step="1" value="20"></div>
-      <div aria-live="polite"><span class="ash">Resistor needed</span><output class="big" id="or">500 Ω</output>
-      <p id="note" class="ash">Next standard value: 510 Ω</p></div>
-      <p class="ash">For an LED with a 2 V forward voltage. This demo uses the same formula as EngiMCP, running in your browser.</p>
+    <div class="panel" data-c="c0"><div class="wrap"><div class="copy">
+      <h2><span class="lamp"></span>Mathematics</h2>
+      <p>Units, algebra, calculus, equations, matrices and numerical methods. Exact where it can be, and checked a second way where possible.</p>
+      <p class="sum">Integrate x² sin x<strong>−x² cos x + 2x sin x + 2 cos x</strong></p>
+    </div></div></div>
+
+    <div class="panel" id="try" data-c="c1"><div class="wrap"><div class="copy">
+      <h2><span class="lamp"></span>Electronics</h2>
+      <p>Move the sliders. The LED on the board follows the current, and the resistor changes its colour bands.</p>
+      <div class="tryit">
+        <div><label for="volts">Supply <output id="volts-out" for="volts">12 V</output></label><input id="volts" type="range" min="3" max="24" value="12"></div>
+        <div><label for="current">LED current <output id="current-out" for="current">20 mA</output></label><input id="current" type="range" min="2" max="30" value="20"></div>
+        <div aria-live="polite"><output class="big" id="answer">500 Ω</output><p id="bands">Use 510 Ω: green, brown, brown, gold</p></div>
+      </div>
+    </div></div></div>
+
+    <div class="panel" data-c="c2"><div class="wrap"><div class="copy">
+      <h2><span class="lamp"></span>Real simulation</h2>
+      <p>The screen is playing a real result: a capacitor charging through a resistor, simulated by EngiMCP in ngspice, an established circuit simulator.</p>
+      <p>Run EngiMCP on your own computer and it can also draw schematics with <a href="https://github.com/shuvamk/openbench">OpenBench</a> and export them to KiCad.</p>
+    </div></div></div>
+  </div>
+</div>
+
+<section id="connect"><div class="wrap">
+  <h2>Add it to Claude in a minute</h2>
+  <p>Copy this address. It is free, and there is no account to create.</p>
+  <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button class="button" data-copy="#address">Copy address</button></div>
+  <div role="tablist" aria-label="Ways to connect">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Claude</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Claude Code</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">On your computer</button>
+  </div>
+  <div role="tabpanel" id="p1" aria-labelledby="t1">
+    <ol class="steps">
+      <li>In Claude, open Customize, then <a href="https://claude.ai/customize/connectors">Connectors</a>.</li>
+      <li>Choose Add custom connector.</li>
+      <li>Name it EngiMCP, paste the address, and add it. Leave the sign-in fields empty.</li>
+      <li>In a chat, ask: “Use EngiMCP to find the resistor for an LED on 12 V, with a 2 V drop and 20 mA.”</li>
+    </ol>
+    <p class="fine">Claude’s free plan allows one custom connector. On Team and Enterprise plans, an owner adds it first. Other assistants that support remote MCP servers can use the same address.</p>
+  </div>
+  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+    <p>Run this in a terminal:</p>
+    <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button class="button" data-copy="#cc">Copy</button></div>
+  </div>
+  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+    <p>The local version keeps your history and projects, and adds schematics and KiCad export. Install <a href="https://docs.astral.sh/uv/">uv</a>, then paste this into Claude Desktop’s MCP configuration:</p>
+    <div class="command"><pre id="local" tabindex="0">{"mcpServers": {"engimcp": {"command": "uvx", "args": ["--from", "git+https://github.com/oluyemi30/engimcp#subdirectory=apps-cli", "engimcp", "mcp"]}}}</pre><button class="button" data-copy="#local">Copy</button></div>
+    <p class="fine">Simulation also needs ngspice on your computer. The <a href="https://github.com/oluyemi30/engimcp#readme">setup guide</a> has the details.</p>
+  </div>
+  <p class="fine">The hosted version has 16 mathematics and electronics tools. It does not save what you send. Like any website, its hosting provider handles your requests, so keep confidential work on the local version.</p>
+</div></section>
+
+<section id="how"><div class="wrap split">
+  <div><h2>Ask in plain words. Get an answer you can check.</h2><p>A language model writes a convincing answer whether or not the numbers are right. EngiMCP does the working instead, and shows every step it relied on.</p></div>
+  <div class="talk">
+    <p class="ask">What resistor do I need to run an LED from 12 V, with a 2 V forward voltage and 20 mA?</p>
+    <p class="did">The assistant calls EngiMCP’s LED resistor tool</p>
+    <div class="sheet">
+      <p class="value">Resistance<strong>500 Ω</strong></p>
+      <dl class="rows"><dt>Standard value</dt><dd>510 Ω, giving 19.6 mA</dd><dt>Method</dt><dd>R = (12 − 2) / 0.02</dd><dt>Assumes</dt><dd>A steady supply and a constant LED voltage</dd><dt>Warning</dt><dd>Check the LED datasheet for its voltage range and maximum current</dd></dl>
+      <dl class="title"><div><dt>Origin</dt><dd>Calculated</dd></div><div><dt>Checks</dt><dd>2 passed</dd></div><div><dt>Hardware test</dt><dd>None</dd></div></dl>
     </div>
   </div>
-</div></div>
-
-<section id="why"><div class="wrap split">
-  <h2>AI can talk about engineering. It needs instruments to do it.</h2>
-  <div>
-    <p>A language model writes a convincing answer whether or not the numbers are right. In engineering, that is the difference between a lamp and a burnt resistor.</p>
-    <p>EngiMCP puts a layer of dependable tools between the assistant and the answer. It uses MCP, the Model Context Protocol, an open standard that lets an AI client call outside tools. You keep the assistant you already use, and it gains a workbench.</p>
-    <p>We are building it for students, researchers and working engineers, one discipline at a time.</p>
-  </div>
-</div></section>
-
-<section id="how" class="band"><div class="wrap split">
-  <div><h2>One question, start to finish</h2><p class="ash">The figures here are the real output of version 0.1.</p></div>
-  <ol class="steps">
-    <li><h3>You ask your assistant</h3><p class="say">What resistor do I need to run an LED from 12 V, with a 2 V forward voltage and 20 mA?</p></li>
-    <li><h3>It picks a tool</h3><p>The assistant finds the LED resistor tool and sends the values, with units. “20 V” in the current field is refused before anything runs.</p></li>
-    <li><h3>EngiMCP works it out and checks it</h3><p>The result is tested against Kirchhoff’s voltage law, then saved to your project’s history.</p></li>
-    <li><h3>You get an answer you can inspect</h3>
-      <div class="sheet">
-        <dl><dt>Resistance</dt><dd><strong>500 Ω</strong></dd><dt>Standard value</dt><dd>510 Ω, giving 19.6 mA</dd><dt>Method</dt><dd>R = (12 − 2) / 0.02</dd><dt>Warning</dt><dd>Check the LED datasheet for its voltage range and maximum current</dd></dl>
-        <dl class="title"><div><dt>Origin</dt><dd>Calculated</dd></div><div><dt>Checks</dt><dd>2 passed</dd></div><div><dt>Hardware test</dt><dd>None</dd></div></dl>
-      </div></li>
-  </ol>
-</div></section>
-
-<section id="today"><div class="wrap">
-  <h2>What works today</h2>
-  <p>Version 0.1 has 22 tools in three modules. You can use them from an AI assistant, the command line, or EngiMCP Studio, a workspace that runs on your own computer.</p>
-  <div class="mods">
-    <article><h3>Mathematics</h3><p>Unit conversion, algebra, calculus, equations, matrices, roots and integrals. Expressions are read by a strict parser that never runs code.</p></article>
-    <article><h3>Electronics</h3><p>Ohm’s law, power, dividers, LED resistors, capacitors and RC circuits. It solves whole DC circuits, and runs ngspice, an established circuit simulator.</p></article>
-    <article><h3>Schematics, through OpenBench</h3><p>Builds and checks a schematic, simulates it, and exports a KiCad file. This uses <a href="https://github.com/shuvamk/openbench">OpenBench</a>, a separate open-source project.</p></article>
-  </div>
-</div></section>
-
-<section class="band"><div class="wrap split">
-  <div><h2>A real simulator, not a drawing of one</h2><p>This curve is a capacitor charging through a resistor. EngiMCP ran it in ngspice 42, and our tests compare runs like this with the textbook formula.</p></div>
-  <figure class="plot grid">
-    <svg viewBox="-60 -10 880 330" role="img" aria-label="Capacitor voltage rising from 0 V to 4.97 V in 5 milliseconds">
-      <path d="M0 0v260h800" fill="none" stroke="#465255" stroke-width="2"/>
-      <polyline class="wire" points="0,260 17,235 31,216 48,195 65,177 79,163 96,147 113,134 127,123 144,112 161,102 175,94 192,85 209,78 223,72 240,66 257,60 271,56 288,51 305,47 319,44 336,41 353,38 367,35 384,33 401,30 415,29 432,27 449,25 463,24 480,22 497,21 511,20 528,19 545,18 559,18 576,17 593,16 607,16 624,15 641,15 655,14 672,14 689,13 703,13 720,13 737,12 751,12 768,12 785,12 800,12"/>
-      <text x="-12" y="17" text-anchor="end">5 V</text><text x="-12" y="265" text-anchor="end">0 V</text><text x="0" y="295">0 ms</text><text x="800" y="295" text-anchor="end">5 ms</text>
-    </svg>
-  </figure>
 </div></section>
 
 <section id="safety"><div class="wrap">
   <h2>Built to be doubted</h2>
-  <div class="rules">
-    <div><h3>It shows its working</h3><p>Every result lists its method, assumptions, warnings and the checks that ran.</p></div>
-    <div><h3>It never claims a hardware test</h3><p>Results say if they were calculated, simulated or generated. A simulation is not a measurement, and it does not replace an engineer’s review.</p></div>
-    <div><h3>It asks before it acts</h3><p>Creating a file waits for your approval. Assistants get no tool for approving their own requests, and no tool runs shell commands.</p></div>
-  </div>
+  <ul class="three">
+    <li><h3>It shows its working</h3><p>Results list their method, assumptions, warnings and the checks that ran.</p></li>
+    <li><h3>It never claims a hardware test</h3><p>Every result says if it was calculated, simulated or generated. None of that replaces an engineer’s review.</p></li>
+    <li><h3>It cannot touch your files</h3><p>The hosted version has no tools that write files or run commands. On your computer, creating a file waits for your approval.</p></li>
+  </ul>
 </div></section>
 
-<section id="next" class="band"><div class="wrap">
-  <h2>What we are building toward</h2>
-  <p>One workspace for many disciplines, where each is a module you can add on its own. The order may change.</p>
-  <ul class="road">
-    <li><span class="now">Working now</span><h3>Mathematics and electronics</h3><p>Calculations, circuit analysis and simulation.</p></li>
-    <li><span class="next">Planned first</span><h3>Embedded systems</h3><p>Read and build ESP32 and Arduino projects with PlatformIO.</p></li>
-    <li><span class="next">Planned</span><h3>Mechanical design</h3><p>Parametric 3D models and basic mechanics.</p></li>
-    <li><span class="next">Planned</span><h3>Structures and power</h3><p>Frame analysis and electrical networks.</p></li>
-    <li><span class="next">Planned</span><h3>Robotics</h3><p>Kinematics first, then ROS 2 and Gazebo.</p></li>
-    <li><span class="next">Planned</span><h3>Your own module</h3><p>Modules can already be written with the EngiMCP kit. Publishing them comes later.</p></li>
+<section id="next"><div class="wrap">
+  <h2>One board, many disciplines</h2>
+  <p>We are building EngiMCP for students, researchers and working engineers. A lit lamp works today. The order of the others may change.</p>
+  <ul class="lights">
+    <li class="on" data-c="c0"><span class="bulb"></span><h3>Mathematics</h3><p>Units, algebra, calculus, matrices and numerical methods</p><span class="state">Works today</span></li>
+    <li class="on" data-c="c1"><span class="bulb"></span><h3>Electronics</h3><p>Circuit calculations, analysis and ngspice simulation</p><span class="state">Works today</span></li>
+    <li class="on" data-c="c2"><span class="bulb"></span><h3>Schematics</h3><p>OpenBench schematics and KiCad export, on your own computer</p><span class="state">Works today</span></li>
+    <li data-c="c3"><span class="bulb"></span><h3>Embedded systems</h3><p>ESP32 and Arduino projects with PlatformIO</p><span class="state">Planned first</span></li>
+    <li data-c="c4"><span class="bulb"></span><h3>Mechanical design</h3><p>Parametric 3D models and basic mechanics</p><span class="state">Planned</span></li>
+    <li data-c="c5"><span class="bulb"></span><h3>Structures and power</h3><p>Frame analysis and electrical networks</p><span class="state">Planned</span></li>
+    <li data-c="c6"><span class="bulb"></span><h3>Robotics</h3><p>Kinematics first, then ROS 2 and Gazebo</p><span class="state">Planned</span></li>
   </ul>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <p><strong>EngiMCP 0.1</strong> is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
-  <p class="ash">Built by Oluyemi Sopade. EngiMCP is not affiliated with OpenBench, ngspice or KiCad.</p>
+  <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p>
 </div></footer>
-
-<script>
-const $=id=>document.getElementById(id),VF=2,E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
-const ohms=r=>(r>=1000?+(r/1000).toPrecision(4)+" kΩ":+r.toPrecision(4)+" Ω");
-function standard(r){const p=Math.floor(Math.log10(r))-1;for(const k of[p,p+1])for(const b of E24){const x=+(b+"e"+k);if(x>=r*(1-1e-9))return x}}
-function draw(){
-  const v=+$("v").value,ma=+$("i").value,r=(v-VF)/(ma/1000);
-  $("ov").value=$("tv").textContent=v+" V";$("oi").value=$("ti").textContent=ma+" mA";
-  $("or").value=$("tr").textContent=ohms(r);$("note").textContent="Next standard value: "+ohms(standard(r));
-  const b=ma/30;$("glow").style.opacity=.08+b*.62;$("led").style.fillOpacity=.1+b*.9;$("flow").style.animationDuration=(2.6-b*2.1)+"s";
-}
-$("v").oninput=$("i").oninput=draw;draw();
-</script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
