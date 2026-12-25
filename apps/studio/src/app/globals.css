@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --color-graphite: #1c1f21;
+  --color-charcoal: #25292b;
+  --color-slate: #30363a;
+  --color-rule: #464e53;
+  --color-chalk: #e9ebe8;
+  --color-ash: #aab1b2;
+  --color-green: #86bf93;
+  --color-amber: #e0b05c;
+  --color-red: #ef9a8b;
+  --radius-panel: 3px;
+}
+
+:root { color-scheme: dark; }
+body { background: var(--color-graphite); color: var(--color-chalk); font-size: 1.0625rem; line-height: 1.5; }
+h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+a:not([class]) { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+td, th { text-align: left; vertical-align: top; }
+
+@layer components {
+  .panel { @apply rounded-panel bg-charcoal p-4 sm:p-5; }
+  .field { @apply w-full rounded-panel border border-rule bg-graphite px-3 py-2 text-chalk placeholder:text-ash; }
+  .button { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-panel border border-rule px-4 font-medium hover:bg-slate disabled:cursor-wait disabled:opacity-60; }
+  .button-primary { @apply border-green bg-green text-graphite hover:bg-green/85; }
+  .number { font-variant-numeric: tabular-nums; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,30 @@
+const PREFIXES: [number, string][] = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
+const SCALED = new Set(["V", "A", "ohm", "W", "s", "Hz", "F", "H", "C", "J"]);
+
+const plain = (value: number) => {
+  if (value === 0) return "0";
+  const size = Math.abs(value);
+  return size >= 1e6 || size < 1e-4 ? value.toExponential(4) : String(Number(value.toPrecision(6)));
+};
+
+export function quantity(value: number, unit = ""): string {
+  if (!SCALED.has(unit) || value === 0) return `${plain(value)}${unit ? ` ${unit === "ohm" ? "Ω" : unit}` : ""}`;
+  const size = Math.abs(value);
+  const [factor, prefix] = PREFIXES.find(([f]) => size >= f * 0.9999995) ?? [1e-12, "p"];
+  return `${Number((value / factor).toPrecision(5))} ${prefix}${unit === "ohm" ? "Ω" : unit}`;
+}
+
+const ACRONYMS: Record<string, string> = { led: "LED", leds: "LEDs", rc: "RC", kicad: "KiCad", openbench: "OpenBench", ohms: "Ohm's" };
+
+/** "led_forward_voltage" becomes "LED forward voltage". */
+export const words = (name: string) => {
+  const text = name.split(/[_ ]/).map((w) => ACRONYMS[w] ?? w).join(" ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+export const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export const STATUS_WORDS: Record<string, string> = {
+  success: "Done", error: "Failed", approval_required: "Needs approval", running: "Running", rejected: "Rejected",
+};
