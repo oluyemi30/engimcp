@@ -17,8 +17,15 @@ const lib = windows ? join(engine, "Lib") : join(engine, "lib", "python3.13");
 rmSync(join(lib, "EXTERNALLY-MANAGED"), { force: true });
 
 const list = join(out, "requirements.txt");
-uv("export", "--locked", "--no-dev", "--no-editable", "--no-emit-project", "--no-hashes", "--quiet", "--output-file", list);
+uv("export", "--locked", "--no-dev", "--no-emit-workspace", "--no-hashes", "--quiet", "--output-file", list);
+// Our own packages go in as built wheels. Installed from their folders, uv links them to this checkout,
+// which works here and on no other computer.
+const wheels = join(out, "wheels");
+rmSync(wheels, { recursive: true, force: true });
+uv("build", "--all-packages", "--wheel", "--quiet", "--out-dir", wheels);
+const own = readdirSync(wheels).filter((n) => n.startsWith("engimcp") && n.endsWith(".whl") && !n.startsWith("engimcp_workspace")).map((n) => join(wheels, n));
 uv("pip", "install", "--python", python, "--link-mode", "copy", "--requirement", list);
+uv("pip", "install", "--python", python, "--link-mode", "copy", "--no-deps", ...own);
 
 // Leave out what the app never uses.
 const packages = join(lib, "site-packages");
@@ -31,5 +38,7 @@ for (const name of ["sympy", "scipy", "numpy"]) {
 }
 // Compile now: the installed folder may be read-only, and file dates change during installation.
 execFileSync(python, ["-m", "compileall", "-q", "-j", "0", "--invalidation-mode", "unchecked-hash", lib], { stdio: "inherit" });
+const links = readdirSync(packages).filter((n) => n.endsWith(".pth") && /engimcp|editable/.test(n));
+if (links.length) throw new Error(`the engine points outside itself: ${links.join(", ")}`);
 if (!existsSync(join(packages, "engimcp_cli"))) throw new Error("EngiMCP was not installed in the engine");
 console.log(execFileSync(python, ["-I", "-m", "engimcp_cli.main", "--version"], { encoding: "utf8" }).trim());

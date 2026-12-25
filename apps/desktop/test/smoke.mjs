@@ -1,5 +1,5 @@
 // Opens the packaged app, runs a real calculation in it, and talks to its MCP server.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -15,6 +15,19 @@ const [exe, resources] = {
 }[process.platform];
 const python = process.platform === "win32" ? join(resources, "engine/python.exe") : join(resources, "engine/bin/python3.13");
 const env = { ...process.env, ENGIMCP_HOME: home };
+
+// Everything must come from the app itself. This computer also has the source, which would hide a mistake.
+const outside = execFileSync(python, ["-I", "-c", `
+import json, pathlib, sys
+from importlib.metadata import distributions
+from importlib.util import find_spec
+root = pathlib.Path(sys.prefix).resolve()
+names = {f.parts[0] for d in distributions() if d.metadata["Name"].startswith("engimcp") for f in d.files or [] if f.parts[0].startswith("engimcp") and "." not in f.parts[0]}
+places = {n: pathlib.Path(find_spec(n).origin).resolve() for n in names}
+assert len(names) > 12, names
+print(json.dumps([str(p) for p in places.values() if root not in p.parents]))
+`], { encoding: "utf8" }).trim();
+if (outside !== "[]") throw new Error(`the app uses files outside itself: ${outside}`);
 
 const started = Date.now();
 const app = spawn(exe, ["--remote-debugging-port=9333", ...(process.platform === "linux" ? ["--no-sandbox"] : [])], { env, stdio: "inherit" });
@@ -37,6 +50,14 @@ try {
     if (await sheet.getByText("Failed", { exact: true }).count()) throw new Error(`${name}: a check failed`);
     console.log(`${name}: ok`);
   }
+  await page.getByRole("link", { name: "MCP Hub", exact: true }).click();
+  await page.getByRole("link", { name: /KiCad MCP Pro/ }).waitFor();
+  await page.getByRole("link", { name: "Workflows", exact: true }).click();
+  await page.getByRole("link", { name: /Reinforced concrete beam/ }).first().click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Run every step" }).click();
+  await page.getByText("Bending strength is enough").waitFor({ timeout: 60_000 });
+  console.log("Hub and workflow: ok");
   await page.getByRole("link", { name: "Connect AI" }).click();
   await page.getByText("engimcp_cli.main").first().waitFor();
   await page.screenshot({ path: join(dist, "smoke.png") });
