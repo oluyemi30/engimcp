@@ -8,8 +8,8 @@ the hosted server, and a desktop app for Windows.
 
 Next, in this order:
 
-1. **Embedded**: inspection, checks, builds and device detection are written and wait for their first
-   run with a real compiler in CI. Flashing comes later, and will always need approval.
+1. **Embedded**: flashing. It will always need approval. Inspection, checks, builds and device
+   detection are done, and will be in the next release.
 2. **Design**: any shape with build123d, and STEP files.
 3. **Electronics**: AC analysis, KiCad rule checks through `kicad-cli`, and a circuit form in Studio.
 4. **Simulation**: finite elements for solids, then flow.

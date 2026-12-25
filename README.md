@@ -17,6 +17,7 @@ engineering software, calculations, simulations and hardware through a modular M
 | Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
 | Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
 | Part design | Plates, flanges, brackets and gears as STL and DXF files | Nothing extra. Not on the hosted server |
+| Embedded systems | Inspect, check and compile firmware projects, list connected devices. It does not flash boards | [PlatformIO](https://platformio.org). Compiling is tested with an Arduino Uno project. Not on the hosted server, and not in the 0.2.0 desktop app |
 | Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices | Nothing extra |
 | Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
 | OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
