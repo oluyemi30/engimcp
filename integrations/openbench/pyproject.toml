@@ -1,0 +1,25 @@
+[project]
+name = "engimcp-openbench"
+version = "0.1.0"
+description = "EngiMCP adapter for the OpenBench MCP servers"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "engimcp-sdk",
+  "engimcp-ngspice",
+  "mcp>=2.4,<3",
+]
+
+[project.entry-points."engimcp.modules"]
+"engimcp.openbench" = "engimcp_openbench:module"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/engimcp_openbench"]
+
+[tool.uv.sources]
+engimcp-sdk = { workspace = true }
+engimcp-ngspice = { workspace = true }
