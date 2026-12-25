@@ -1,0 +1,89 @@
+# EngiMCP: Engineering Without Boundaries
+
+EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
+engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
+
+**Version 0.1.0 is an early release.** It does mathematics and electronics. Everything listed under
+"What works" is covered by automated tests. Everything else is on the [roadmap](docs/roadmap.md).
+
+## What works
+
+| Module | Tools | Needs |
+| --- | --- | --- |
+| Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices | Nothing extra |
+| Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
+| OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
+
+You can use the tools from any MCP client, from the command line, or in EngiMCP Studio, a web
+workspace that runs on your computer.
+
+## Quick start
+
+You need Python 3.11 or later, [uv](https://docs.astral.sh/uv/), and Node.js 22 or later for Studio.
+
+```bash
+uv sync
+uv run engimcp init
+uv run engimcp doctor
+uv run engimcp run calculate_resistor_value \
+  '{"supply_voltage": "12 V", "led_forward_voltage": "2 V", "led_current": "20 mA"}'
+```
+
+The last command returns 500 Ω, the next standard value (510 Ω), and the assumptions and warnings
+that go with them.
+
+To use it from an AI assistant, print the configuration and paste it into the client's MCP settings:
+
+```bash
+uv run engimcp connect client
+```
+
+To open Studio:
+
+```bash
+uv run engimcp start --detach
+cd apps/studio && npm ci && npm run build && npm start    # http://localhost:3000
+```
+
+More detail: [local development](docs/installation/local-development.md) and
+[MCP client setup](docs/installation/mcp-client-setup.md).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  client[AI assistant] -->|MCP over stdio or HTTP| gateway[MCP gateway]
+  studio[EngiMCP Studio] -->|HTTP| api[API]
+  cli[Command line] --> exec
+  gateway --> exec[Execution manager]
+  api --> exec
+  exec --> policy[Validation and permissions]
+  exec --> registry[Module registry]
+  exec --> db[(SQLite)]
+  registry --> maths[Mathematics]
+  registry --> electronics[Electronics]
+  registry --> bench[OpenBench adapter]
+  electronics --> ngspice[ngspice]
+  bench -->|MCP| openbench[OpenBench]
+  bench --> ngspice
+```
+
+## Results you can check
+
+Every tool returns the same envelope: the result, units, method, assumptions, warnings, the checks
+that ran, and whether the value was calculated, generated, simulated or inspected. The field
+`physically_verified` is always false. A calculation or a simulation is not a test on hardware, and
+EngiMCP results are not a substitute for a qualified engineer's review.
+
+## Safety
+
+- No tool runs shell commands or accepts a file path.
+- Creating a file needs a person's approval. An AI client cannot approve its own request.
+- Third-party modules do not load until you trust them.
+
+See [permissions](docs/security/permissions.md) for the model and its limits.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), and [how to write a module](docs/modules/module-development.md).
+Licensed under [Apache 2.0](LICENSE). Third-party attributions are in [NOTICE](NOTICE).
