@@ -1,0 +1,43 @@
+# EngiMCP developer guide
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `packages/engineering-sdk` | Contracts, units and the result envelope. Modules depend on this and nothing else in EngiMCP |
+| `core` | Registry, execution, permissions, storage, MCP gateway |
+| `modules/*` | Disciplines, one package each, found through the `engimcp.modules` entry point |
+| `integrations/*` | Adapters for external programs |
+| `services/api`, `apps-cli`, `apps/studio` | HTTP API, command line, web workspace |
+| `tests` | `unit`, `integration` (real engines), `contract` (MCP, CLI, mocks), `security` |
+
+## Commands
+
+```bash
+uv sync
+uv run pytest                      # real-engine tests skip when the engine is missing
+ENGIMCP_REQUIRE_ENGINES=1 ENGIMCP_OPENBENCH_PATH=<built checkout> uv run pytest   # nothing skips
+uv run ruff check .
+uv run mypy packages/engineering-sdk/src core/src modules/*/src integrations/*/src services/api/src apps-cli/src
+cd apps/studio && npm run typecheck && npm run lint && npm test && npm run build && npm run e2e
+```
+
+New migration, after changing `core/src/engimcp_core/storage/models.py`:
+`uv run python scripts/new_migration.py "what changed"`
+
+## Rules
+
+- Never claim a result is measured or physically verified. `Validation.physically_verified` is fixed to false.
+- A `Check` must be able to fail. Do not add one that only restates the formula.
+- Text from a client never reaches `eval`, a shell, a file path or a SPICE deck without an allow-list.
+- Never call OpenBench's `run_simulation`: upstream uses a mock there (ADR 0003).
+- Tests that replace an external program carry the `mocked` marker.
+- Input that can make work unbounded needs `isolated=True`, which runs the tool in a killable process.
+- Synchronous handlers without `isolated` run in a thread that cannot be killed, so they must be bounded.
+- Never commit secrets, databases or build output. Never publish or deploy without the owner's approval.
+
+## Workflow
+
+Work on `feature/<name>` branches, use conventional commits, and write tests with the code. Record
+significant decisions in `docs/architecture/decisions`. Keep OpenBench in its own checkout and never
+edit it from here.
