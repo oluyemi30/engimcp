@@ -1,0 +1,26 @@
+name: Report an MCP server
+description: A server in the Hub is wrong, broken or unsafe
+title: "Report: "
+labels: ["hub: report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security hole that is not public yet? Tell the server's publisher, and [report it to us privately](https://github.com/oluyemi30/engimcp/security/advisories/new) instead of here.
+  - type: input
+    id: server
+    attributes: { label: Server }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options: ["It does something that the listing does not say", "It is harmful", "The listing is out of date", "It does not work", "Something else"]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What did you see? }
+    validations: { required: true }

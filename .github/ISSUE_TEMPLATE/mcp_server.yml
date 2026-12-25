@@ -1,0 +1,38 @@
+name: Submit an MCP server
+description: Propose a server for the EngiMCP Hub
+title: "Server: "
+labels: ["hub: submitted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A listing is a description. Nothing that you send is run. The rules are in [publishing](https://github.com/oluyemi30/engimcp/blob/main/docs/modules/publishing.md). Never put a key or password here: this page is public.
+  - type: textarea
+    id: listing
+    attributes:
+      label: The listing
+      description: One JSON object. Check it first in EngiMCP Studio, under MCP Hub, or with `engimcp hub validate <file>`.
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Are you the publisher?
+      options: ["Yes, I maintain this server", "No, I use it"]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything a reviewer should know
+      description: For example screenshots, how you tested it, or what it can reach.
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send it
+      options:
+        - label: The package version is exact, and it is published.
+          required: true
+        - label: The listing says everything that the server can reach, such as files, hardware or accounts.
+          required: true

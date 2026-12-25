@@ -6,6 +6,8 @@
 4. Run the checks in [CLAUDE.md](CLAUDE.md).
 5. Use [conventional commits](https://www.conventionalcommits.org), such as `feat(electronics): add op-amp gain`.
 
+To add an MCP server to the Hub, see [publishing](docs/modules/publishing.md).
+
 Contributions are accepted under the Apache License 2.0. Do not copy code from a project with a
 different license without raising it first. GPL code cannot be included; a GPL program can only be
 run as a separate program.

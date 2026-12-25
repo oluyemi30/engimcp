@@ -40,3 +40,9 @@ There is one token and no user accounts, so anyone who has it can use everything
 ## If something is wrong
 
 `engimcp doctor` checks modules and programs, and `engimcp logs` shows recent errors.
+
+## Other servers, and other clients
+
+The [MCP Hub](https://engimcp.vercel.app/hub/) makes settings for Claude, Claude Desktop, Claude Code,
+Cursor, VS Code and Codex. Each uses its own file and its own way to keep a key out of that file, so do
+not copy settings from one client to another.

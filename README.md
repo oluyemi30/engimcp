@@ -5,7 +5,7 @@
 EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
 engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
 
-**Version 0.2.0 is an early release.** Everything listed under
+**Version 0.3.0 is an early release.** Everything listed under
 "What works" is covered by automated tests. Everything else is on the [roadmap](docs/roadmap.md).
 
 ## What works
@@ -17,13 +17,24 @@ engineering software, calculations, simulations and hardware through a modular M
 | Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
 | Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
 | Part design | Plates, flanges, brackets and gears as STL and DXF files | Nothing extra. Not on the hosted server |
-| Embedded systems | Inspect, check and compile firmware projects, list connected devices. It does not flash boards | [PlatformIO](https://platformio.org). Compiling is tested with an Arduino Uno project. Not on the hosted server, and not in the 0.2.0 desktop app |
+| Embedded systems | Inspect, check and compile firmware projects, list connected devices. It does not flash boards | [PlatformIO](https://platformio.org). Compiling is tested with an Arduino Uno project. Not on the hosted server |
 | Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices | Nothing extra |
 | Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
 | OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
 
+In Studio, workflows run several tools in order and give a report that you can print or save as a PDF:
+a reinforced concrete beam, a motor shaft and an LED circuit.
+
 You can use the tools from any MCP client, from the command line, or in EngiMCP Studio, a web
 workspace that runs on your computer.
+
+## Find other MCP servers
+
+The [MCP Hub](https://engimcp.vercel.app/hub/) lists servers for CAD, electronics, robotics and software
+work, says what each can reach, and gives the settings for your AI client. EngiMCP Studio has the same
+list, and can also test a connection. Community servers are marked "Not reviewed" until a maintainer has
+read their code. [Submit one](docs/modules/publishing.md), or read about
+[servers from other people](docs/security/third-party-servers.md).
 
 ## Download the desktop app
 
