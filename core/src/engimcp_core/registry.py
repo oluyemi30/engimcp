@@ -21,6 +21,11 @@ GROUP = "engimcp.modules"
 FIRST_PARTY = {
     "engimcp-mathematics:engimcp.mathematics",
     "engimcp-electronics:engimcp.electronics",
+    "engimcp-civil:engimcp.civil",
+    "engimcp-mechanical:engimcp.mechanical",
+    "engimcp-fluids:engimcp.fluids",
+    "engimcp-control:engimcp.control",
+    "engimcp-design:engimcp.design",
     "engimcp-openbench:engimcp.openbench",
 }
 

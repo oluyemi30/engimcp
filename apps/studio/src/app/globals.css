@@ -14,7 +14,12 @@
   --color-red: #ff9d90;
   --color-mask: #0b5a41;
   --color-maths: #6bb8ff;
-  --color-schematics: #ffb52e;
+  --color-schematics: #ffd166;
+  --color-civil: #ff9f5a;
+  --color-mechanical: #ff8a8a;
+  --color-fluids: #4fe0e8;
+  --color-control: #c4a5ff;
+  --color-design: #f0faf5;
   --radius-panel: 4px;
 }
 

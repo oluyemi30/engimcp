@@ -10,6 +10,11 @@ dependencies = [
   "engimcp-api",
   "engimcp-mathematics",
   "engimcp-electronics",
+  "engimcp-civil",
+  "engimcp-mechanical",
+  "engimcp-fluids",
+  "engimcp-control",
+  "engimcp-design",
   "engimcp-ngspice",
   "engimcp-openbench",
 ]
@@ -30,6 +35,11 @@ engimcp-core = { workspace = true }
 engimcp-api = { workspace = true }
 engimcp-mathematics = { workspace = true }
 engimcp-electronics = { workspace = true }
+engimcp-civil = { workspace = true }
+engimcp-mechanical = { workspace = true }
+engimcp-fluids = { workspace = true }
+engimcp-control = { workspace = true }
+engimcp-design = { workspace = true }
 engimcp-ngspice = { workspace = true }
 engimcp-openbench = { workspace = true }
 
@@ -64,5 +74,5 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sympy.*", "scipy.*", "pint.*"]
+module = ["sympy.*", "scipy.*", "pint.*", "manifold3d.*"]
 ignore_missing_imports = true

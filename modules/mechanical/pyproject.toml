@@ -1,0 +1,28 @@
+[project]
+name = "engimcp-mechanical"
+version = "0.1.0"
+description = "EngiMCP mechanical module"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "engimcp-sdk",
+  "numpy>=2",
+]
+
+[project.entry-points."engimcp.modules"]
+"engimcp.mechanical" = "engimcp_mechanical:module"
+
+[project.urls]
+Homepage = "https://engimcp.vercel.app"
+Repository = "https://github.com/oluyemi30/engimcp"
+Issues = "https://github.com/oluyemi30/engimcp/issues"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/engimcp_mechanical"]
+
+[tool.uv.sources]
+engimcp-sdk = { workspace = true }

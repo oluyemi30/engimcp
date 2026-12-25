@@ -26,11 +26,13 @@ from .results import (
     Check,
     Origin,
     Provenance,
+    Series,
     Status,
     ToolError,
     ToolOutput,
     ToolResult,
     Validation,
+    agree,
 )
 from .units import SI, convert, parse_unit, to_si
 
@@ -41,6 +43,6 @@ __all__ = [
     "Discipline", "EngineFailedError", "EngineUnavailableError", "EngineeringError",
     "EngineeringModule", "ExternalRequirement", "InvalidInputError", "ModuleManifest", "Origin",
     "Permission", "PromptSpec", "Provenance", "RequirementStatus", "ResourceSpec",
-    "Status", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult", "ToolSpec",
-    "Validation", "convert", "parse_unit", "to_si",
+    "Series", "Status", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult",
+    "ToolSpec", "Validation", "agree", "convert", "parse_unit", "to_si",
 ]

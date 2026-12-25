@@ -1,17 +1,19 @@
 const PREFIXES: [number, string][] = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
-const SCALED = new Set(["V", "A", "ohm", "W", "s", "Hz", "F", "H", "C", "J"]);
+const SCALED = new Set(["V", "A", "ohm", "W", "s", "Hz", "F", "H", "C", "J", "N", "N*m", "Pa", "m"]);
+const symbol = (unit: string) => unit.replace("ohm", "Ω").replace("deg/", "°/").replace(/^deg$/, "°").replace(/\*/g, "·").replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^4/g, "⁴");
 
 const plain = (value: number) => {
+  if (Math.abs(value) < 1e-12) return "0";
   if (value === 0) return "0";
   const size = Math.abs(value);
   return size >= 1e6 || size < 1e-4 ? value.toExponential(4) : String(Number(value.toPrecision(6)));
 };
 
 export function quantity(value: number, unit = ""): string {
-  if (!SCALED.has(unit) || value === 0) return `${plain(value)}${unit ? ` ${unit === "ohm" ? "Ω" : unit}` : ""}`;
+  if (!SCALED.has(unit) || value === 0) return `${plain(value)}${unit ? ` ${symbol(unit)}` : ""}`;
   const size = Math.abs(value);
   const [factor, prefix] = PREFIXES.find(([f]) => size >= f * 0.9999995) ?? [1e-12, "p"];
-  return `${Number((value / factor).toPrecision(5))} ${prefix}${unit === "ohm" ? "Ω" : unit}`;
+  return `${Number((value / factor).toPrecision(5))} ${prefix}${symbol(unit)}`;
 }
 
 const ACRONYMS: Record<string, string> = { led: "LED", leds: "LEDs", rc: "RC", kicad: "KiCad", openbench: "OpenBench", ohms: "Ohm's" };

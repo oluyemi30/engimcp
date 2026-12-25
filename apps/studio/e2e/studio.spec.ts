@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { EXAMPLES } from "../src/lib/examples";
 
 const token = () => readFileSync(join(process.env.ENGIMCP_HOME ?? "", "api_token"), "utf8").trim();
 
@@ -36,6 +37,35 @@ test("a real ngspice transient is plotted", async ({ page }) => {
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.getByRole("img", { name: /v\(out\) from 0 to 5 ms/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Simulated", { exact: true })).toBeVisible();
+});
+
+test("every example gives a result with no failed check", async ({ page }) => {
+  test.setTimeout(180_000);
+  const skip = /openbench|generate_part/;
+  for (const tool of Object.keys(EXAMPLES).filter((t) => !skip.test(t))) {
+    await page.goto(`/tools/${tool}`);
+    await page.getByRole("button", { name: "Fill in an example" }).click();
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(page.getByRole("article", { name: "Result" }), tool).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Failed", { exact: true }), tool).toHaveCount(0);
+  }
+});
+
+test("a 3D part waits for approval, then gives two files", async ({ page }) => {
+  await page.goto("/tools/generate_part");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Request approval" }).click();
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByRole("article", { name: "Result" })).toBeVisible({ timeout: 20_000 });
+  for (const file of ["bracket.stl", "bracket.dxf"]) await expect(page.getByRole("link", { name: file })).toBeVisible();
+});
+
+test("a beam is drawn with its forces", async ({ page }) => {
+  await page.goto("/tools/analyze_beam");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("img", { name: /Bending moment from 0 to 6 m/ })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Force" })).toBeVisible();
 });
 
 test("turning a module off removes its tools", async ({ page }) => {

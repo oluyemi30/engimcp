@@ -20,7 +20,7 @@ export interface Schema {
   description?: string;
   default?: unknown;
   examples?: unknown[];
-  enum?: string[];
+  enum?: (string | number)[];
   const?: string;
   anyOf?: Schema[];
   $ref?: string;
