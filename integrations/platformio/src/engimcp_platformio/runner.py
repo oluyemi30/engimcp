@@ -26,7 +26,8 @@ MAX_OUTPUT = 8 << 20
 ENVIRONMENT_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 #: Compile and measure. Naming the targets matters: without it, PlatformIO uses the project's own
 #: "targets" option, and "targets = upload" would flash the board.
-BUILD_TARGETS = ("buildprog", "checkprogsize")
+#: Do not add "checkprogsize": "buildprog" runs it already, and naming both makes a dependency cycle.
+BUILD_TARGETS = ("buildprog",)
 #: What the child sees of our environment. A project can read variables with ${sysenv.NAME}, so
 #: passing everything would hand it any key that happens to be set.
 PASSED_ON = ("PATH", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "SYSTEMROOT", "WINDIR",

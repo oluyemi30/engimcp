@@ -38,7 +38,7 @@ def test_no_tool_can_write_to_hardware(platform: Platform) -> None:
 
 
 def test_every_command_names_its_own_targets() -> None:
-    assert runner.BUILD_TARGETS == ("buildprog", "checkprogsize")
+    assert runner.BUILD_TARGETS == ("buildprog",)
     source = Path(runner.__file__).read_text()
     assert "shell=True" not in source and "create_subprocess_shell" not in source
     assert '"upload"' not in source

@@ -214,7 +214,8 @@ def scan_code(project: Project) -> Code:
 def unsafe(project: Project, environment: str) -> list[str]:
     """Reasons not to build at all. A person's approval does not lift these."""
     problems = []
-    extra = [t for t in _list(project.option(environment, "targets")) if t not in BUILD_TARGETS]
+    extra = [t for t in _list(project.option(environment, "targets")) 
+             if t not in (*BUILD_TARGETS, "checkprogsize")]
     if extra:
         problems.append(f"it sets 'targets = {', '.join(extra)[:80]}', which can flash a board or "
                         "run other steps. Remove that line from platformio.ini")

@@ -66,7 +66,13 @@ async def test_a_good_build(bench: Bench) -> None:
     assert saved.read_text() == "0123\n"
     assert any("Nothing was uploaded" in w for w in done.warnings)
     command = bench.calls.read_text().splitlines()[-1]
-    assert command.endswith("-e uno -t buildprog -t checkprogsize") and "upload" not in command
+    assert command.endswith("-e uno -t buildprog") and "upload" not in command
+
+
+async def test_missing_memory_use_is_pointed_out(bench: Bench) -> None:
+    done = await bench.build(GOOD.split("\necho \"RAM")[0])
+    assert done.result is not None and done.result["succeeded"]
+    assert any("did not report memory use" in w for w in done.warnings)
 
 
 async def test_a_failed_build_never_looks_like_a_success(bench: Bench) -> None:

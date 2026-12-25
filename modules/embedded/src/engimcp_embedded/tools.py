@@ -286,6 +286,9 @@ async def generate_firmware(data: BuildInput, ctx: ToolContext) -> ToolOutput:
         warnings[0] = "The build failed, so there is no firmware."
         if not report.errors:
             warnings.insert(1, "No known kind of error was found in the output: read log_end.")
+    elif "flash" not in report.memory:
+        warnings.insert(1, "PlatformIO did not report memory use, so it is not known whether the "
+                           "firmware fits.")
     return ToolOutput(
         result=BuildResult(
             succeeded=succeeded, environment=data.environment,
@@ -295,7 +298,7 @@ async def generate_firmware(data: BuildInput, ctx: ToolContext) -> ToolOutput:
         units={"ram.used": "bytes", "ram.available": "bytes", "ram.percent": "%",
                "flash.used": "bytes", "flash.available": "bytes", "flash.percent": "%",
                "firmware.bytes": "bytes"},
-        method=f"pio run -e {data.environment} -t buildprog -t checkprogsize, in {seconds:.0f} s",
+        method=f"pio run -e {data.environment} -t buildprog, in {seconds:.0f} s",
         assumptions=["The board and options in platformio.ini match your hardware"],
         warnings=warnings,
         checks=[Check(name="platformio_reported_success", passed=output.code == 0,

@@ -9,8 +9,8 @@ it already.
 **A build is not harmless.** Four facts about PlatformIO shaped the design. All come from its source.
 
 1. `pio run` without a target uses `targets` from `platformio.ini`. A project with `targets = upload`
-   would flash a board during a plain build. EngiMCP always names its own two targets, `buildprog` and
-   `checkprogsize`, and refuses an environment that asks for others.
+   would flash a board during a plain build. EngiMCP always names its own target, `buildprog`,
+   and refuses an environment that asks for others.
 2. PlatformIO empties the build folder first. A project can point that folder anywhere, so EngiMCP
    refuses one that is outside the project, or is the project itself.
 3. `extra_scripts` and flags that start with `!` run commands with the user's rights. The build stops
