@@ -26,6 +26,7 @@ FIRST_PARTY = {
     "engimcp-fluids:engimcp.fluids",
     "engimcp-control:engimcp.control",
     "engimcp-design:engimcp.design",
+    "engimcp-embedded:engimcp.embedded",
     "engimcp-openbench:engimcp.openbench",
 }
 

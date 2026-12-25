@@ -23,11 +23,13 @@ members = [
     "engimcp-core",
     "engimcp-design",
     "engimcp-electronics",
+    "engimcp-embedded",
     "engimcp-fluids",
     "engimcp-mathematics",
     "engimcp-mechanical",
     "engimcp-ngspice",
     "engimcp-openbench",
+    "engimcp-platformio",
     "engimcp-sdk",
     "engimcp-workspace",
 ]
@@ -683,6 +685,7 @@ dependencies = [
     { name = "engimcp-core" },
     { name = "engimcp-design" },
     { name = "engimcp-electronics" },
+    { name = "engimcp-embedded" },
     { name = "engimcp-fluids" },
     { name = "engimcp-mathematics" },
     { name = "engimcp-mechanical" },
@@ -698,6 +701,7 @@ requires-dist = [
     { name = "engimcp-core", editable = "core" },
     { name = "engimcp-design", editable = "modules/design" },
     { name = "engimcp-electronics", editable = "modules/electronics" },
+    { name = "engimcp-embedded", editable = "modules/embedded" },
     { name = "engimcp-fluids", editable = "modules/fluids" },
     { name = "engimcp-mathematics", editable = "modules/mathematics" },
     { name = "engimcp-mechanical", editable = "modules/mechanical" },
@@ -820,6 +824,21 @@ requires-dist = [
 ]
 
 [[package]]
+name = "engimcp-embedded"
+version = "0.2.0"
+source = { editable = "modules/embedded" }
+dependencies = [
+    { name = "engimcp-platformio" },
+    { name = "engimcp-sdk" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "engimcp-platformio", editable = "integrations/platformio" },
+    { name = "engimcp-sdk", editable = "packages/engineering-sdk" },
+]
+
+[[package]]
 name = "engimcp-fluids"
 version = "0.2.0"
 source = { editable = "modules/fluids" }
@@ -901,6 +920,17 @@ requires-dist = [
 ]
 
 [[package]]
+name = "engimcp-platformio"
+version = "0.2.0"
+source = { editable = "integrations/platformio" }
+dependencies = [
+    { name = "engimcp-sdk" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "engimcp-sdk", editable = "packages/engineering-sdk" }]
+
+[[package]]
 name = "engimcp-sdk"
 version = "0.2.0"
 source = { editable = "packages/engineering-sdk" }
@@ -928,11 +958,13 @@ dependencies = [
     { name = "engimcp-core" },
     { name = "engimcp-design" },
     { name = "engimcp-electronics" },
+    { name = "engimcp-embedded" },
     { name = "engimcp-fluids" },
     { name = "engimcp-mathematics" },
     { name = "engimcp-mechanical" },
     { name = "engimcp-ngspice" },
     { name = "engimcp-openbench" },
+    { name = "engimcp-platformio" },
     { name = "engimcp-sdk" },
 ]
 
@@ -956,11 +988,13 @@ requires-dist = [
     { name = "engimcp-core", editable = "core" },
     { name = "engimcp-design", editable = "modules/design" },
     { name = "engimcp-electronics", editable = "modules/electronics" },
+    { name = "engimcp-embedded", editable = "modules/embedded" },
     { name = "engimcp-fluids", editable = "modules/fluids" },
     { name = "engimcp-mathematics", editable = "modules/mathematics" },
     { name = "engimcp-mechanical", editable = "modules/mechanical" },
     { name = "engimcp-ngspice", editable = "integrations/ngspice" },
     { name = "engimcp-openbench", editable = "integrations/openbench" },
+    { name = "engimcp-platformio", editable = "integrations/platformio" },
     { name = "engimcp-sdk", editable = "packages/engineering-sdk" },
 ]
 

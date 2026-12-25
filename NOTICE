@@ -11,5 +11,9 @@ OpenBench, https://github.com/shuvamk/openbench, Apache License 2.0
 ngspice, https://ngspice.sourceforge.io, mostly Modified BSD
   Used as a separate program through its command line.
 
+PlatformIO Core, https://github.com/platformio/platformio-core, Apache License 2.0
+  Used as a separate program through its command line. It is not included or installed by EngiMCP. The
+  compilers and frameworks that it downloads have their own licenses.
+
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.

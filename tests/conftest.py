@@ -18,10 +18,12 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Skip real-engine tests when the engine is absent, unless CI says it must be there."""
     path = os.environ.get("ENGIMCP_OPENBENCH_PATH")
     required = os.environ.get("ENGIMCP_REQUIRE_ENGINES") == "1"
-    have = {"ngspice": bool(shutil.which("ngspice")), "openbench": bool(path)}
+    have = {"ngspice": bool(shutil.which("ngspice")), "openbench": bool(path),
+            "platformio": bool(os.environ.get("ENGIMCP_PLATFORMIO_PATH") or shutil.which("pio")),
+            "firmware": os.environ.get("ENGIMCP_BUILD_FIRMWARE") == "1"}
     for item in items:
         for engine, present in have.items():
-            if engine in item.keywords and not present and not required:
+            if engine in item.keywords and not present and (not required or engine == "firmware"):
                 item.add_marker(pytest.mark.skip(reason=f"{engine} is not available"))
 
 

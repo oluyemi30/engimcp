@@ -70,7 +70,7 @@ def discover(*entries: Any, trusted: tuple[str, ...] = ("acme:acme.test", "acme:
 def test_first_party_modules_are_found(platform: Platform) -> None:
     assert {r.id for r in platform.registry.ready()} == {
         f"engimcp.{n}" for n in ("mathematics", "electronics", "civil", "mechanical", "fluids",
-                                "control", "design", "openbench")}
+                                "control", "design", "embedded", "openbench")}
 
 
 def test_a_broken_module_does_not_stop_the_others() -> None:
@@ -320,3 +320,16 @@ def test_the_schema_compiles_for_postgresql() -> None:
                                     str(sql.compile(dialect=engine.dialect))))
     Base.metadata.create_all(engine, checkfirst=False)
     assert any("TIMESTAMP WITH TIME ZONE" in s and "UUID" in s for s in statements)
+
+
+@pytest.mark.parametrize(("tool", "arguments"), [
+    ("calculate_shaft", {"torque": 1e300, "yield_strength": 1}),
+    ("calculate_section_properties", {"shape": "rectangle", "depth": 1e300, "width": 1}),
+    ("calculate_pressure_vessel", {"inner_diameter": 1, "wall_thickness": 1e-300, "pressure": 1,
+                                   "yield_strength": 1}),
+    ("calculate_arm_position", {"joints": [{"length": 1e300}]}),
+    ("analyze_control_system", {"numerator": [1e300], "denominator": [1e-300, 1]}),
+])
+async def test_extreme_values_are_explained(run: Run, tool: str, arguments: dict[str, Any]) -> None:
+    result = await run(tool, **arguments)
+    assert result.error is not None and result.error.code == "invalid_input", result

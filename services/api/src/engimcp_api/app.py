@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import secrets
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 
@@ -24,6 +26,8 @@ log = logging.getLogger(__name__)
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
 STUDIO_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 MAX_BODY = 2 << 20
+#: Seconds that an approval keeps the caller waiting before it answers "running".
+APPROVAL_WAIT = 15.0
 
 
 class ExecuteBody(BaseModel):
@@ -38,6 +42,13 @@ class ProjectBody(BaseModel):
 
     name: str = Field(min_length=1, max_length=80)
     description: str = Field(default="", max_length=2000)
+
+
+class FirmwareBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    folder: str = Field(min_length=1, max_length=1000)
+    name: str | None = Field(default=None, max_length=48)
 
 
 def project_json(project: Project, executions: int | None = None) -> dict[str, Any]:
@@ -68,6 +79,7 @@ def create_app(platform: Platform, *, allowed_hosts: Iterable[str] = LOCAL_HOSTS
                allowed_origins: Iterable[str] = STUDIO_ORIGINS) -> FastAPI:
     hosts, origins = {h.lower() for h in allowed_hosts}, set(allowed_origins)
     token = platform.home.api_token()
+    running: set[asyncio.Task[ToolResult]] = set()  # kept here so that none is dropped half way
     # The middleware below checks host, origin and token for every route, /mcp included.
     mcp_app = build_server(platform).streamable_http_app(
         json_response=True, stateless_http=True, max_request_body_size=MAX_BODY,
@@ -169,9 +181,17 @@ def create_app(platform: Platform, *, allowed_hosts: Iterable[str] = LOCAL_HOSTS
         return execution_json(row, full=True)
 
     @app.post("/api/executions/{execution_id}/approve")
-    async def approve(execution_id: uuid.UUID) -> ToolResult:
+    async def approve(execution_id: uuid.UUID, response: Response) -> ToolResult | dict[str, str]:
+        """Runs the call. A long one, such as a build, goes on after this answers with 202."""
+        work = asyncio.create_task(platform.executions.approve(execution_id, "api"))
+        running.add(work)
+        work.add_done_callback(running.discard)
         try:
-            return await platform.executions.approve(execution_id, "api")
+            done, _ = await asyncio.wait({work}, timeout=APPROVAL_WAIT)
+            if not done:
+                response.status_code = 202
+                return {"status": "running", "execution_id": str(execution_id)}
+            return work.result()
         except NotAwaitingApprovalError as exc:
             raise HTTPException(409, "this execution is not waiting for approval") from exc
         except UnknownToolError as exc:
@@ -201,6 +221,56 @@ def create_app(platform: Platform, *, allowed_hosts: Iterable[str] = LOCAL_HOSTS
             raise missing("that project")
         return {**project_json(row),
                 "artifacts": [artifact_json(a) for a in platform.list_artifacts(project_id)]}
+
+    @app.get("/api/firmware")
+    def firmware() -> list[dict[str, str]]:
+        return [{"name": n, "folder": f}
+                for n, f in sorted(platform.config().firmware_projects.items())]
+
+    @app.get("/api/firmware/{name}")
+    async def firmware_project(name: str) -> dict[str, Any]:
+        folder = platform.config().firmware_projects.get(name)
+        if folder is None:
+            raise missing("that firmware project")
+        try:
+            project, check = await asyncio.gather(*(
+                platform.executions.look(tool, {"project": name})
+                for tool in ("inspect_firmware_project", "validate_firmware_project")))
+        except UnknownToolError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        builds = [r for r in platform.history(tool="generate_firmware", limit=200)
+                  if r.arguments.get("project") == name][:10]
+        return {"name": name, "folder": folder, "project": project, "check": check,
+                "builds": [execution_json(b) | {
+                    "environment": b.arguments.get("environment"),
+                    "succeeded": ((b.result or {}).get("result") or {}).get("succeeded"),
+                } for b in builds]}
+
+    @app.get("/api/firmware/{name}/source")
+    async def firmware_source(name: str, file: Annotated[str, Query(min_length=1, max_length=300)],
+                              ) -> ToolResult:
+        if name not in platform.config().firmware_projects:
+            raise missing("that firmware project")
+        try:
+            return await platform.executions.look(
+                "inspect_firmware_source", {"project": name, "file": file, "line_count": 1000})
+        except UnknownToolError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/firmware", status_code=201)
+    def add_firmware(body: FirmwareBody) -> dict[str, str]:
+        try:
+            return {"name": platform.add_firmware_project(Path(body.folder), body.name, "api")}
+        except (ValueError, OSError) as exc:
+            detail = str(exc) if isinstance(exc, ValueError) else "that folder cannot be read"
+            raise HTTPException(409, detail) from exc
+
+    @app.delete("/api/firmware/{name}", status_code=204)
+    def remove_firmware(name: str) -> None:
+        try:
+            platform.remove_firmware_project(name, "api")
+        except KeyError as exc:
+            raise missing("that firmware project") from exc
 
     @app.get("/api/artifacts/{artifact_id}")
     def artifact(artifact_id: uuid.UUID) -> FileResponse:

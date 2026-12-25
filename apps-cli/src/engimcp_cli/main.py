@@ -36,6 +36,9 @@ app.add_typer(modules_app, name="modules")
 app.add_typer(approvals_app, name="approvals")
 app.add_typer(config_app, name="config")
 app.add_typer(connect_app, name="connect")
+firmware_app = typer.Typer(no_args_is_help=True,
+                           help="Choose the PlatformIO folders that EngiMCP may read.")
+app.add_typer(firmware_app, name="firmware")
 
 
 @contextmanager
@@ -223,7 +226,8 @@ def start(
         typer.echo(f"API and MCP on http{'s' if tls_cert else ''}://{host}:{port} (Ctrl+C stops)")
         try:
             uvicorn.run(api, host=host, port=port, log_config=None, server_header=False,
-                        ssl_certfile=tls_cert, ssl_keyfile=tls_key)
+                        ssl_certfile=tls_cert, ssl_keyfile=tls_key,
+                        timeout_graceful_shutdown=5)  # a stuck request must not keep it alive
         finally:
             if (state := server_state(home)) and state["pid"] == os.getpid():
                 file.unlink(missing_ok=True)
@@ -320,6 +324,40 @@ def modules_trust(name: Annotated[str, typer.Argument(help="<distribution>:<modu
     typer.echo("Trusted. Restart running EngiMCP servers to load it.")
 
 
+# --- firmware folders ----------------------------------------------------------------------------
+
+
+@firmware_app.command("add")
+def firmware_add(folder: Annotated[Path, typer.Argument(exists=True, file_okay=False)],
+                 name: Annotated[str | None, typer.Option(help="A short name for it")] = None,
+                 ) -> None:
+    """Let EngiMCP and connected AI clients read this PlatformIO project. Builds still ask first."""
+    with opened() as platform:
+        try:
+            label = platform.add_firmware_project(folder.resolve(), name, "cli")
+        except ValueError as exc:
+            raise fail(str(exc)) from exc
+    typer.echo(f"Added as '{label}'. Try: engimcp run validate_firmware_project "
+               f"'{json.dumps({'project': label})}'")
+
+
+@firmware_app.command("list")
+def firmware_list() -> None:
+    for name, folder in sorted(Home.default().load().firmware_projects.items()):
+        typer.echo(f"{name:<24} {folder}")
+
+
+@firmware_app.command("remove")
+def firmware_remove(name: str) -> None:
+    """Stop reading the folder. Its files are not touched."""
+    with opened() as platform:
+        try:
+            platform.remove_firmware_project(name, "cli")
+        except KeyError as exc:
+            raise fail(f"there is no firmware project '{name}'") from exc
+    typer.echo("Removed. The files are still there.")
+
+
 # --- approvals -----------------------------------------------------------------------------------
 
 
@@ -360,13 +398,14 @@ def config_show() -> None:
 
 
 @config_app.command("set")
-def config_set(key: Annotated[str, typer.Argument(help="ngspice_path, openbench_path or a "
+def config_set(key: Annotated[str, typer.Argument(help="ngspice_path, openbench_path, "
+                                                       "platformio_path or a "
                                                        "permission such as artifact:write")],
                value: str) -> None:
     home = Home.default()
     config = home.stored()
     try:
-        if key in ("ngspice_path", "openbench_path"):
+        if key in ("ngspice_path", "openbench_path", "platformio_path"):
             setattr(config, key, value)
         elif key in set(Permission):
             config.permissions = {**config.permissions, Permission(key): Decision(value)}

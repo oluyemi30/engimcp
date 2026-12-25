@@ -16,6 +16,7 @@ from typing import Any
 
 from engimcp_sdk import (
     EngineeringError,
+    InvalidInputError,
     Permission,
     Provenance,
     Status,
@@ -34,6 +35,7 @@ from .config import Config, Decision
 from .registry import ModuleRecord, ModuleRegistry, ModuleStatus
 from .storage import Database, ToolExecution
 from .storage.models import now
+from .worker import OUT_OF_RANGE
 
 log = logging.getLogger(__name__)
 MAX_ARGUMENT_BYTES = 1 << 20
@@ -73,6 +75,22 @@ class ExecutionManager:
         self._slots = asyncio.Semaphore(MAX_CONCURRENT)
 
     # -- entry points ---------------------------------------------------------------------------
+
+    async def look(self, tool: str, arguments: dict[str, Any]) -> ToolResult:
+        """Run a tool that only reads, for a page that shows its result. History stays as it was.
+
+        The permission policy still applies. A tool that needs approval does not run.
+        """
+        record, spec = self._find(tool)
+        execution_id = uuid.uuid4()
+        if not spec.read_only or decide(
+                spec.permissions, self._config()) is not Decision.ALLOW:
+            return ToolResult(
+                status=Status.ERROR, tool=tool, execution_id=str(execution_id),
+                error=ToolError(code="permission_denied",
+                                message="the permission policy does not allow this without asking"))
+        data = spec.input_model.model_validate(arguments)
+        return await self._run(execution_id, uuid.UUID(int=0), record, spec, data, arguments)
 
     async def execute(self, tool: str, arguments: Any, *, project_id: uuid.UUID, source: str,
                       ) -> ToolResult:
@@ -213,6 +231,10 @@ class ExecutionManager:
         except TimeoutError:
             error = ToolError(code="timeout",
                               message=f"stopped after {spec.timeout_seconds:g} seconds")
+        except (OverflowError, ZeroDivisionError):
+            log.info("tool %s: values out of range (execution %s)", spec.name, execution_id,
+                     exc_info=True)
+            error = ToolError(code="invalid_input", message=OUT_OF_RANGE)
         except asyncio.CancelledError:
             cancelled = ToolError(code="cancelled", message="the caller went away")
             self._finish(execution_id, self._error(spec, execution_id, cancelled),
@@ -246,7 +268,11 @@ class ExecutionManager:
         if not isinstance(out.result, spec.result_model):
             raise TypeError(f"{spec.name} returned {type(out.result).__name__}")
         dumped: dict[str, Any] = out.model_dump(mode="json")
-        if len(json.dumps(dumped, allow_nan=False)) > MAX_RESULT_BYTES:
+        try:
+            size = len(json.dumps(dumped, allow_nan=False))
+        except ValueError as exc:  # an infinity or a NaN
+            raise InvalidInputError(OUT_OF_RANGE) from exc
+        if size > MAX_RESULT_BYTES:
             raise EngineeringError("the result is too large to return")
         return dumped
 

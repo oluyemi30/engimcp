@@ -14,6 +14,7 @@ dependencies = [
   "engimcp-fluids",
   "engimcp-control",
   "engimcp-design",
+  "engimcp-embedded",
   "engimcp-openbench",
   "typer>=0.15",
 ]
@@ -43,4 +44,5 @@ engimcp-mechanical = { workspace = true }
 engimcp-fluids = { workspace = true }
 engimcp-control = { workspace = true }
 engimcp-design = { workspace = true }
+engimcp-embedded = { workspace = true }
 engimcp-openbench = { workspace = true }

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import func, select
@@ -125,6 +127,43 @@ class Platform:
         return [self.describe_tool(r, n, schema=True) for r in self.registry.ready()
                 for n in r.tools]
 
+    # -- firmware folders -------------------------------------------------------------------------
+
+    def add_firmware_project(self, folder: Path, name: str | None, actor: str) -> str:
+        """Let the embedded tools read this folder. Only a person may call this, never an AI client.
+
+        Raises ValueError with a message for that person.
+        """
+        folder = folder.expanduser()
+        if not folder.is_absolute():
+            raise ValueError("give the full path of the folder")
+        root = folder.resolve()
+        if not (root / "platformio.ini").is_file():
+            raise ValueError("this folder has no platformio.ini file")
+        if root in (Path.home().resolve(), Path(root.anchor)):
+            raise ValueError("choose the project's own folder, not your home folder or a drive")
+        label = name or re.sub(r"[^A-Za-z0-9_-]+", "-", root.name).strip("-_")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}", label):
+            raise ValueError("use a name of up to 48 letters, digits, hyphens and underscores")
+        config = self.home.stored()
+        if config.firmware_projects.get(label, str(root)) != str(root):
+            raise ValueError(f"the name '{label}' is already used for another folder")
+        config.firmware_projects = {**config.firmware_projects, label: str(root)}
+        self.home.save(config)
+        with self.db.session() as session:
+            record_audit(session, "firmware_project_added", actor, label)
+        return label
+
+    def remove_firmware_project(self, name: str, actor: str) -> None:
+        """Forget the folder. The files stay as they are."""
+        config = self.home.stored()
+        if name not in config.firmware_projects:
+            raise KeyError(name)
+        config.firmware_projects = {k: v for k, v in config.firmware_projects.items() if k != name}
+        self.home.save(config)
+        with self.db.session() as session:
+            record_audit(session, "firmware_project_removed", actor, name)
+
     # -- projects ---------------------------------------------------------------------------------
 
     def create_project(self, name: str, description: str, actor: str) -> Project:
@@ -155,12 +194,14 @@ class Platform:
     # -- history ----------------------------------------------------------------------------------
 
     def history(self, *, project_id: uuid.UUID | None = None, status: str | None = None,
-                limit: int = 50, offset: int = 0) -> list[ToolExecution]:
+                tool: str | None = None, limit: int = 50, offset: int = 0) -> list[ToolExecution]:
         query = select(ToolExecution).order_by(ToolExecution.created_at.desc())
         if project_id:
             query = query.where(ToolExecution.project_id == project_id)
         if status:
             query = query.where(ToolExecution.status == status)
+        if tool:
+            query = query.where(ToolExecution.tool == tool)
         with self.db.session() as session:
             return list(session.scalars(query.limit(limit).offset(offset)))
 

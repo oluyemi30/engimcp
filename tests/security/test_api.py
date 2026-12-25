@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import stat
+import time
 import uuid
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from engimcp_api import create_app
@@ -88,3 +90,31 @@ def test_artifact_names_cannot_be_paths(platform: Platform, name: str) -> None:
     with pytest.raises(InvalidInputError):
         writer.write(name, b"x", "text/plain")
     assert list(platform.home.artifacts.iterdir()) == []
+
+
+def test_firmware_folders(client: TestClient, tmp_path: Path) -> None:
+    root = tmp_path / "lamp"
+    root.mkdir()
+    assert client.post("/api/firmware", json={"folder": str(root)}).status_code == 409
+    (root / "platformio.ini").touch()
+    assert client.post("/api/firmware", json={"folder": str(root)}).json() == {"name": "lamp"}
+    assert client.get("/api/firmware").json() == [{"name": "lamp", "folder": str(root)}]
+    assert client.delete("/api/firmware/lamp").status_code == 204
+    assert client.delete("/api/firmware/lamp").status_code == 404
+    assert (root / "platformio.ini").exists()
+    assert client.get("/api/firmware", headers={"Authorization": "Bearer no"}).status_code == 401
+
+
+def test_a_long_approval_answers_before_it_ends(client: TestClient, platform: Platform,
+                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("engimcp_api.app.APPROVAL_WAIT", 0.0)
+    asked = client.post("/api/tools/generate_part/execute", json={"arguments": {"part": {
+        "type": "plate", "width": 0.1, "height": 0.1, "thickness": 0.01}}}).json()
+    reply = client.post(f"/api/executions/{asked['execution_id']}/approve")
+    assert (reply.status_code, reply.json()["status"]) == (202, "running")
+    for _ in range(100):
+        row = client.get(f"/api/executions/{asked['execution_id']}").json()
+        if row["status"] == "success":
+            break
+        time.sleep(0.05)
+    assert row["status"] == "success"

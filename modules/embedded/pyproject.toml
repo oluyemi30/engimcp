@@ -1,0 +1,29 @@
+[project]
+name = "engimcp-embedded"
+version = "0.2.0"
+description = "EngiMCP embedded systems module"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "engimcp-sdk",
+  "engimcp-platformio",
+]
+
+[project.entry-points."engimcp.modules"]
+"engimcp.embedded" = "engimcp_embedded:module"
+
+[project.urls]
+Homepage = "https://engimcp.vercel.app"
+Repository = "https://github.com/oluyemi30/engimcp"
+Issues = "https://github.com/oluyemi30/engimcp/issues"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/engimcp_embedded"]
+
+[tool.uv.sources]
+engimcp-sdk = { workspace = true }
+engimcp-platformio = { workspace = true }

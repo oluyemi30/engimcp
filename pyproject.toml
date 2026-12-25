@@ -16,6 +16,8 @@ dependencies = [
   "engimcp-control",
   "engimcp-design",
   "engimcp-ngspice",
+  "engimcp-platformio",
+  "engimcp-embedded",
   "engimcp-openbench",
 ]
 
@@ -41,6 +43,8 @@ engimcp-fluids = { workspace = true }
 engimcp-control = { workspace = true }
 engimcp-design = { workspace = true }
 engimcp-ngspice = { workspace = true }
+engimcp-platformio = { workspace = true }
+engimcp-embedded = { workspace = true }
 engimcp-openbench = { workspace = true }
 
 [tool.pytest.ini_options]
@@ -50,6 +54,8 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra --strict-markers"
 markers = [
   "ngspice: runs a real ngspice binary (skipped when it is not installed)",
+  "platformio: runs the real PlatformIO (skipped when it is not installed)",
+  "firmware: compiles real firmware (needs PlatformIO and its package registry; set ENGIMCP_BUILD_FIRMWARE=1)",
   "openbench: runs the real OpenBench MCP servers (skipped unless ENGIMCP_OPENBENCH_PATH is set)",
   "mocked: replaces an external tool with a fake; proves error handling, not integration",
 ]

@@ -24,6 +24,8 @@ DEFAULT_POLICY = {
     Permission.COMPUTE: Decision.ALLOW,
     Permission.ENGINE_RUN: Decision.ALLOW,
     Permission.ARTIFACT_WRITE: Decision.ASK,
+    Permission.PROJECT_READ: Decision.ALLOW,
+    Permission.PROJECT_BUILD: Decision.ASK,
     Permission.NETWORK: Decision.DENY,
     Permission.HARDWARE_READ: Decision.ASK,
     Permission.HARDWARE_WRITE: Decision.ASK,
@@ -35,6 +37,9 @@ class Config(BaseModel):
 
     ngspice_path: str = ""
     openbench_path: str = ""
+    platformio_path: str = ""
+    firmware_projects: dict[str, str] = Field(
+        default_factory=dict, description="Folders that the embedded tools may read, by name")
     permissions: dict[Permission, Decision] = Field(default_factory=lambda: dict(DEFAULT_POLICY))
     trusted_modules: list[str] = Field(
         default_factory=list, description="Third-party modules, as '<distribution>:<module id>'")
@@ -48,7 +53,9 @@ class Config(BaseModel):
 
     def module_settings(self) -> dict[str, str]:
         """The settings that modules may read. Never put a secret here."""
-        return {"ngspice_path": self.ngspice_path, "openbench_path": self.openbench_path}
+        return {"ngspice_path": self.ngspice_path, "openbench_path": self.openbench_path,
+                "platformio_path": self.platformio_path,
+                "firmware_projects": json.dumps(self.firmware_projects)}
 
 
 def _write_private(path: Path, text: str) -> None:
@@ -89,7 +96,7 @@ class Home:
     def load(self) -> Config:
         file = self.path / "config.json"
         config = Config.model_validate_json(file.read_text("utf-8")) if file.exists() else Config()
-        for key in ("ngspice_path", "openbench_path"):
+        for key in ("ngspice_path", "openbench_path", "platformio_path"):
             if value := os.environ.get(f"ENGIMCP_{key.upper()}"):
                 setattr(config, key, value)
         return config
