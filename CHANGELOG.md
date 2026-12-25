@@ -2,10 +2,14 @@
 
 ## Website, December 2026
 
-- One 3D world behind the whole page, from sunset into night, with traffic, boats, drones, welding, a
-  computer that shows Studio and a model of the MCP Hub. The Hub page has the model too.
-- Headlines, cards and numbers move. All motion stops for people who ask their device for less.
-- Fixed: the scene could stop on its first frame.
+- A light design. The page opens with a white technical drawing that is built into a green circuit board as
+  you scroll, with traffic, a bridge, a crane, gears, a robot arm, turbines and a drone on it. The bridge
+  moment is worked out again for every position of the traffic.
+- Realistic footage of a bridge, a lorry, gears, a pipe, a circuit board and a robot arm, with the
+  calculations drawn over it. The footage is computer-generated.
+- The sliders move the lorry, the robot arm and the LED. The numbers are calculated on the page.
+- The footer is the edge of the finished board. Each part arrives in its own way as you scroll. Pictures
+  stay still for people who ask their device for less motion.
 
 ## 0.3.0, December 2026
 

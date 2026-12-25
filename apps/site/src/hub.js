@@ -1,5 +1,8 @@
 import "./style.css";
 import "./hub.css";
+import { film } from "./film.js";
+import { footer } from "./footer.js";
+import robotFilm from "./footage/robot.mp4";
 import { ACCESS, CATEGORIES, categoryName, connectionName, find, inputsOf, reportUrl, setups, TRUST } from "../../studio/src/lib/hub.ts";
 
 const $ = (s) => document.querySelector(s);
@@ -26,7 +29,7 @@ for (const [group, list] of CATEGORIES) {
 function draw() {
   const q = $("#q").value.trim(), category = $("#category").value, found = find(all, q, category);
   $("#count").textContent = q || category ? `${found.length} ${found.length === 1 ? "server" : "servers"} found` : `${all.length} servers`;
-  $("#list").replaceChildren(...found.map((s, i) => el("li", { style: `--i: ${i}` }, el("a", { href: `#${s.id}` },
+  $("#list").replaceChildren(...found.map((s) => el("li", {}, el("a", { href: `#${s.id}` },
     el("span", { className: "top" }, el("strong", {}, s.name), badge(s)), el("span", {}, s.description),
     el("span", { className: "by" }, `${s.publisher.name}. ${(s.categories ?? []).map(categoryName).join(", ")}`)))));
   $("#none").hidden = found.length > 0;
@@ -99,11 +102,5 @@ function route() {
 addEventListener("hashchange", () => { if (!["#main", "#submit"].includes(location.hash)) route(); });
 draw(); route();
 
-// --- The model, and cards that lean towards the pointer ---
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-import("./hubscene.js").then(({ showHub }) => showHub($("#hub3d"), all.length, still)).catch(() => $("#hub3d").remove());
-if (!still && matchMedia("(pointer: fine)").matches) {
-  const card = (e) => (e.target instanceof Element ? e.target.closest(".servers a") : null);
-  $("#list").addEventListener("pointermove", (e) => { const c = card(e); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.transform = `perspective(800px) rotateX(${(0.5 - y) * 9}deg) rotateY(${(x - 0.5) * 11}deg)`; c.style.setProperty("--x", `${x * 100}%`); c.style.setProperty("--y", `${y * 100}%`); });
-  $("#list").addEventListener("pointerout", (e) => { const c = card(e); if (c && !c.contains(e.relatedTarget)) c.style.transform = ""; });
-}
+document.documentElement.classList.add("js");
+film($(".hubtop .film"), robotFilm); footer($("footer"));

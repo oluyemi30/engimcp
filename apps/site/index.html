@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EngiMCP: engineering tools for Claude and your computer</title>
   <meta name="description" content="Civil, mechanical, fluids, electrical, control and maths tools for engineers. Add them to Claude with one address, or download the free Windows app.">
-  <meta name="theme-color" content="#0a1330">
+  <meta name="theme-color" content="#eef1f3">
   <meta property="og:title" content="EngiMCP: Engineering Without Boundaries">
   <meta property="og:description" content="Civil, mechanical, fluids, electrical, control and maths tools for Claude and your computer. Free and open source.">
   <meta property="og:type" content="website">
@@ -13,12 +13,9 @@
   <meta property="og:image" content="https://engimcp.vercel.app/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon.png" type="image/png">
-  <link rel="preload" href="/poster.webp" as="image" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" href="/poster-tall.webp" as="image" media="(max-aspect-ratio: 1/1)">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div id="progress" aria-hidden="true"></div>
 <header><div class="wrap">
   <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
   <nav aria-label="Main"><ul>
@@ -28,57 +25,102 @@
 </div></header>
 
 <main id="main">
-<div id="stage">
-  <picture><source srcset="/poster-tall.webp" media="(max-aspect-ratio: 1/1)"><img class="poster" src="/poster.webp" alt="" width="1600" height="1000"></picture>
-  <canvas id="model" role="img" aria-label="A miniature engineering site: a truss bridge with a lorry, a building with a crane, gears, tanks and pipes, wind turbines, a circuit board and a robot arm"></canvas>
-</div>
-  <div class="panels">
-    <div class="panel hero" data-stop><div class="wrap"><div class="copy">
+<section class="world" id="top"><div class="stage">
+    <noscript><img class="still" src="/src/world/still.webp" width="1440" height="900" alt=""></noscript><img class="still" id="still" src="/src/world/still.webp" width="1440" height="900" alt="" loading="lazy" hidden>
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="wrap copy">
       <h1>Engineering Without Boundaries</h1>
       <p class="lead">One toolbox for civil, mechanical, fluids, electrical and control engineering. Use it inside Claude, or on your own computer.</p>
       <div class="actions"><a class="button" href="#connect">Add to Claude</a><a class="button quiet" href="#download">Download for Windows</a></div>
-    </div></div></div>
-    <div class="panel civil" data-stop><div class="wrap"><div class="copy">
-      <h2>Civil and structural</h2>
-      <p>Beams, frames, trusses, columns, concrete, foundations and channels. Drive the 20 tonne lorry over the bridge. The model bends more than a real one would, so you can see it.</p>
-      <div class="tryit"><div><label for="lorry">Lorry position <output id="lorry-out" for="lorry"></output></label><input id="lorry" type="range" min="0.5" max="19.5" step="0.5" value="8"></div><div aria-live="polite"><p class="what">Largest bending moment</p><output class="big" id="moment"></output><p id="moment-note"></p></div></div>
-    </div></div></div>
-    <div class="panel mechanical" data-stop><div class="wrap"><div class="copy">
-      <h2>Mechanical</h2>
-      <p>Stress, shafts, fatigue, springs, gears, bolts, pressure vessels and vibration. Change the small gear and watch the torque.</p>
-      <div class="tryit"><div><label for="teeth">Teeth on the small gear <output id="teeth-out" for="teeth"></output></label><input id="teeth" type="range" min="12" max="36" step="1" value="16"></div><div aria-live="polite"><p class="what">Torque on the big gear</p><output class="big" id="torque"></output><p id="torque-note"></p></div></div>
-    </div></div></div>
-    <div class="panel fluids" data-stop><div class="wrap"><div class="copy">
-      <h2>Fluids, heat and process</h2>
-      <p>Pipes and pumps, heat loss, heat exchangers, high-speed gas and chemical reactors. Turn up the flow.</p>
-      <div class="tryit"><div><label for="flow">Water flow <output id="flow-out" for="flow"></output></label><input id="flow" type="range" min="2" max="20" step="1" value="10"></div><div aria-live="polite"><p class="what">Pressure lost in 200 m of pipe</p><output class="big" id="pressure"></output><p id="pressure-note"></p></div></div>
-    </div></div></div>
-    <div class="panel electronics" data-stop><div class="wrap"><div class="copy">
-      <h2>Electrical and electronics</h2>
-      <p>Circuit design and analysis, with real simulation in ngspice. The LED and the resistor bands follow the sliders.</p>
-      <div class="tryit"><div><label for="volts">Supply <output id="volts-out" for="volts"></output></label><input id="volts" type="range" min="3" max="24" step="1" value="12"></div><div><label for="current">LED current <output id="current-out" for="current"></output></label><input id="current" type="range" min="2" max="30" step="1" value="20"></div><div aria-live="polite"><p class="what">Series resistor</p><output class="big" id="ohms"></output><p id="ohms-note"></p></div></div>
-    </div></div></div>
-    <div class="panel robotics" data-stop><div class="wrap"><div class="copy">
-      <h2>Control and robotics</h2>
-      <p>Stability, PID feedback and step response, and robot arm motion. Move the gripper, and the maths finds the joint angles.</p>
-      <div class="tryit"><div><label for="reach">Reach <output id="reach-out" for="reach"></output></label><input id="reach" type="range" min="0" max="100" step="1" value="60"></div><div><label for="height">Height <output id="height-out" for="height"></output></label><input id="height" type="range" min="0" max="100" step="1" value="35"></div><div aria-live="polite"><p class="what">Shoulder and elbow</p><output class="big" id="angles"></output><p id="angles-note">Worked out from the arm’s two link lengths</p></div></div>
-    </div></div></div>
-  </div>
-
+    </div>
+    <ul class="asks wrap">
+      <li><p class="ask">What is the bending moment in the bridge as the traffic crosses?</p><p>A 24 m span, worked out again for every position of the lorries.</p></li>
+      <li><p class="ask">How much torque reaches the big gear?</p><p>3 kW at 1,450 rpm, and 16 teeth driving 48. It turns at 483 rpm.</p></li>
+      <li><p class="ask">Which resistor does the LED need?</p><p>From 12 V, for 20 mA. The answer is 500 Ω, so use the next standard value.</p></li>
+    </ul>
+    <div class="tags" aria-hidden="true"><p class="tag" data-tag="bridge">Largest moment <output></output></p><p class="tag" data-tag="gears">Torque <output></output></p><p class="tag" data-tag="led">Resistor <output></output></p></div>
+    <div class="cross" aria-hidden="true"><i></i><i></i><output></output></div>
+</div></section>
 
 <div class="strip" aria-hidden="true"><ul><li>Beams</li><li>Frames and trusses</li><li>Columns</li><li>Concrete</li><li>Footings</li><li>Channels</li><li>Shafts</li><li>Gears</li><li>Bolts</li><li>Springs</li><li>Fatigue</li><li>Vibration</li><li>Pressure vessels</li><li>Pipe flow</li><li>Heat exchangers</li><li>Reactors</li><li>Circuits</li><li>ngspice</li><li>PID control</li><li>Robot arms</li><li>Firmware</li><li>Matrices</li><li>Calculus</li></ul><ul><li>Beams</li><li>Frames and trusses</li><li>Columns</li><li>Concrete</li><li>Footings</li><li>Channels</li><li>Shafts</li><li>Gears</li><li>Bolts</li><li>Springs</li><li>Fatigue</li><li>Vibration</li><li>Pressure vessels</li><li>Pipe flow</li><li>Heat exchangers</li><li>Reactors</li><li>Circuits</li><li>ngspice</li><li>PID control</li><li>Robot arms</li><li>Firmware</li><li>Matrices</li><li>Calculus</li></ul></div>
 
-<section id="download" data-stop><div class="wrap"><div class="slab">
+<section class="scene sky civil" id="civil">
+    <div class="wrap copy">
+      <div><h2>Civil and structural</h2>
+      <p>Beams, frames, trusses, columns, concrete, foundations and channels. Drive the 20 tonne lorry over the 12 m bridge and watch the bending in the beam follow it.</p></div>
+      <div class="answer" aria-live="polite"><p class="what">Largest bending moment</p><output class="big" id="moment"></output><p id="moment-note"></p></div>
+    </div>
+    <div class="film">
+      <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/lorry.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video>
+        <svg class="over" viewBox="0 0 1280 720" aria-hidden="true">
+          <polygon id="m-area"/><path class="halo" d="M200 546H1090"/><path d="M200 546H1090"/>
+          <g id="m-on"><polyline id="m-line"/><text id="m-text" text-anchor="middle"/></g>
+          <g id="load"><path class="halo" d="M0 212v56m-13-17 13 17 13-17"/><path d="M0 212v56m-13-17 13 17 13-17"/><text x="-26" y="250" text-anchor="end">200 kN</text></g></svg></div>
+      <div class="track"><label for="lorry"><span>Lorry position</span> <output id="lorry-out" for="lorry"></output></label><input id="lorry" type="range" min="0.5" max="11.5" step="0.1" value="5"></div>
+    </div>
+</section>
+
+<section class="scene side mechanical" id="mechanical">
+    <div class="film">
+      <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/gears.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video></div>
+    </div>
+    <div class="wrap copy">
+      <h2>Mechanical</h2>
+      <p>Stress, shafts, fatigue, springs, gears, bolts, pressure vessels and vibration. A 3 kW motor turns the small gear: 16 teeth into 48. Slow it down and the torque goes up.</p>
+      <div class="tryit"><div><label for="rpm">Motor speed <output id="rpm-out" for="rpm"></output></label><input id="rpm" type="range" min="500" max="3000" step="50" value="1450"></div><div class="answer" aria-live="polite"><p class="what">Torque on the big gear</p><output class="big" id="torque"></output><p id="torque-note"></p></div></div>
+    </div>
+</section>
+
+<section class="scene sky fluids" id="fluids">
+    <div class="film">
+      <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/pipe.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video>
+        <svg class="over" viewBox="0 0 1280 720" aria-hidden="true"><g class="dial"><circle r="47"/><path d="M-26 26A37 37 0 1 1 26 26"/><path class="ticks" d="M-26 26l5-5M-37 0h7M-26-26l5 5M0-37v7M26-26l-5 5M37 0h-7M26 26l-5-5"/><text x="-15" y="38" text-anchor="middle">0</text><text x="15" y="38" text-anchor="middle">1.2</text><text y="24" text-anchor="middle">bar</text><path id="needle" d="M0 9V-32"/><circle class="pin" r="4.5"/></g></svg></div>
+    </div>
+    <div class="wrap copy">
+      <div><h2>Fluids, heat and process</h2>
+      <p>Pipes and pumps, heat loss, heat exchangers, high-speed gas and chemical reactors. Turn up the flow.</p></div>
+      <div class="tryit"><div><label for="flow">Water flow <output id="flow-out" for="flow"></output></label><input id="flow" type="range" min="2" max="20" step="1" value="10"></div><div class="answer" aria-live="polite"><p class="what">Pressure lost in 200 m of pipe</p><output class="big" id="pressure"></output><p id="pressure-note"></p></div></div>
+    </div>
+</section>
+
+<section class="scene side electronics" id="electronics">
+    <div class="film">
+      <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/board.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video>
+        <svg class="over" viewBox="0 0 1280 720" aria-hidden="true"><g id="bands"><rect x="774" y="396" width="9.5" height="43" rx="2"/><rect x="796" y="399.5" width="9.5" height="35.5" rx="2"/><rect x="817.5" y="399.5" width="9.5" height="35.5" rx="2"/><rect x="848" y="396" width="8.5" height="42" rx="2"/></g><path class="gloss" d="M772 407h86"/></svg></div>
+    </div>
+    <div class="wrap copy">
+      <h2>Electrical and electronics</h2>
+      <p>Circuit design and analysis, with real simulation in ngspice. The LED and the resistor bands follow the sliders.</p>
+      <div class="tryit"><div><label for="volts">Supply <output id="volts-out" for="volts"></output></label><input id="volts" type="range" min="3" max="24" step="1" value="12"></div><div><label for="current">LED current <output id="current-out" for="current"></output></label><input id="current" type="range" min="2" max="30" step="1" value="20"></div>
+      <div class="answer" aria-live="polite"><p class="what">Series resistor</p><output class="big" id="ohms"></output><p><span id="ohms-note"></span> <span id="chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p></div></div>
+    </div>
+</section>
+
+<section class="scene side robotics" id="robotics">
+    <div class="film">
+      <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/robot.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video>
+        <svg class="over" viewBox="0 0 1280 720" aria-hidden="true"><path id="lines" class="thin"/><path id="arcs" class="thin"/><polyline id="links"/><g id="joints"><circle r="11"/><circle r="11"/><circle r="11"/></g><text id="a1" text-anchor="middle"/><text id="a2" text-anchor="middle"/></svg></div>
+    </div>
+    <div class="wrap copy">
+      <h2>Control and robotics</h2>
+      <p>Stability, PID feedback and step response, and robot arm motion. Move the arm. The blue lines are the answer, worked out from where the wrist is.</p>
+      <div class="tryit"><div><label for="move">Point in the move <output id="move-out" for="move"></output></label><input id="move" type="range" min="0" max="100" step="1" value="0"></div><div class="answer" aria-live="polite"><p class="what">Shoulder and elbow</p><output class="big" id="angles"></output><p id="angles-note"></p></div></div>
+    </div>
+</section>
+
+<section id="download"><div class="wrap split"><div>
   <h2>Use it on your Windows computer</h2>
   <p>The desktop app has every tool, works offline, and keeps your projects and files with you. It can also give its tools to Claude Desktop. It is free.</p>
   <div class="actions"><a class="button" href="https://github.com/oluyemi30/engimcp/releases/latest/download/EngiMCP-win-x64.exe">Download for Windows</a></div>
   <p class="fine">For Windows 10 or 11. <strong>Windows will show a warning the first time,</strong> because the app has no paid security certificate yet. Choose More info, then Run anyway. Circuit simulation also needs <a href="https://ngspice.sourceforge.io/download.html">ngspice</a>.</p>
-</div></div></section>
+  </div>
+  <img class="shot" src="/src/studio.webp" width="1280" height="847" loading="lazy" alt="The EngiMCP desktop app, with tools for beams, shafts, pipe flow, circuits and control, and a list of recent calculations">
+</div></section>
 
-<section id="connect" data-stop><div class="wrap"><div class="slab wide">
+<section id="connect"><canvas class="dots" aria-hidden="true"></canvas><div class="wrap"><div>
   <h2>Or add it to Claude in a minute</h2>
   <p>Copy this address. There is no account to create.</p>
-  <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button class="button" data-copy="#address">Copy address</button></div>
+  <div class="address"><code id="address">https://engimcp.vercel.app/mcp</code><button class="button" data-copy="#address"><span>Copy address</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
   <div role="tablist" aria-label="Ways to connect">
     <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Claude</button>
     <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Claude Code</button>
@@ -94,12 +136,12 @@
   </div>
   <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
     <p>Run this in a terminal:</p>
-    <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button class="button" data-copy="#cc">Copy</button></div>
+    <div class="command"><pre id="cc" tabindex="0">claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp</pre><button class="button" data-copy="#cc"><span>Copy</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
   </div>
   <p class="fine">The address gives Claude 39 calculation tools. It does not save what you send. Like any website, its hosting provider handles your requests, so use the desktop app for confidential work.</p>
 </div></div></section>
 
-<section id="how" data-stop><div class="wrap"><div class="slab right">
+<section id="how"><div class="wrap"><div class="split">
   <div><h2>Ask in plain words. Get an answer you can check.</h2><p>A language model writes a convincing answer whether or not the numbers are right. EngiMCP does the working instead, and shows what it relied on.</p></div>
   <div class="talk">
     <p class="ask">A 6 m steel beam rests on both ends and carries 4 kN/m. What is the largest bending moment?</p>
@@ -113,7 +155,7 @@
   </div>
 </div></div></section>
 
-<section id="fields" data-stop><div class="wrap">
+<section id="fields"><div class="wrap">
   <h2>Works today</h2>
   <ul class="fields">
     <li class="maths"><svg viewBox="0 0 84 84" aria-hidden="true" class="draw"><path d="M8 40c10-44 18-44 26 0s16 40 26-6 14-20 18-14"/><path class="faint" d="M4 40h76M8 8v64"/></svg><h3>Mathematics</h3><p>Units, algebra, calculus, equations, matrices, numerical methods</p></li>
@@ -137,36 +179,47 @@
   </div>
 </div></section>
 
-<section id="flows" data-stop><div class="wrap"><div class="slab">
+<section id="flows"><div class="wrap">
   <h2>One form. The whole job. A report at the end.</h2><p>A workflow runs the tools in order and passes each answer to the next step. If a check fails, it stops there and tells you. Then print the report or save it as a PDF.</p>
-  <ol class="flow">
-    <li><h3>Concrete beam</h3><p>Loads, then moment and shear, then bending and shear strength to ACI 318-19</p></li>
-    <li><h3>Motor shaft</h3><p>Torque, then bending, then a diameter, then a fatigue check</p></li>
-    <li><h3>LED circuit</h3><p>Resistor, then a simulation in ngspice, then a schematic</p></li>
-  </ol>
+  <ul class="flows">
+    <li><h3>Concrete beam</h3><ol class="flow"><li>Loads</li><li>Moment and shear</li><li>Bending and shear strength to ACI&nbsp;318&#8209;19</li></ol></li>
+    <li><h3>Motor shaft</h3><ol class="flow"><li>Torque</li><li>Bending</li><li>A diameter</li><li>A fatigue check</li></ol></li>
+    <li><h3>LED circuit</h3><ol class="flow"><li>Resistor</li><li>A simulation in ngspice</li><li>A schematic</li></ol></li>
+  </ul>
   <div class="actions"><a class="button" href="#download">Get the desktop app</a></div>
-</div></div></section>
+</div></section>
 
-<section id="more" data-stop><div class="wrap"><div class="slab">
+<section id="more"><div class="wrap"><div>
   <h2>Need a tool that we do not have?</h2>
   <p>FreeCAD, KiCad, ROS, Jupyter and more have MCP servers of their own. The Hub shows what each one can reach, and gives you the settings for Claude, Cursor, VS Code or Codex.</p>
   <div class="actions"><a class="button" href="/hub/">Open the MCP Hub</a></div>
 </div></div></section>
 
-<section id="safety" data-stop><div class="wrap"><div class="slab">
+<section id="safety" class="scene closing">
+  <div class="wrap copy">
   <h2>Built to be doubted</h2>
   <ul class="three">
     <li><h3>It shows its working</h3><p>Results list their method, assumptions, warnings and the checks that ran.</p></li>
     <li><h3>It is not a sign-off</h3><p>Nothing here is tested on real hardware or approved to a design code. A qualified engineer still has to review the design.</p></li>
     <li><h3>It asks before it writes</h3><p>The hosted version cannot write files or run commands. On your computer, making a file waits for your approval.</p></li>
   </ul>
-</div></div></section>
+</div>
+  <div class="film"><div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/bridge.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video></div></div>
+</section>
 </main>
+<nav class="scale" aria-label="On this page"><ul><li><a href="#top"><span>Top</span></a></li><li><a href="#civil"><span>Civil</span></a></li><li><a href="#mechanical"><span>Mechanical</span></a></li><li><a href="#fluids"><span>Fluids</span></a></li><li><a href="#electronics"><span>Electronics</span></a></li><li><a href="#robotics"><span>Robotics</span></a></li><li><a href="#download"><span>Download</span></a></li><li><a href="#connect"><span>Add to Claude</span></a></li><li><a href="#how"><span>How it answers</span></a></li><li><a href="#fields"><span>Works today</span></a></li><li><a href="#flows"><span>Workflows</span></a></li><li><a href="#safety"><span>Limits</span></a></li></ul></nav>
 
-<footer data-stop><div class="wrap">
-  <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
-  <p>Version 0.3 is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
-  <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p>
+<footer><canvas aria-hidden="true"></canvas><div class="wrap">
+  <div class="close">
+    <div><h2>Bring your next calculation</h2><p>Add EngiMCP to Claude, or keep everything on your own computer. Both are free.</p>
+    <div class="actions"><a class="button" href="#connect">Add to Claude</a><a class="button quiet" href="#download">Download for Windows</a></div></div>
+    <nav aria-label="Footer">
+      <div><h3>On this site</h3><ul><li><a href="#fields">What it does</a></li><li><a href="#how">How it answers</a></li><li><a href="#flows">Workflows</a></li><li><a href="#safety">Limits</a></li><li><a href="/hub/">MCP Hub</a></li></ul></div>
+      <div><h3>The project</h3><ul><li><a href="https://github.com/oluyemi30/engimcp">Source on GitHub</a></li><li><a href="https://github.com/oluyemi30/engimcp/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://github.com/oluyemi30/engimcp/issues">Report a problem</a></li><li><a href="https://github.com/oluyemi30/engimcp/blob/main/LICENSE">Apache 2.0 license</a></li></ul></div>
+    </nav>
+  </div>
+  <p class="plated" aria-hidden="true">EngiMCP</p>
+  <div class="print"><p>Version 0.3 is an early release. Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p><p>The moving pictures are computer-generated illustrations, not real projects. The numbers beside them are calculated on this page. Each vehicle counts as one load at its middle, and a bridge’s own weight is left out.</p></div>
 </div></footer>
 <script type="module" src="/src/main.js"></script>
 </body>

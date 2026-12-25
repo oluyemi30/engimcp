@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MCP Hub: servers for engineers and developers, EngiMCP</title>
   <meta name="description" content="Find MCP servers for CAD, electronics, robotics, simulation and software work, and get the exact settings for Claude, Cursor, VS Code and Codex.">
-  <meta name="theme-color" content="#0a1330">
+  <meta name="theme-color" content="#eef1f3">
   <meta property="og:title" content="EngiMCP Hub: MCP servers for engineers">
   <meta property="og:description" content="Find an MCP server, see what it can reach, and get the exact settings for your AI client.">
   <meta property="og:type" content="website">
@@ -24,7 +24,9 @@
 </div></header>
 <main id="main" tabindex="-1">
 <div id="explore">
-  <div class="hubtop"><canvas id="hub3d" aria-hidden="true"></canvas><div class="wrap">
+  <div class="hubtop"><div class="film">
+    <div class="frame"><video muted loop playsinline preload="none" poster="/src/footage/robot.webp" width="1280" height="720" aria-hidden="true" tabindex="-1"></video></div>
+  </div><div class="wrap">
     <h1>Find an MCP server for the job</h1>
     <p class="lead">CAD, circuits, robots, notebooks and code. See what each one can reach, then copy the exact settings for your AI client.</p>
     <form id="search" role="search">
@@ -47,9 +49,17 @@
 <article id="server" class="wrap" hidden></article>
 <noscript><p class="wrap">This page needs JavaScript. The same list is <a href="https://github.com/oluyemi30/engimcp/tree/main/packages/hub/src/engimcp_hub/servers">on GitHub</a>.</p></noscript>
 </main>
-<footer><div class="wrap">
-  <a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
-  <p>Names belong to their owners. EngiMCP is not affiliated with the publishers of the servers listed here.</p>
+<footer><canvas aria-hidden="true"></canvas><div class="wrap">
+  <div class="close">
+    <div><h2>Bring your next calculation</h2><p>Add EngiMCP to Claude, or keep everything on your own computer. Both are free.</p>
+    <div class="actions"><a class="button" href="/#connect">Add to Claude</a><a class="button quiet" href="/#download">Download for Windows</a></div></div>
+    <nav aria-label="Footer">
+      <div><h3>On this site</h3><ul><li><a href="/#fields">What it does</a></li><li><a href="/#how">How it answers</a></li><li><a href="/#flows">Workflows</a></li><li><a href="/#safety">Limits</a></li><li><a href="/hub/">MCP Hub</a></li></ul></div>
+      <div><h3>The project</h3><ul><li><a href="https://github.com/oluyemi30/engimcp">Source on GitHub</a></li><li><a href="https://github.com/oluyemi30/engimcp/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://github.com/oluyemi30/engimcp/issues">Report a problem</a></li><li><a href="https://github.com/oluyemi30/engimcp/blob/main/LICENSE">Apache 2.0 license</a></li></ul></div>
+    </nav>
+  </div>
+  <p class="plated" aria-hidden="true">EngiMCP</p>
+  <div class="print"><p>Version 0.3 is an early release. Built by Oluyemi Sopade.</p><p>Names belong to their owners. EngiMCP is not affiliated with the publishers of the servers listed here. The moving picture is computer-generated.</p></div>
 </div></footer>
 <script type="module" src="/src/hub.js"></script>
 </body>
