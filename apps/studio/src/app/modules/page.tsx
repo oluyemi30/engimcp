@@ -30,7 +30,7 @@ export default async function Modules() {
                 const found = m.requirements.find((x) => x.name === r.name);
                 return <div key={r.name} className="contents"><dt>Needs {r.name}</dt><dd>
                   {found && <span className={found.available ? "text-green" : "text-amber"}>{found.available ? "Found. " : "Missing. "}</span>}
-                  {found && !found.available ? <span className="break-words">{found.detail} </span> : null}
+                  {found && !found.available ? <span className="[overflow-wrap:anywhere]">{found.detail} </span> : null}
                   Used by {r.purpose}. <a href={r.install_url} rel="noreferrer" target="_blank">Install guide</a></dd></div>;
               })}
               <dt>How it is checked</dt><dd className="max-w-prose">{m.manifest.validation}</dd>

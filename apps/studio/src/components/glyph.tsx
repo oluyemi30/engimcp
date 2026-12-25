@@ -42,6 +42,10 @@ const PATHS: Record<string, string> = {
   loop: "M2 10h8M14 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8M18 10h6M24 4h12v12H24zM36 10h10M42 10v16H14V14",
   arm: "M4 28h14M11 28V20M11 20 24 7l13 8M37 15l6-3M37 15l5 5M11 17a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
   part: "M24 3 42 11v11L24 30 6 22V11zM6 11l18 8 18-8M24 19v11",
+  device: "M18 4h12v9H18zM14 13h20v8a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6zM22 7v2M26 7v2M24 27v4",
+  code: "M16 8 7 16l9 8M32 8l9 8-9 8M27 5l-6 22",
+  folder: "M6 7h13l4 4h19v16H6zM6 14h36",
+  build: "M14 6h20v20H14zM19 11h10v10H19M14 12H8M14 20H8M34 12h6M34 20h6M20 6V2M28 6V2M20 26v4M28 26v4",
   search: "M21 5a9 9 0 1 0 0 18 9 9 0 0 0 0-18M28 21l10 8",
 };
 
@@ -57,12 +61,15 @@ const TOOL: Record<string, string> = {
   calculate_pipe_flow: "pipe", calculate_wall_heat_loss: "wall", calculate_heat_exchanger: "exchanger",
   calculate_compressible_flow: "shock", calculate_reactor: "reactor",
   analyze_control_system: "loop", calculate_arm_position: "arm", calculate_arm_angles: "arm", generate_part: "part",
+  inspect_firmware_projects: "folder", inspect_firmware_project: "search", inspect_firmware_source: "code",
+  validate_firmware_project: "check", generate_firmware: "build", inspect_devices: "device",
   inspect_openbench: "chip", inspect_openbench_components: "search", generate_openbench_schematic: "circuit",
   validate_openbench_schematic: "check", simulate_openbench_schematic: "wave", generate_kicad_schematic: "file",
 };
 
 /** One colour for each discipline, the same as on the website. */
 const COLOURS: [RegExp, string][] = [
+  [/firmware|devices/, "text-embedded"],
   [/openbench|kicad/, "text-schematics"],
   [/expression|symbolic|equation|numerical|matrix|convert/, "text-maths"],
   [/beam|frame|section|column|bearing|channel/, "text-civil"],

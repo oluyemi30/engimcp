@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const PAGES = [["/", "Dashboard"], ["/tools", "Tools"], ["/projects", "Projects"], ["/modules", "Modules"], ["/executions", "Executions"], ["/connect", "Connect AI"]] as const;
+const PAGES = [["/", "Dashboard"], ["/tools", "Tools"], ["/projects", "Projects"], ["/firmware", "Firmware"], ["/modules", "Modules"], ["/executions", "Executions"], ["/connect", "Connect AI"]] as const;
 
 export function Nav({ waiting }: { waiting: number }) {
   const path = usePathname();

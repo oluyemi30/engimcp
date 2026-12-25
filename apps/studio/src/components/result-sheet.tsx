@@ -25,7 +25,7 @@ function Records({ rows, name, units }: { rows: Record<string, unknown>[]; name:
       <table className="w-full text-base">
         <thead><tr>{columns.map((c) => <th key={c} className="py-1 pr-5 font-normal whitespace-nowrap text-ash">{words(c)}</th>)}</tr></thead>
         <tbody>{rows.map((row, i) => (
-          <tr key={i} className="border-t border-slate">{columns.map((c) => <td key={c} className="number py-1 pr-5 whitespace-nowrap">{isNumber(row[c]) ? quantity(row[c], units[`${name}.${c}`]) : String(row[c])}</td>)}</tr>
+          <tr key={i} className="border-t border-slate">{columns.map((c) => <td key={c} className={`number py-1 pr-5 ${String(row[c] ?? "").length > 40 ? "min-w-72 align-top break-words" : "align-top whitespace-nowrap"}`}>{isNumber(row[c]) ? quantity(row[c], units[`${name}.${c}`]) : String(row[c] ?? "")}</td>)}</tr>
         ))}</tbody>
       </table>
     </div>
@@ -35,6 +35,9 @@ function Records({ rows, name, units }: { rows: Record<string, unknown>[]; name:
 function Value({ value, unit, name, units }: { value: unknown; unit?: string; name: string; units: Record<string, string> }) {
   if (value === null || value === undefined) return <span className="text-ash">Not given</span>;
   if (isNumber(value)) return <span className="number">{quantity(value, unit)}</span>;
+  if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
+  if (typeof value === "string" && value.includes("\n")) return <pre tabIndex={0} aria-label={words(name)} className="max-h-96 overflow-auto rounded-panel bg-graphite p-3 font-mono text-[0.9375rem]">{value}</pre>;
+  if (value === "") return <span className="text-ash">None</span>;
   if (typeof value !== "object") return <span className="break-words">{String(value)}</span>;
   if (Array.isArray(value) && value.length > 0 && value.every((f) => isObject(f) && typeof f.id === "string" && typeof f.filename === "string" && typeof f.sha256 === "string")) {
     return <ul>{(value as { id: string; filename: string }[]).map((f) => <li key={f.id}><a href={`/artifacts/${f.id}`} download={f.filename}>Download {f.filename}</a></li>)}</ul>;
@@ -48,7 +51,7 @@ function Value({ value, unit, name, units }: { value: unknown; unit?: string; na
     return (
       <dl className="grid grid-cols-[auto_1fr] gap-x-6">
         {Object.entries(value).map(([k, v]) => (
-          <div key={k} className="contents"><dt className="text-ash">{k}</dt><dd className="number">{quantity(v as number, unit)}</dd></div>
+          <div key={k} className="contents"><dt className="text-ash">{units[`${name}.${k}`] ? words(k) : k}</dt><dd className="number">{quantity(v as number, units[`${name}.${k}`] ?? unit)}</dd></div>
         ))}
       </dl>
     );
@@ -95,9 +98,9 @@ export function ResultSheet({ data, date }: { data: ToolResult; date?: string })
         {plot && <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />}
         <dl className="divide-y divide-slate">
           {rows.map(([key, value], i) => (
-            <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_1fr]"}>
+            <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_minmax(0,1fr)]"}>
               <dt className="text-ash">{words(key)}</dt>
-              <dd className={i === 0 && isNumber(value) ? "readout" : "text-lg"}>
+              <dd className={i === 0 && isNumber(value) ? "readout" : "min-w-0 text-lg"}>
                 <Value value={value} unit={data.units[key]} name={key} units={data.units} />
               </dd>
             </div>

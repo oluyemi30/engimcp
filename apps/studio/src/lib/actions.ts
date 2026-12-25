@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ApiError, post } from "./api";
+import { ApiError, post, remove } from "./api";
 import type { Project, ToolResult } from "./types";
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; message: string };
@@ -43,4 +43,19 @@ export async function createProject(_: string, form: FormData): Promise<string> 
   if (!reply.ok) return reply.message;
   revalidatePath("/", "layout");
   redirect(`/projects/${reply.data.id}`);
+}
+
+export async function addFirmware(_: string, form: FormData): Promise<string> {
+  const reply = await attempt(() =>
+    post<{ name: string }>("/api/firmware", { folder: String(form.get("folder") ?? "").trim().replace(/^"(.*)"$/, "$1"), name: String(form.get("label") ?? "").trim() || null }));
+  if (!reply.ok) return reply.message;
+  revalidatePath("/", "layout");
+  redirect(`/firmware/${reply.data.name}`);
+}
+
+export async function removeFirmware(name: string): Promise<string> {
+  const reply = await attempt(() => remove(`/api/firmware/${encodeURIComponent(name)}`));
+  if (!reply.ok) return reply.message;
+  revalidatePath("/", "layout");
+  redirect("/firmware");
 }

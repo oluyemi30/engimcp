@@ -46,3 +46,5 @@ export async function post<T>(path: string, body?: unknown): Promise<T> {
   const response = await request(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
   return response.json() as Promise<T>;
 }
+
+export const remove = (path: string) => request(path, { method: "DELETE" });

@@ -32,3 +32,11 @@ it("explains an error", () => {
   render(<ResultSheet data={{ ...base, status: "error", result: null, error: { code: "invalid_input", message: "led_current: too small", details: [] } }} />);
   expect(screen.getByText("led_current: too small")).toBeTruthy();
 });
+
+it("shows memory use, a log and a missing line number of a build", () => {
+  render(<ResultSheet data={{ ...base, units: { "flash.used": "bytes" }, result: { succeeded: false, flash: { used: 1488 }, errors: [{ file: null, message: "x" }], log_end: "one\ntwo" } }} />);
+  expect(screen.getByText("No")).toBeTruthy();
+  expect(screen.getByText("1488 bytes")).toBeTruthy();
+  expect(screen.queryByText("null")).toBeNull();
+  expect(screen.getByLabelText("Log end").tagName).toBe("PRE");
+});

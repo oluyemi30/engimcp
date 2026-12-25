@@ -16,7 +16,7 @@ export function quantity(value: number, unit = ""): string {
   return `${Number((value / factor).toPrecision(5))} ${prefix}${symbol(unit)}`;
 }
 
-const ACRONYMS: Record<string, string> = { led: "LED", leds: "LEDs", rc: "RC", kicad: "KiCad", openbench: "OpenBench", ohms: "Ohm's" };
+const ACRONYMS: Record<string, string> = { led: "LED", leds: "LEDs", rc: "RC", kicad: "KiCad", openbench: "OpenBench", usb: "USB", ram: "RAM", platformio: "PlatformIO", ohms: "Ohm's" };
 
 /** "led_forward_voltage" becomes "LED forward voltage". */
 export const words = (name: string) => {

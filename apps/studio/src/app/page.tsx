@@ -37,7 +37,7 @@ export default async function Dashboard() {
             <h2>Engines</h2>
             <ul className="space-y-3">
               {status.engines.map((e) => (
-                <li key={e.name}><span className="font-medium">{e.name}</span> <span className={e.available ? "text-green" : "text-amber"}>{e.available ? "found" : "missing"}</span><p className="break-words text-ash">{e.detail}</p></li>
+                <li key={e.name}><span className="font-medium">{e.name}</span> <span className={e.available ? "text-green" : "text-amber"}>{e.available ? "found" : "missing"}</span><p className="[overflow-wrap:anywhere] text-ash">{e.detail}</p></li>
               ))}
             </ul>
           </section>

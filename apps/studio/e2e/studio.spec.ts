@@ -1,10 +1,20 @@
-import { readFileSync } from "node:fs";
+import { cpSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { EXAMPLES } from "../src/lib/examples";
 
 const token = () => readFileSync(join(process.env.ENGIMCP_HOME ?? "", "api_token"), "utf8").trim();
+
+const fixtures = join(__dirname, "../../../tests/fixtures/firmware");
+const api = "http://127.0.0.1:8799/api";
+
+test.beforeAll(async ({ request }) => {
+  const folder = join(process.env.ENGIMCP_HOME ?? "", "lamp");
+  cpSync(join(fixtures, "uno"), folder, { recursive: true });
+  const reply = await request.post(`${api}/firmware`, { headers: { Authorization: `Bearer ${token()}` }, data: { folder } });
+  expect(reply.ok()).toBe(true);
+});
 
 test("the LED example, from form to history", async ({ page }) => {
   await page.goto("/tools/calculate_resistor_value");
@@ -58,6 +68,36 @@ test("a 3D part waits for approval, then gives two files", async ({ page }) => {
   await page.getByRole("button", { name: "Approve and run" }).click();
   await expect(page.getByRole("article", { name: "Result" })).toBeVisible({ timeout: 20_000 });
   for (const file of ["bracket.stl", "bracket.dxf"]) await expect(page.getByRole("link", { name: `Download ${file}` })).toBeVisible();
+});
+
+test("a firmware folder is added, read and removed", async ({ page }) => {
+  await page.goto("/firmware");
+  await page.getByLabel("Folder").fill("/nowhere");
+  await page.getByRole("button", { name: "Add project" }).click();
+  await expect(page.getByText("this folder has no platformio.ini file")).toBeVisible();
+  const folder = join(process.env.ENGIMCP_HOME ?? "", "second");
+  cpSync(join(fixtures, "broken"), folder, { recursive: true });
+  await page.getByLabel("Folder").fill(folder);
+  await page.getByRole("button", { name: "Add project" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "second" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove from EngiMCP" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Firmware" })).toBeVisible();
+  await expect(page.getByText("second")).toHaveCount(0);
+  expect(readFileSync(join(folder, "platformio.ini"), "utf8")).toContain("[env:uno]");
+});
+
+test("a firmware project is inspected, and its build waits for a person", async ({ page }) => {
+  test.skip(!process.env.ENGIMCP_PLATFORMIO_PATH, "needs PlatformIO");
+  test.setTimeout(700_000);
+  await page.goto("/firmware/lamp");
+  await expect(page.getByText("atmelavr@5.1.0").first()).toBeVisible();
+  await page.getByRole("link", { name: "src/main.cpp" }).click();
+  await expect(page.getByLabel("src/main.cpp", { exact: true })).toContainText("digitalWrite");
+  await page.getByRole("button", { name: "Build uno" }).click();
+  await expect(page.getByText(/It uploads nothing to a board/)).toBeVisible();
+  if (process.env.ENGIMCP_BUILD_FIRMWARE !== "1") return page.getByRole("button", { name: "Reject" }).click();
+  await page.getByRole("button", { name: "Approve and run" }).click();
+  await expect(page.getByRole("link", { name: "Download lamp-uno.hex" })).toBeVisible({ timeout: 600_000 });
 });
 
 test("a beam is drawn with its forces", async ({ page }) => {
@@ -122,7 +162,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/projects", "/modules", "/executions", "/connect"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/projects", "/firmware", "/firmware/lamp", "/modules", "/executions", "/connect"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
