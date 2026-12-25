@@ -22,6 +22,7 @@ INSTRUCTIONS = """EngiMCP provides engineering tools that return structured resu
 - 'provenance.origin' says if a result was calculated, generated, simulated or inspected.
 - 'physically_verified' is always false: never describe a design as tested on hardware.
 - If the status is 'approval_required', tell the user. Only a person can approve it."""
+WEBSITE = "https://engimcp.vercel.app"
 
 _BUILT_IN = [
     types.Tool(
@@ -63,20 +64,23 @@ def _reply(body: dict[str, Any], error: bool = False, structured: bool = True,
         structured_content=body if structured else None, is_error=error)
 
 
-def build_server(platform: Platform, project_id: uuid.UUID | None = None) -> Server[Any]:
+def build_server(platform: Platform, project_id: uuid.UUID | None = None,
+                 history: bool = True) -> Server[Any]:
+    """Build the server. ``history=False`` leaves out the tool that reads earlier results."""
     project = project_id or platform.default_project_id
 
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         # Read on every request, so a module that was just turned off disappears at once.
         return types.ListToolsResult(tools=[
-            *(to_mcp(s) for r in platform.registry.ready() for s in r.tools.values()), *_BUILT_IN])
+            *(to_mcp(s) for r in platform.registry.ready() for s in r.tools.values()), 
+            *(t for t in _BUILT_IN if history or t.name != "inspect_execution")])
 
     async def call_tool(ctx: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         arguments = params.arguments or {}
         if params.name == "inspect_modules":
             return _reply({"modules": [platform.describe_module(r)
                                        for r in platform.registry.records()]})
-        if params.name == "inspect_execution":
+        if params.name == "inspect_execution" and history:
             try:
                 row = platform.execution(uuid.UUID(str(arguments.get("execution_id"))))
             except ValueError:
@@ -123,6 +127,10 @@ def build_server(platform: Platform, project_id: uuid.UUID | None = None) -> Ser
         raise MCPError(types.INVALID_PARAMS, "there is no such prompt")
 
     return Server("engimcp", version=__version__, title="EngiMCP", instructions=INSTRUCTIONS,
+                  description="Engineering calculations, circuit analysis and simulation",
+                  website_url=WEBSITE,
+                  icons=[types.Icon(src=f"{WEBSITE}/icon.png", mime_type="image/png",
+                                    sizes=["256x256"])],
                   on_list_tools=list_tools, on_call_tool=call_tool,
                   on_list_resources=list_resources, on_read_resource=read_resource,
                   on_list_prompts=list_prompts, on_get_prompt=get_prompt)

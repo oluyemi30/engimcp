@@ -34,7 +34,9 @@ class NameTakenError(Exception):
 
 
 class Platform:
-    def __init__(self, home: Home | None = None, entries: Any = None) -> None:
+    def __init__(self, home: Home | None = None, entries: Any = None, record: bool = True,
+                 ) -> None:
+        """With ``record=False``, inputs and results are never written to the database."""
         self.home = home or Home.default()
         self.home.create()
         self.db = Database(f"sqlite:///{self.home.database}")
@@ -42,7 +44,8 @@ class Platform:
         self.registry = ModuleRegistry.discover(self.config().trusted_modules, self.is_enabled,
                                                 entries, RESERVED_TOOLS)
         self.artifacts = ArtifactStore(self.home.artifacts, self.db)
-        self.executions = ExecutionManager(self.db, self.registry, self.artifacts, self.config)
+        self.executions = ExecutionManager(self.db, self.registry, self.artifacts, self.config,
+                                           record)
         self._recover()
         self.default_project_id = self._default_project()
 

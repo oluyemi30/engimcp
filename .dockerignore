@@ -1,0 +1,9 @@
+.git
+.github
+.venv
+apps/studio
+apps/site
+docs
+tests
+**/__pycache__
+**/node_modules
