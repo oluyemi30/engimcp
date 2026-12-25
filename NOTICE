@@ -1,0 +1,15 @@
+EngiMCP
+Copyright 2026 The EngiMCP Authors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+EngiMCP can work with the programs below. None of their source code is included in this repository.
+
+OpenBench, https://github.com/shuvamk/openbench, Apache License 2.0
+  Used as a separate program over the Model Context Protocol. EngiMCP is not affiliated with it.
+
+ngspice, https://ngspice.sourceforge.io, mostly Modified BSD
+  Used as a separate program through its command line.
+
+The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
+SIL Open Font License 1.1.

@@ -1,0 +1,65 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  OPENBENCH_COMMIT: bb0af57a7df558d62d3f9f2ff16b07989f501293
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run ruff check .
+      - run: uv run mypy packages/engineering-sdk/src core/src modules/*/src integrations/*/src services/api/src apps-cli/src
+      - run: uv run pytest
+      - run: uv run pip-audit
+  studio-and-openbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: engimcp
+      - uses: actions/checkout@v4
+        with:
+          repository: shuvamk/openbench
+          ref: ${{ env.OPENBENCH_COMMIT }}
+          path: openbench-upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v5
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - name: Build OpenBench
+        working-directory: openbench-upstream
+        run: npm ci && npm run build -w packages/mcp-openbench && npm run build -w packages/mcp-kicad
+      - name: All Python tests, with no engine test skipped
+        working-directory: engimcp
+        run: uv sync --locked && uv run pytest
+        env:
+          ENGIMCP_REQUIRE_ENGINES: "1"
+          ENGIMCP_OPENBENCH_PATH: ${{ github.workspace }}/openbench-upstream
+      - name: Studio
+        working-directory: engimcp/apps/studio
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+        env:
+          ENGIMCP_OPENBENCH_PATH: ${{ github.workspace }}/openbench-upstream
