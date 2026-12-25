@@ -71,9 +71,9 @@ export function ResultSheet({ data, date }: { data: ToolResult; date?: string })
         {plot && <Waveforms time={plot.time} traces={plot.traces} />}
         <dl className="divide-y divide-slate">
           {rows.map(([key, value], i) => (
-            <div key={key} className="grid gap-x-6 py-2 sm:grid-cols-[16rem_1fr]">
+            <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_1fr]"}>
               <dt className="text-ash">{words(key)}</dt>
-              <dd className={i === 0 && isNumber(value) ? "text-2xl font-semibold text-green" : "text-lg"}>
+              <dd className={i === 0 && isNumber(value) ? "readout" : "text-lg"}>
                 <Value value={value} unit={data.units[key]} />
               </dd>
             </div>
