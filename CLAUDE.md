@@ -10,6 +10,7 @@
 | `integrations/*` | Adapters for external programs |
 | `services/api`, `apps-cli`, `apps/studio` | HTTP API, command line, web workspace |
 | `services/api/.../public.py` | The hosted MCP server. Only read-only tools; it must never store inputs |
+| `apps/desktop` | The Electron app. It bundles Python, the engine and Studio. Push `release/vX.Y.Z` to publish |
 | `apps/site` | The public website, hosted on Vercel, which forwards `/mcp` to the hosted server. It must only claim what works, and mark plans as plans |
 | `tests` | `unit`, `integration` (real engines), `contract` (MCP, CLI, mocks), `security` |
 

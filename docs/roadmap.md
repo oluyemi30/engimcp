@@ -3,15 +3,19 @@
 Done in 0.1: core, MCP over stdio and HTTP, mathematics, electronics, ngspice, OpenBench, approvals,
 history, the command line, and Studio.
 
+Done in 0.2: civil and structural, mechanical, fluids and heat, control and robotics, simple 3D parts,
+the hosted server, and a desktop app for Windows, macOS and Linux.
+
 Next, in this order:
 
 1. **Embedded**: PlatformIO project inspection and builds, then device detection. Flashing comes last,
    and always needs approval.
-2. **Electronics**: AC analysis, KiCad rule checks through `kicad-cli`, and a circuit form in Studio.
-3. **Mechanical**: parametric models with build123d or OpenSCAD, and basic mechanics.
-4. **Civil and electrical power**: PyNite frames and pandapower networks.
-5. **Robotics**: transforms and kinematics first, then ROS 2, then Gazebo.
-6. **Platform**: optional chat in Studio, multi-step workflows, user accounts, PostgreSQL, macOS and
-   Windows testing, packages on PyPI, and an evaluation of a graphical installer.
+2. **Design**: any shape with build123d, and STEP files.
+3. **Electronics**: AC analysis, KiCad rule checks through `kicad-cli`, and a circuit form in Studio.
+4. **Simulation**: finite elements for solids, then flow.
+5. **Electrical power**: load flow with pandapower.
+6. **Robotics**: ROS 2, then Gazebo.
+7. **Platform**: signed installers, automatic updates, multi-step workflows, user accounts, and packages
+   on PyPI.
 
 The reasons for this order are in [engineering integrations](research/engineering-integrations.md).
