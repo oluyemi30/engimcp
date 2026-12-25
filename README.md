@@ -107,7 +107,7 @@ EngiMCP results are not a substitute for a qualified engineer's review.
 
 ## Safety
 
-- No tool runs shell commands or accepts a file path.
+- No tool runs shell commands. Tools read only the firmware folders that you add yourself.
 - Creating a file needs a person's approval. An AI client cannot approve its own request.
 - Third-party modules do not load until you trust them.
 

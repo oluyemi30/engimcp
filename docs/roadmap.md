@@ -8,8 +8,8 @@ the hosted server, and a desktop app for Windows.
 
 Next, in this order:
 
-1. **Embedded**: PlatformIO project inspection and builds, then device detection. Flashing comes last,
-   and always needs approval.
+1. **Embedded**: inspection, checks, builds and device detection are written and wait for their first
+   run with a real compiler in CI. Flashing comes later, and will always need approval.
 2. **Design**: any shape with build123d, and STEP files.
 3. **Electronics**: AC analysis, KiCad rule checks through `kicad-cli`, and a circuit form in Studio.
 4. **Simulation**: finite elements for solids, then flow.

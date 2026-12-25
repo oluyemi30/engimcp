@@ -20,6 +20,7 @@
 uv sync
 uv run pytest                      # real-engine tests skip when the engine is missing
 ENGIMCP_REQUIRE_ENGINES=1 ENGIMCP_OPENBENCH_PATH=<built checkout> uv run pytest   # nothing skips
+ENGIMCP_PLATFORMIO_PATH=<pio> ENGIMCP_BUILD_FIRMWARE=1 uv run pytest -m firmware   # compiles, needs the PlatformIO registry
 uv run ruff check .
 uv run mypy packages/engineering-sdk/src core/src modules/*/src integrations/*/src services/api/src apps-cli/src
 cd apps/studio && npm run typecheck && npm run lint && npm test && npm run build && npm run e2e
@@ -34,6 +35,7 @@ New migration, after changing `core/src/engimcp_core/storage/models.py`:
 - A `Check` must be able to fail. Do not add one that only restates the formula.
 - Text from a client never reaches `eval`, a shell, a file path or a SPICE deck without an allow-list.
 - Never call OpenBench's `run_simulation`: upstream uses a mock there (ADR 0003).
+- Nothing may flash a board. Every PlatformIO command names its own targets (ADR 0006).
 - Tests that replace an external program carry the `mocked` marker.
 - Input that can make work unbounded needs `isolated=True`, which runs the tool in a killable process.
 - Synchronous handlers without `isolated` run in a thread that cannot be killed, so they must be bounded.

@@ -4,9 +4,11 @@
 | --- | --- | --- |
 | compute | allow | Calculation without side effects |
 | engine:run | allow | Run one known engineering program on input that EngiMCP built or checked |
+| project:read | allow | Read a firmware folder that a person added. Links and private files are refused |
+| project:build | ask | Compile a firmware project. PlatformIO can download packages, and those run as your user |
 | artifact:write | ask | Create a file in the project store |
 | network | deny | Reach the network. No tool uses this yet |
-| hardware:read | ask | Read from a device. No tool uses this yet |
+| hardware:read | ask | List serial and USB devices. No port is opened |
 | hardware:write | ask | Change a device, such as flashing firmware. Can never be set to allow. No tool uses this yet |
 
 Change one with `engimcp config set artifact:write deny`. When a tool needs several, the strictest wins.
@@ -34,6 +36,9 @@ clients have no tool for approving.
   only have MCP.
 - A trusted module runs in the EngiMCP process. Its declared permissions are checked, but it is not
   sandboxed. Installing any Python package can also run code. Review it before you install it.
+- A firmware build runs PlatformIO and its packages as your user, without a sandbox. Approve builds only
+  for projects that you trust. See [decision 0006](../architecture/decisions/0006-firmware-without-flashing.md).
+- Secrets in source code are hidden when their name gives them away. Others are not.
 - `engine:run` starts ngspice as your user. There is no container or system-call filter.
 - Arguments and results are stored unencrypted in the data folder. Do not put secrets in tool input.
 - `engimcp config` changes are not in the audit log.

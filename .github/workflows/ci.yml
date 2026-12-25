@@ -25,6 +25,22 @@ jobs:
       - run: uv run mypy packages/engineering-sdk/src core/src modules/*/src integrations/*/src services/api/src apps-cli/src
       - run: uv run pytest
       - run: uv run pip-audit
+  # A real compiler, on the system that the desktop app supports as well.
+  firmware:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv tool install platformio==6.2.0
+      - run: uv sync --locked
+      - run: uv run pytest tests/integration/test_platformio.py tests/unit/test_embedded.py tests/security/test_firmware.py
+        env:
+          ENGIMCP_REQUIRE_ENGINES: "1"
+          ENGIMCP_BUILD_FIRMWARE: "1"
   studio-and-openbench:
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +57,7 @@ jobs:
           node-version: 22
       - uses: astral-sh/setup-uv@v5
       - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: uv tool install platformio==6.2.0 && echo "ENGIMCP_PLATFORMIO_PATH=$(which pio)" >> "$GITHUB_ENV"
       - name: Build OpenBench
         working-directory: openbench-upstream
         run: npm ci && npm run build -w packages/mcp-openbench && npm run build -w packages/mcp-kicad
@@ -49,6 +66,7 @@ jobs:
         run: uv sync --locked && uv run pytest
         env:
           ENGIMCP_REQUIRE_ENGINES: "1"
+          ENGIMCP_BUILD_FIRMWARE: "1"
           ENGIMCP_OPENBENCH_PATH: ${{ github.workspace }}/openbench-upstream
       - name: Studio
         working-directory: engimcp/apps/studio
@@ -62,6 +80,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run e2e
         env:
+          ENGIMCP_BUILD_FIRMWARE: "1"
           ENGIMCP_OPENBENCH_PATH: ${{ github.workspace }}/openbench-upstream
       - name: Website
         working-directory: engimcp/apps/site
