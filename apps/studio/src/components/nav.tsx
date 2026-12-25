@@ -15,7 +15,7 @@ export function Nav({ waiting }: { waiting: number }) {
           return (
             <li key={href}>
               <Link href={href} aria-current={here ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-panel px-3 whitespace-nowrap ${here ? "bg-slate font-medium text-chalk" : "text-ash hover:text-chalk"}`}>
+                className={`flex min-h-11 items-center gap-2 rounded-panel px-3 whitespace-nowrap ${here ? "bg-slate font-medium text-chalk shadow-[inset_0_-2px_var(--color-green)] md:shadow-[inset_3px_0_var(--color-green)]" : "text-ash hover:text-chalk"}`}>
                 {label}
                 {href === "/executions" && waiting > 0 && (
                   <span className="number rounded-full bg-amber px-2 text-sm font-semibold text-graphite">

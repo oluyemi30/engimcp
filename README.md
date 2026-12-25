@@ -83,6 +83,10 @@ EngiMCP results are not a substitute for a qualified engineer's review.
 
 See [permissions](docs/security/permissions.md) for the model and its limits.
 
+## Website
+
+The public site is one page in `apps/site`. `npm run build` there copies it and its fonts to `public`.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), and [how to write a module](docs/modules/module-development.md).

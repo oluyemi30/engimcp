@@ -3,6 +3,7 @@ import Link from "next/link";
 import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/500.css";
 import "@fontsource/barlow/600.css";
+import "@fontsource/barlow-semi-condensed/600.css";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { get } from "@/lib/api";
@@ -17,12 +18,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <html lang="en">
       <body className="font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-3">Skip to content</a>
-        <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)]">
+        <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)]">
           <header className="p-4 md:sticky md:top-0 md:h-screen md:border-r md:border-slate md:py-6">
-            <Link href="/" className="mb-3 block px-3 text-xl font-semibold md:mb-6">EngiMCP <span className="font-normal text-ash">Studio</span></Link>
+            <Link href="/" className="mb-3 block px-3 font-display text-2xl font-semibold md:mb-8">EngiMCP <span className="font-normal text-ash">Studio</span></Link>
             <Nav waiting={status?.awaiting_approval ?? 0} />
           </header>
-          <main id="main" className="min-w-0 p-4 pb-16 md:p-8">{children}</main>
+          <main id="main" className="min-w-0 p-4 pb-16 md:p-10">{children}</main>
         </div>
       </body>
     </html>

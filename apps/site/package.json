@@ -1,0 +1,9 @@
+{
+  "name": "engimcp-site",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "@fontsource/barlow": "6.0.0", "@fontsource/barlow-semi-condensed": "6.0.0" }
+}

@@ -5,7 +5,9 @@ import { useMemo, useState, useTransition } from "react";
 import { runTool } from "@/lib/actions";
 import { fieldsOf, toArguments } from "@/lib/form";
 import type { Project, Tool, ToolResult } from "@/lib/types";
+import { Glyph } from "./glyph";
 import { ResultSheet } from "./result-sheet";
+import { Schematic } from "./schematic";
 
 const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "ohms", farad: "farads", second: "seconds" };
 
@@ -18,6 +20,7 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
   const [result, setResult] = useState<ToolResult | null>(null);
+  const [ran, setRan] = useState<Record<string, unknown>>({});
   const [busy, start] = useTransition();
 
   function submit(event: React.FormEvent) {
@@ -34,6 +37,7 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
       }
       if (reply.data.status === "approval_required") return router.push(`/executions/${reply.data.execution_id}`);
       setErrors(Object.fromEntries((reply.data.error?.details ?? []).map((d) => [d.field.split(".")[0] ?? "", d.message])));
+      setRan(parsed.arguments);
       setResult(reply.data);
     });
   }
@@ -86,7 +90,13 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
         </div>
         {problem && <p role="alert" className="text-red">{problem}</p>}
       </form>
-      <div aria-live="polite">{result ? <ResultSheet data={result} /> : <p className="text-ash">The result appears here, with its method, assumptions and checks.</p>}</div>
+      <div aria-live="polite">{result ? (
+        <div className="space-y-6"><Schematic data={result} inputs={ran} /><ResultSheet data={result} /></div>
+      ) : (
+        <div className="drawing-grid grid min-h-72 place-items-center rounded-panel border border-slate p-6 text-center">
+          <div className="space-y-4 text-ash"><Glyph tool={tool.name} className="mx-auto h-16 w-24" /><p>The result appears here, with its method, assumptions and checks.</p></div>
+        </div>
+      )}</div>
     </div>
   );
 }

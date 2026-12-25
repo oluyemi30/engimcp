@@ -1,16 +1,27 @@
 import Link from "next/link";
 import { ExecutionTable } from "@/components/execution-table";
+import { Glyph } from "@/components/glyph";
 import { get } from "@/lib/api";
 import type { Execution, Module, PlatformStatus, Project } from "@/lib/types";
+
+const START = ["calculate_resistor_value", "simulate_circuit", "analyze_circuit", "calculate_voltage_divider", "convert_units", "calculate_symbolic"];
 
 export default async function Dashboard() {
   const [status, executions, modules, projects] = await Promise.all([
     get<PlatformStatus>("/api/status"), get<Execution[]>("/api/executions?limit=8"),
     get<Module[]>("/api/modules"), get<Project[]>("/api/projects"),
   ]);
+  const ready = modules.filter((m) => m.status === "ready").flatMap((m) => m.tools);
+  const start = START.flatMap((name) => ready.find((t) => t.name === name) ?? []);
   return (
     <div className="space-y-6">
-      <h1>Workbench</h1>
+      <section className="drawing-grid space-y-6 rounded-panel border border-slate p-5 sm:p-8">
+        <h1>What are you working out?</h1>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {start.map((t) => <li key={t.name}><Link href={`/tools/${t.name}`} className="tile"><Glyph tool={t.name} className="h-8 w-12 text-ash" /><span className="font-medium">{t.title}</span></Link></li>)}
+        </ul>
+        <p><Link href="/tools">See all {ready.length} tools</Link></p>
+      </section>
       {status.awaiting_approval > 0 && (
         <p className="rounded-panel border border-amber p-4">
           <Link href="/executions?status=approval_required">{status.awaiting_approval} {status.awaiting_approval === 1 ? "call needs" : "calls need"} your approval</Link>

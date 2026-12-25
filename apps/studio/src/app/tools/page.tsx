@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Glyph } from "@/components/glyph";
 import { get } from "@/lib/api";
 import type { Module } from "@/lib/types";
 
@@ -13,12 +14,13 @@ export default async function Tools() {
       {!modules.length && <p>Every module is off. <Link href="/modules">Turn one on</Link></p>}
       {modules.map((m) => (
         <section key={m.id} aria-labelledby={m.id}>
-          <h2 id={m.id} className="mb-2">{m.manifest?.name}</h2>
-          <ul className="divide-y divide-slate border-y border-slate">
+          <h2 id={m.id} className="mb-3">{m.manifest?.name}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {m.tools.map((t) => (
               <li key={t.name}>
-                <Link href={`/tools/${t.name}`} className="grid gap-x-6 px-2 py-3 hover:bg-charcoal sm:grid-cols-[16rem_1fr]">
-                  <span className="font-medium">{t.title}</span><span className="max-w-prose text-ash">{t.description}</span>
+                <Link href={`/tools/${t.name}`} className="tile items-start">
+                  <Glyph tool={t.name} className="mt-0.5 h-8 w-12 text-ash" />
+                  <span><span className="block font-medium">{t.title}</span><span className="block text-ash">{t.description}</span></span>
                 </Link>
               </li>
             ))}
