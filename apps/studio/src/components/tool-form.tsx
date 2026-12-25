@@ -1,0 +1,92 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState, useTransition } from "react";
+import { runTool } from "@/lib/actions";
+import { fieldsOf, toArguments } from "@/lib/form";
+import type { Project, Tool, ToolResult } from "@/lib/types";
+import { ResultSheet } from "./result-sheet";
+
+const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "ohms", farad: "farads", second: "seconds" };
+
+export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; projects: Project[]; example?: Record<string, unknown>; projectId?: string }) {
+  const router = useRouter();
+  const fields = useMemo(() => fieldsOf(tool.input_schema), [tool]);
+  const blank = () => Object.fromEntries(fields.map((f) => [f.name, f.initial]));
+  const [values, setValues] = useState<Record<string, string>>(blank);
+  const [project, setProject] = useState(projectId ?? projects[0]?.id ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [problem, setProblem] = useState("");
+  const [result, setResult] = useState<ToolResult | null>(null);
+  const [busy, start] = useTransition();
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const parsed = toArguments(fields, values);
+    setProblem("");
+    setErrors("errors" in parsed ? parsed.errors : {});
+    if ("errors" in parsed) return setResult(null);
+    start(async () => {
+      const reply = await runTool(tool.name, parsed.arguments, project).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
+      if (!reply.ok) {
+        setResult(null);
+        return setProblem(reply.message);
+      }
+      if (reply.data.status === "approval_required") return router.push(`/executions/${reply.data.execution_id}`);
+      setErrors(Object.fromEntries((reply.data.error?.details ?? []).map((d) => [d.field.split(".")[0] ?? "", d.message])));
+      setResult(reply.data);
+    });
+  }
+
+  return (
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(20rem,26rem)_1fr]">
+      <form onSubmit={submit} noValidate className="panel space-y-4">
+        {fields.map((field) => {
+          const id = `field-${field.name}`, error = errors[field.name];
+          const shared = {
+            id, name: field.name, className: "field", required: field.required, value: values[field.name] ?? "",
+            "aria-invalid": error ? true : undefined, "aria-describedby": `${id}-help`,
+            onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field.name]: e.target.value })),
+          };
+          return (
+            <div key={field.name}>
+              <label htmlFor={id} className="mb-1 block font-medium">
+                {field.label}{!field.required && <span className="font-normal text-ash"> (optional)</span>}
+              </label>
+              {field.kind === "choice" || field.kind === "boolean" ? (
+                <select {...shared}>
+                  {!field.initial && <option value="">Choose one</option>}
+                  {(field.choices ?? ["true", "false"]).map((c) => <option key={c} value={c}>{c.replaceAll("_", " ")}</option>)}
+                </select>
+              ) : field.kind === "json" ? (
+                <textarea {...shared} rows={10} spellCheck={false} />
+              ) : (
+                <input {...shared} type="text" autoComplete="off" spellCheck={false} placeholder={field.placeholder} />
+              )}
+              <p id={`${id}-help`} className={error ? "mt-1 text-red" : "mt-1 text-ash"}>
+                {error ?? [field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${UNITS[field.unit] ?? field.unit}.`].filter(Boolean).join(" ")}
+              </p>
+            </div>
+          );
+        })}
+        <div>
+          <label htmlFor="project" className="mb-1 block font-medium">Save to project</label>
+          <select id="project" className="field" value={project} onChange={(e) => setProject(e.target.value)}>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button className="button button-primary" disabled={busy}>{busy ? "Running" : tool.read_only ? "Run" : "Request approval"}</button>
+          {example && (
+            <button type="button" className="button" disabled={busy} onClick={() => {
+              setErrors({});
+              setValues({ ...blank(), ...Object.fromEntries(Object.entries(example).map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)])) });
+            }}>Fill in an example</button>
+          )}
+        </div>
+        {problem && <p role="alert" className="text-red">{problem}</p>}
+      </form>
+      <div aria-live="polite">{result ? <ResultSheet data={result} /> : <p className="text-ash">The result appears here, with its method, assumptions and checks.</p>}</div>
+    </div>
+  );
+}
