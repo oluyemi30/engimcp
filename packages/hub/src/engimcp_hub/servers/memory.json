@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "memory",
+  "name": "Memory",
+  "description": "A local knowledge graph, so that an assistant can keep facts between chats.",
+  "publisher": {
+    "name": "Model Context Protocol project",
+    "url": "https://github.com/modelcontextprotocol"
+  },
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "documentation": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+  "registry_name": "io.github.modelcontextprotocol/server-memory",
+  "license": "See repository",
+  "version": "2.2.4",
+  "released": "2026-12-18",
+  "checked": "2026-12-25",
+  "categories": [
+    "productivity"
+  ],
+  "tags": [
+    "notes",
+    "knowledge graph"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "npx",
+      "package": "@modelcontextprotocol/server-memory",
+      "version": "2.2.4"
+    }
+  ],
+  "tools": [
+    "create_entities",
+    "create_relations",
+    "add_observations",
+    "delete_entities",
+    "delete_observations",
+    "delete_relations",
+    "read_graph",
+    "search_nodes",
+    "open_nodes"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "Node.js 24 or later"
+  ],
+  "access": [
+    "files:write"
+  ],
+  "trust": "unverified"
+}

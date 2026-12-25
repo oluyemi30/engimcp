@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "fetch",
+  "name": "Fetch",
+  "description": "Fetch a web page and turn it into text that a model can read.",
+  "publisher": {
+    "name": "Model Context Protocol project",
+    "url": "https://github.com/modelcontextprotocol"
+  },
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "documentation": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+  "registry_name": "io.github.modelcontextprotocol/server-fetch",
+  "license": "MIT",
+  "version": "2026.12.18",
+  "released": "2026-12-18",
+  "checked": "2026-12-25",
+  "categories": [
+    "research",
+    "apis"
+  ],
+  "tags": [
+    "web",
+    "markdown"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "mcp-server-fetch",
+      "version": "2026.12.18"
+    }
+  ],
+  "tools": [
+    "fetch"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "uv, for Python"
+  ],
+  "access": [
+    "network"
+  ],
+  "warnings": [
+    "It can reach addresses on your own network. Text from web pages can contain instructions that are meant for the model."
+  ],
+  "trust": "unverified"
+}

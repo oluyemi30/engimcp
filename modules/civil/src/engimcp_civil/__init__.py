@@ -38,7 +38,7 @@ class CivilModule(EngineeringModule):
         id="engimcp.civil", name="Civil and structural",
         description="Beams, frames, trusses, sections, columns, concrete, foundations and "
                     "channels.",
-        version="0.2.0", discipline=Discipline.CIVIL,
+        version="0.3.0", discipline=Discipline.CIVIL,
         validation="Structures are checked for equilibrium separately from the solver. The tests "
                    "compare results with published formulas.",
         test_suites=("tests/unit/test_civil.py",),

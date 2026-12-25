@@ -36,7 +36,7 @@ from .results import (
 )
 from .units import SI, convert, parse_unit, to_si
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "MANIFEST_SCHEMA_VERSION", "SI", "TOOL_VERBS", "WRITE_PERMISSIONS", "ArtifactWriter", "Check",

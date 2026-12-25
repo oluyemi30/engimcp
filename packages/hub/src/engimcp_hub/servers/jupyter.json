@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "jupyter",
+  "name": "Jupyter",
+  "description": "Read, edit and run Jupyter notebooks on a server that you run.",
+  "publisher": {
+    "name": "Datalayer",
+    "url": "https://github.com/datalayer"
+  },
+  "repository": "https://github.com/datalayer/jupyter-mcp-server",
+  "documentation": "https://github.com/datalayer/jupyter-mcp-server",
+  "license": "BSD-3-Clause",
+  "version": "2.2.7",
+  "released": "2026-12-16",
+  "checked": "2026-12-25",
+  "categories": [
+    "data",
+    "mathematics",
+    "education"
+  ],
+  "tags": [
+    "python",
+    "notebooks"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "jupyter-mcp-server",
+      "version": "2.2.7",
+      "environment": [
+        {
+          "name": "JUPYTER_URL",
+          "description": "The address of your Jupyter server",
+          "example": "http://localhost:8888"
+        },
+        {
+          "name": "JUPYTER_TOKEN",
+          "description": "The token of your Jupyter server",
+          "secret": true
+        }
+      ]
+    }
+  ],
+  "tools_from": "unknown",
+  "needs": [
+    "uv, for Python",
+    "A running Jupyter server"
+  ],
+  "access": [
+    "code:run",
+    "files:write"
+  ],
+  "warnings": [
+    "It runs code on your Jupyter server."
+  ],
+  "trust": "unverified"
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "freecad",
+  "name": "FreeCAD",
+  "description": "Create and edit FreeCAD models, run Python in FreeCAD, and start finite element analyses.",
+  "publisher": {
+    "name": "neka-nat",
+    "url": "https://github.com/neka-nat"
+  },
+  "repository": "https://github.com/neka-nat/freecad-mcp",
+  "documentation": "https://github.com/neka-nat/freecad-mcp/tree/main/docs",
+  "registry_name": "io.github.neka-nat/freecad-mcp",
+  "license": "MIT",
+  "version": "0.1.35",
+  "released": "2026-12-24",
+  "checked": "2026-12-25",
+  "categories": [
+    "cad",
+    "mechanical",
+    "simulation"
+  ],
+  "tags": [
+    "3d",
+    "fem",
+    "parametric"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "freecad-mcp",
+      "version": "0.1.35"
+    }
+  ],
+  "tools_from": "unknown",
+  "needs": [
+    "uv, for Python",
+    "FreeCAD, open, with its MCP addon and RPC server running"
+  ],
+  "access": [
+    "code:run",
+    "files:write"
+  ],
+  "warnings": [
+    "It runs Python that the model writes, inside FreeCAD, with your rights."
+  ],
+  "trust": "unverified"
+}

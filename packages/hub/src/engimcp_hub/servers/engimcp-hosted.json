@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "engimcp-hosted",
+  "name": "EngiMCP hosted",
+  "description": "39 engineering calculation tools at one address, with nothing to install and no account.",
+  "publisher": {
+    "name": "EngiMCP",
+    "url": "https://github.com/oluyemi30"
+  },
+  "repository": "https://github.com/oluyemi30/engimcp",
+  "documentation": "https://github.com/oluyemi30/engimcp#readme",
+  "license": "Apache-2.0",
+  "version": "0.3.0",
+  "checked": "2026-12-25",
+  "categories": [
+    "civil",
+    "mechanical",
+    "electrical",
+    "electronics",
+    "mathematics"
+  ],
+  "tags": [
+    "beam",
+    "stress",
+    "heat",
+    "circuit",
+    "pid",
+    "robotics",
+    "fluids"
+  ],
+  "connect": [
+    {
+      "type": "http",
+      "url": "https://engimcp.vercel.app/mcp"
+    }
+  ],
+  "tools": [
+    "analyze_beam",
+    "analyze_circuit",
+    "analyze_control_system",
+    "analyze_frame",
+    "analyze_vibration",
+    "calculate_arm_angles",
+    "calculate_arm_position",
+    "calculate_bearing_capacity",
+    "calculate_bolt",
+    "calculate_capacitor",
+    "calculate_column_buckling",
+    "calculate_compressible_flow",
+    "calculate_concrete_beam",
+    "calculate_electrical_power",
+    "calculate_equation_solution",
+    "calculate_expression",
+    "calculate_fatigue",
+    "calculate_gear_pair",
+    "calculate_heat_exchanger",
+    "calculate_helical_spring",
+    "calculate_matrix",
+    "calculate_numerical_integral",
+    "calculate_numerical_root",
+    "calculate_ohms_law",
+    "calculate_open_channel",
+    "calculate_pipe_flow",
+    "calculate_pressure_vessel",
+    "calculate_rc_circuit",
+    "calculate_reactor",
+    "calculate_resistor_network",
+    "calculate_resistor_value",
+    "calculate_section_properties",
+    "calculate_shaft",
+    "calculate_stress_state",
+    "calculate_symbolic",
+    "calculate_voltage_divider",
+    "calculate_wall_heat_loss",
+    "convert_units",
+    "simulate_circuit",
+    "inspect_modules"
+  ],
+  "tools_from": "tested",
+  "access": [
+    "network"
+  ],
+  "warnings": [
+    "Your inputs pass through the hosting provider. Use the desktop app for confidential work.",
+    "Results are not a substitute for a qualified engineer's review."
+  ],
+  "trust": "official"
+}

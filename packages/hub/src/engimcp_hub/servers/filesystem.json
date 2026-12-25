@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "filesystem",
+  "name": "Filesystem",
+  "description": "Read, write, search and move files inside the folders that you choose.",
+  "publisher": {
+    "name": "Model Context Protocol project",
+    "url": "https://github.com/modelcontextprotocol"
+  },
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "documentation": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+  "registry_name": "io.github.modelcontextprotocol/server-filesystem",
+  "license": "See repository",
+  "version": "2.5.0",
+  "released": "2026-12-18",
+  "checked": "2026-12-25",
+  "categories": [
+    "files"
+  ],
+  "tags": [
+    "files",
+    "folders"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "npx",
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "arguments": [
+        "{folder}"
+      ],
+      "inputs": [
+        {
+          "name": "folder",
+          "description": "The folder that it may use",
+          "example": "C:\\Users\\you\\Documents\\project"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    "read_file",
+    "read_text_file",
+    "read_media_file",
+    "read_multiple_files",
+    "write_file",
+    "append_file",
+    "edit_file",
+    "create_directory",
+    "list_directory",
+    "list_directory_with_sizes",
+    "directory_tree",
+    "move_file",
+    "copy_file",
+    "delete_file",
+    "delete_directory",
+    "search_files",
+    "get_file_info",
+    "list_allowed_directories"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "Node.js 24 or later"
+  ],
+  "access": [
+    "files:read",
+    "files:write"
+  ],
+  "warnings": [
+    "It can overwrite and delete files in the folder that you give it."
+  ],
+  "trust": "unverified"
+}

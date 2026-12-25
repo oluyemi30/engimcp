@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "time",
+  "name": "Time",
+  "description": "The current time, and conversion between time zones.",
+  "publisher": {
+    "name": "Model Context Protocol project",
+    "url": "https://github.com/modelcontextprotocol"
+  },
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "documentation": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+  "registry_name": "io.github.modelcontextprotocol/server-time",
+  "license": "MIT",
+  "version": "2026.12.18",
+  "released": "2026-12-18",
+  "checked": "2026-12-25",
+  "categories": [
+    "productivity"
+  ],
+  "tags": [
+    "time zones"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "mcp-server-time",
+      "version": "2026.12.18"
+    }
+  ],
+  "tools": [
+    "get_current_time",
+    "convert_time",
+    "get_time_ago"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "uv, for Python"
+  ],
+  "trust": "unverified"
+}

@@ -23,6 +23,7 @@ from engimcp_core import __version__
 from engimcp_core.config import Decision, Home
 from engimcp_core.execution import NotAwaitingApprovalError, UnknownToolError
 from engimcp_core.platform import Platform
+from engimcp_hub import Listing, load, search
 from engimcp_sdk import Permission, ToolResult
 from pydantic import ValidationError
 
@@ -39,6 +40,8 @@ app.add_typer(connect_app, name="connect")
 firmware_app = typer.Typer(no_args_is_help=True,
                            help="Choose the PlatformIO folders that EngiMCP may read.")
 app.add_typer(firmware_app, name="firmware")
+hub_app = typer.Typer(no_args_is_help=True, help="Find MCP servers, and check a listing.")
+app.add_typer(hub_app, name="hub")
 
 
 @contextmanager
@@ -356,6 +359,40 @@ def firmware_remove(name: str) -> None:
         except KeyError as exc:
             raise fail(f"there is no firmware project '{name}'") from exc
     typer.echo("Removed. The files are still there.")
+
+
+# --- MCP Hub --------------------------------------------------------------------------------------
+
+
+@hub_app.command("search")
+def hub_search(query: Annotated[str, typer.Argument()] = "") -> None:
+    """Search the servers that ship with EngiMCP."""
+    for s in search(query):
+        typer.echo(f"{s.id:<22} {s.trust:<11} {s.version:<14} {s.description}")
+
+
+@hub_app.command("show")
+def hub_show(server: str) -> None:
+    """Print one listing."""
+    found = next((s for s in load() if s.id == server), None)
+    if found is None:
+        raise fail(f"there is no server '{server}' in the list")
+    typer.echo(found.model_dump_json(indent=2, exclude_defaults=True))
+
+
+@hub_app.command("validate")
+def hub_validate(file: Annotated[Path, typer.Argument(exists=True, dir_okay=False)]) -> None:
+    """Check a listing before you submit it."""
+    try:
+        found = Listing.model_validate_json(file.read_text("utf-8"))
+    except ValidationError as exc:
+        for problem in exc.errors(include_url=False, include_input=False):
+            typer.echo(f"{'.'.join(map(str, problem['loc'])) or 'listing'}: {problem['msg']}",
+                       err=True)
+        raise typer.Exit(1) from exc
+    if found.id != file.stem:
+        raise fail(f"name the file {found.id}.json")
+    typer.echo(f"{found.name} {found.version} is a valid listing")
 
 
 # --- approvals -----------------------------------------------------------------------------------

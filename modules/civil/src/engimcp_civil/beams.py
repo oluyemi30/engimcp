@@ -21,7 +21,7 @@ from engimcp_sdk import (
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.optimize import brentq
 
-SOLVED = Provenance(origin=Origin.CALCULATED, engine="engimcp-civil", version="0.2.0")
+SOLVED = Provenance(origin=Origin.CALCULATED, engine="engimcp-civil", version="0.3.0")
 Metres = Annotated[float, SI("metre", "2 m", ge=0)]
 Length = Annotated[float, SI("metre", "6 m", gt=0)]
 Newtons = Annotated[float, SI("newton", "10 kN")]

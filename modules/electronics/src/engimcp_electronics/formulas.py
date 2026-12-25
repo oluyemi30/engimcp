@@ -26,7 +26,7 @@ Farads = Annotated[float, SI("farad", "100 nF", gt=0)]
 Seconds = Annotated[float, SI("second", "5 ms", ge=0)]
 Hertz = Annotated[float, SI("hertz", "1 kHz", gt=0)]
 
-CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-electronics", version="0.2.0")
+CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-electronics", version="0.3.0")
 
 E_SERIES = {
     "E6": (10, 15, 22, 33, 47, 68),

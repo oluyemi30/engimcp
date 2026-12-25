@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "context7",
+  "name": "Context7",
+  "description": "Current documentation and code examples for software libraries.",
+  "publisher": {
+    "name": "Upstash",
+    "url": "https://github.com/upstash"
+  },
+  "repository": "https://github.com/upstash/context7",
+  "documentation": "https://github.com/upstash/context7",
+  "registry_name": "io.github.upstash/context7",
+  "license": "MIT",
+  "version": "4.9.20",
+  "released": "2026-12-25",
+  "checked": "2026-12-25",
+  "categories": [
+    "documentation",
+    "software"
+  ],
+  "tags": [
+    "libraries",
+    "api docs"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "npx",
+      "package": "@upstash/context7-mcp",
+      "version": "4.9.20"
+    },
+    {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "sign_in": "token",
+      "token": {
+        "name": "CONTEXT7_API_KEY",
+        "description": "Your Context7 API key",
+        "secret": true
+      }
+    }
+  ],
+  "tools": [
+    "resolve-library-id",
+    "query-docs"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "Node.js"
+  ],
+  "access": [
+    "network"
+  ],
+  "warnings": [
+    "Your questions about libraries go to Upstash."
+  ],
+  "trust": "unverified"
+}

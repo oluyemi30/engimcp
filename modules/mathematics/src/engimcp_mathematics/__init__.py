@@ -13,7 +13,7 @@ class MathematicsModule(EngineeringModule):
         name="Mathematics",
         description="Unit conversion, algebra, trigonometry, calculus, matrices and numerical "
                     "methods.",
-        version="0.2.0",
+        version="0.3.0",
         discipline=Discipline.MATHEMATICS,
         validation="Most results are checked independently: substitution, residuals, finite "
                    "differences or a round trip. Each result lists the checks that ran.",

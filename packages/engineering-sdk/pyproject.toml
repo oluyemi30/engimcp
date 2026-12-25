@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-sdk"
-version = "0.2.0"
+version = "0.3.0"
 description = "Contracts, units and result types for EngiMCP modules"
 requires-python = ">=3.11"
 license = "Apache-2.0"

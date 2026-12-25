@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "markitdown",
+  "name": "MarkItDown",
+  "description": "Turn PDF, Word, PowerPoint, Excel and web files into Markdown.",
+  "publisher": {
+    "name": "Microsoft",
+    "url": "https://github.com/microsoft"
+  },
+  "repository": "https://github.com/microsoft/markitdown",
+  "documentation": "https://github.com/microsoft/markitdown",
+  "license": "MIT",
+  "version": "0.0.1a9",
+  "released": "2026-12-03",
+  "checked": "2026-12-25",
+  "categories": [
+    "documentation",
+    "files"
+  ],
+  "tags": [
+    "pdf",
+    "word",
+    "excel"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "markitdown-mcp",
+      "version": "0.0.1a9"
+    }
+  ],
+  "tools": [
+    "convert_to_markdown"
+  ],
+  "tools_from": "publisher",
+  "needs": [
+    "uv, for Python"
+  ],
+  "access": [
+    "files:read",
+    "network"
+  ],
+  "warnings": [
+    "It can read any file that your user account can read."
+  ],
+  "trust": "unverified"
+}

@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-control"
-version = "0.2.0"
+version = "0.3.0"
 description = "EngiMCP control and robotics module"
 requires-python = ">=3.11"
 license = "Apache-2.0"

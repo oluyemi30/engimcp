@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "arxiv",
+  "name": "arXiv",
+  "description": "Search arXiv, then download and read papers.",
+  "publisher": {
+    "name": "blazickjp",
+    "url": "https://github.com/blazickjp"
+  },
+  "repository": "https://github.com/blazickjp/arxiv-mcp-server",
+  "documentation": "https://github.com/blazickjp/arxiv-mcp-server",
+  "registry_name": "io.github.blazickjp/arxiv-mcp-server",
+  "license": "Apache-2.0",
+  "version": "0.8.2",
+  "released": "2026-10-08",
+  "checked": "2026-12-25",
+  "categories": [
+    "research",
+    "education"
+  ],
+  "tags": [
+    "papers",
+    "science"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "arxiv-mcp-server",
+      "version": "0.8.2"
+    }
+  ],
+  "tools": [
+    "search_papers",
+    "get_abstract",
+    "download_paper",
+    "list_papers",
+    "read_paper",
+    "get_paper_outline",
+    "read_paper_section",
+    "search_paper_text",
+    "get_paper_latex",
+    "list_paper_latex_sections",
+    "get_paper_latex_section",
+    "citation_graph",
+    "export_citations",
+    "watch_topic",
+    "list_watches",
+    "check_alerts",
+    "unwatch_topic",
+    "semantic_search",
+    "reindex"
+  ],
+  "tools_from": "publisher",
+  "needs": [
+    "uv, for Python"
+  ],
+  "access": [
+    "network",
+    "files:write"
+  ],
+  "trust": "unverified"
+}

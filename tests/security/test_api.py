@@ -118,3 +118,22 @@ def test_a_long_approval_answers_before_it_ends(client: TestClient, platform: Pl
             break
         time.sleep(0.05)
     assert row["status"] == "success"
+
+
+def test_workflow_routes(client: TestClient) -> None:
+    [beam, *_] = client.get("/api/workflows").json()
+    assert beam["id"] == "concrete-beam" and beam["input_schema"]["properties"]["span"]
+    started = client.post("/api/workflows/concrete-beam/run",
+                          json={"arguments": beam["example"]}).json()["run"]
+    full = client.get(f"/api/workflow-runs/{started['id']}").json()
+    assert full["status"] == "success" and full["results"]["effects"]["status"] == "success"
+    assert client.get("/api/workflow-runs").json()[0]["id"] == started["id"]
+    assert client.post(f"/api/workflow-runs/{started['id']}/continue").json()["steps"] == \
+        full["steps"]
+    wrong = client.post("/api/workflows/concrete-beam/run", json={"arguments": {}}).json()
+    assert wrong["run"] is None and wrong["details"]
+    for method, path in (("POST", "/api/workflows/nope/run"),
+                         ("GET", f"/api/workflow-runs/{uuid.uuid4()}")):
+        assert client.request(method, path, json={} if method == "POST" else None
+                              ).status_code == 404
+    assert client.get("/api/workflows", headers={"Authorization": "Bearer no"}).status_code == 401

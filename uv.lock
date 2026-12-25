@@ -25,6 +25,7 @@ members = [
     "engimcp-electronics",
     "engimcp-embedded",
     "engimcp-fluids",
+    "engimcp-hub",
     "engimcp-mathematics",
     "engimcp-mechanical",
     "engimcp-ngspice",
@@ -676,7 +677,7 @@ wheels = [
 
 [[package]]
 name = "engimcp"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "apps-cli" }
 dependencies = [
     { name = "engimcp-api" },
@@ -711,7 +712,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-api"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "services/api" }
 dependencies = [
     { name = "engimcp-core" },
@@ -728,7 +729,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-civil"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/civil" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -747,7 +748,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-control"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/control" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -766,11 +767,12 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-core"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "core" }
 dependencies = [
     { name = "alembic" },
     { name = "anyio" },
+    { name = "engimcp-hub" },
     { name = "engimcp-sdk" },
     { name = "mcp" },
     { name = "packaging" },
@@ -781,6 +783,7 @@ dependencies = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.13" },
     { name = "anyio", specifier = ">=4" },
+    { name = "engimcp-hub", editable = "packages/hub" },
     { name = "engimcp-sdk", editable = "packages/engineering-sdk" },
     { name = "mcp", specifier = ">=2.4,<3" },
     { name = "packaging", specifier = ">=24" },
@@ -789,7 +792,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-design"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/design" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -807,7 +810,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-electronics"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/electronics" }
 dependencies = [
     { name = "engimcp-ngspice" },
@@ -825,7 +828,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-embedded"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/embedded" }
 dependencies = [
     { name = "engimcp-platformio" },
@@ -840,7 +843,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-fluids"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/fluids" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -855,8 +858,25 @@ requires-dist = [
 ]
 
 [[package]]
+name = "engimcp-hub"
+version = "0.3.0"
+source = { editable = "packages/hub" }
+dependencies = [
+    { name = "httpx2" },
+    { name = "mcp" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx2", specifier = ">=2" },
+    { name = "mcp", specifier = ">=2.4,<3" },
+    { name = "pydantic", specifier = ">=2.9" },
+]
+
+[[package]]
 name = "engimcp-mathematics"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/mathematics" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -877,7 +897,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-mechanical"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "modules/mechanical" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -893,7 +913,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-ngspice"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "integrations/ngspice" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -904,7 +924,7 @@ requires-dist = [{ name = "engimcp-sdk", editable = "packages/engineering-sdk" }
 
 [[package]]
 name = "engimcp-openbench"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "integrations/openbench" }
 dependencies = [
     { name = "engimcp-ngspice" },
@@ -921,7 +941,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-platformio"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "integrations/platformio" }
 dependencies = [
     { name = "engimcp-sdk" },
@@ -932,7 +952,7 @@ requires-dist = [{ name = "engimcp-sdk", editable = "packages/engineering-sdk" }
 
 [[package]]
 name = "engimcp-sdk"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "packages/engineering-sdk" }
 dependencies = [
     { name = "pint", version = "0.25.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -948,7 +968,7 @@ requires-dist = [
 
 [[package]]
 name = "engimcp-workspace"
-version = "0.2.0"
+version = "0.3.0"
 source = { virtual = "." }
 dependencies = [
     { name = "engimcp" },
@@ -960,6 +980,7 @@ dependencies = [
     { name = "engimcp-electronics" },
     { name = "engimcp-embedded" },
     { name = "engimcp-fluids" },
+    { name = "engimcp-hub" },
     { name = "engimcp-mathematics" },
     { name = "engimcp-mechanical" },
     { name = "engimcp-ngspice" },
@@ -990,6 +1011,7 @@ requires-dist = [
     { name = "engimcp-electronics", editable = "modules/electronics" },
     { name = "engimcp-embedded", editable = "modules/embedded" },
     { name = "engimcp-fluids", editable = "modules/fluids" },
+    { name = "engimcp-hub", editable = "packages/hub" },
     { name = "engimcp-mathematics", editable = "modules/mathematics" },
     { name = "engimcp-mechanical", editable = "modules/mechanical" },
     { name = "engimcp-ngspice", editable = "integrations/ngspice" },

@@ -3,7 +3,9 @@ Copyright 2026 The EngiMCP Authors
 
 Licensed under the Apache License, Version 2.0. See LICENSE.
 
-EngiMCP can work with the programs below. None of their source code is included in this repository.
+EngiMCP can work with the programs below. The MCP Hub also describes servers by other publishers, and
+includes none of their code. Their names belong to them.
+ None of their source code is included in this repository.
 
 OpenBench, https://github.com/shuvamk/openbench, Apache License 2.0
   Used as a separate program over the Model Context Protocol. EngiMCP is not affiliated with it.

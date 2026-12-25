@@ -24,7 +24,7 @@ class EmbeddedModule(EngineeringModule):
         id="engimcp.embedded", name="Embedded systems",
         description="Inspect, check and compile PlatformIO firmware projects, and list connected "
                     "devices. It cannot flash a board.",
-        version="0.2.0", discipline=Discipline.EMBEDDED, requires_engimcp=">=0.2,<0.3",
+        version="0.3.0", discipline=Discipline.EMBEDDED, requires_engimcp=">=0.3,<0.4",
         permissions=(Permission.PROJECT_READ, Permission.PROJECT_BUILD, Permission.ARTIFACT_WRITE,
                      Permission.ENGINE_RUN, Permission.HARDWARE_READ),
         requirements=(ExternalRequirement(

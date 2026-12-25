@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "engimcp",
+  "name": "EngiMCP",
+  "description": "Engineering tools for civil, mechanical, fluids, electronics, control and firmware work. Runs on your computer, with projects, history and approvals.",
+  "publisher": {
+    "name": "EngiMCP",
+    "url": "https://github.com/oluyemi30"
+  },
+  "repository": "https://github.com/oluyemi30/engimcp",
+  "documentation": "https://github.com/oluyemi30/engimcp#readme",
+  "license": "Apache-2.0",
+  "version": "0.3.0",
+  "checked": "2026-12-25",
+  "categories": [
+    "civil",
+    "mechanical",
+    "electronics",
+    "embedded",
+    "cad"
+  ],
+  "tags": [
+    "beam",
+    "stress",
+    "heat",
+    "circuit",
+    "pid",
+    "firmware",
+    "robotics",
+    "fluids"
+  ],
+  "connect": [
+    {
+      "type": "manual",
+      "steps": [
+        "Install the EngiMCP desktop app for Windows from https://github.com/oluyemi30/engimcp/releases/latest",
+        "Open EngiMCP, then choose Connect AI.",
+        "Copy the configuration that it shows, and paste it into your AI client."
+      ]
+    }
+  ],
+  "tools": [
+    "analyze_beam",
+    "analyze_circuit",
+    "analyze_control_system",
+    "analyze_frame",
+    "analyze_vibration",
+    "calculate_arm_angles",
+    "calculate_arm_position",
+    "calculate_bearing_capacity",
+    "calculate_bolt",
+    "calculate_capacitor",
+    "calculate_column_buckling",
+    "calculate_compressible_flow",
+    "calculate_concrete_beam",
+    "calculate_electrical_power",
+    "calculate_equation_solution",
+    "calculate_expression",
+    "calculate_fatigue",
+    "calculate_gear_pair",
+    "calculate_heat_exchanger",
+    "calculate_helical_spring",
+    "calculate_matrix",
+    "calculate_numerical_integral",
+    "calculate_numerical_root",
+    "calculate_ohms_law",
+    "calculate_open_channel",
+    "calculate_pipe_flow",
+    "calculate_pressure_vessel",
+    "calculate_rc_circuit",
+    "calculate_reactor",
+    "calculate_resistor_network",
+    "calculate_resistor_value",
+    "calculate_section_properties",
+    "calculate_shaft",
+    "calculate_stress_state",
+    "calculate_symbolic",
+    "calculate_voltage_divider",
+    "calculate_wall_heat_loss",
+    "convert_units",
+    "generate_firmware",
+    "generate_kicad_schematic",
+    "generate_openbench_schematic",
+    "generate_part",
+    "inspect_devices",
+    "inspect_firmware_project",
+    "inspect_firmware_projects",
+    "inspect_firmware_source",
+    "inspect_openbench",
+    "inspect_openbench_components",
+    "simulate_circuit",
+    "simulate_openbench_schematic",
+    "validate_firmware_project",
+    "validate_openbench_schematic",
+    "inspect_execution",
+    "inspect_modules"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "ngspice, for circuit simulation",
+    "PlatformIO, for firmware",
+    "OpenBench, for schematics"
+  ],
+  "systems": [
+    "windows"
+  ],
+  "access": [
+    "files:read",
+    "files:write",
+    "code:run",
+    "hardware"
+  ],
+  "warnings": [
+    "Results are not a substitute for a qualified engineer's review."
+  ],
+  "trust": "official"
+}

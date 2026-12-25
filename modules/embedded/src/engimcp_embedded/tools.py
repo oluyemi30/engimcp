@@ -92,7 +92,7 @@ async def inspect_firmware_projects(data: NoInput, ctx: ToolContext) -> ToolOutp
         warnings.append(exc.message)
     return ToolOutput(result=ProjectList(platformio_version=found, projects=names),
                       method="Read from the EngiMCP settings", warnings=warnings,
-                      provenance=_from(Origin.INSPECTED, "0.2.0", "engimcp-embedded"))
+                      provenance=_from(Origin.INSPECTED, "0.3.0", "engimcp-embedded"))
 
 
 class ProjectResult(BaseModel):
@@ -153,7 +153,7 @@ def inspect_firmware_source(data: SourceInput, ctx: ToolContext) -> ToolOutput:
         method="Read from the project folder",
         assumptions=["Quoted values after a name that looks secret are hidden"],
         warnings=[UNTRUSTED],
-        provenance=_from(Origin.INSPECTED, "0.2.0", "engimcp-embedded"))
+        provenance=_from(Origin.INSPECTED, "0.3.0", "engimcp-embedded"))
 
 
 class ValidateInput(ProjectInput):

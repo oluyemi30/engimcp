@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.optimize import brentq
 
 G = 9.80665
-CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-fluids", version="0.2.0")
+CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-fluids", version="0.3.0")
 Celsius = Annotated[float, SI("degC", "20 degC")]
 Coefficient = Annotated[float, SI("watt / metre**2 / delta_degC", "25", gt=0)]
 

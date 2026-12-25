@@ -199,7 +199,7 @@ def analyze_circuit(data: AnalyzeInput, ctx: ToolContext) -> ToolOutput:
                       passed=mismatch <= 1e-9 * max(1.0, *map(abs, volts.values()))),
                 Check(name="power_balances", passed=abs(total) <= 1e-9 * power)],
         provenance=Provenance(origin=Origin.CALCULATED, engine="engimcp-electronics",
-                              version="0.2.0"))
+                              version="0.3.0"))
 
 
 # --- ngspice -------------------------------------------------------------------------------------

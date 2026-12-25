@@ -1,11 +1,12 @@
 [project]
 name = "engimcp-core"
-version = "0.2.0"
+version = "0.3.0"
 description = "EngiMCP registry, execution, permissions, storage and MCP gateway"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = [
   "engimcp-sdk",
+  "engimcp-hub",
   "mcp>=2.4,<3",
   "sqlalchemy>=2.0",
   "alembic>=1.13",
@@ -27,3 +28,4 @@ packages = ["src/engimcp_core"]
 
 [tool.uv.sources]
 engimcp-sdk = { workspace = true }
+engimcp-hub = { workspace = true }

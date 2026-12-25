@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "playwright",
+  "name": "Playwright",
+  "description": "Drive a real browser: open pages, click, fill in forms and take screenshots.",
+  "publisher": {
+    "name": "Microsoft",
+    "url": "https://github.com/microsoft"
+  },
+  "repository": "https://github.com/microsoft/playwright-mcp",
+  "documentation": "https://github.com/microsoft/playwright-mcp",
+  "registry_name": "io.github.microsoft/playwright-mcp",
+  "license": "Apache-2.0",
+  "version": "0.0.88",
+  "released": "2026-12-17",
+  "checked": "2026-12-25",
+  "categories": [
+    "testing",
+    "automation"
+  ],
+  "tags": [
+    "browser",
+    "end-to-end tests"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "npx",
+      "package": "@playwright/mcp",
+      "version": "0.0.88"
+    }
+  ],
+  "tools": [
+    "browser_close",
+    "browser_resize",
+    "browser_console_messages",
+    "browser_handle_dialog",
+    "browser_emulate_media",
+    "browser_evaluate",
+    "browser_file_upload",
+    "browser_drop",
+    "browser_find",
+    "browser_fill_form",
+    "browser_press_key",
+    "browser_type",
+    "browser_navigate",
+    "browser_navigate_back",
+    "browser_network_requests",
+    "browser_network_request",
+    "browser_run_code_unsafe",
+    "browser_take_screenshot",
+    "browser_snapshot",
+    "browser_click",
+    "browser_drag",
+    "browser_hover",
+    "browser_select_option",
+    "browser_tabs",
+    "browser_wait_for"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "Node.js"
+  ],
+  "access": [
+    "browser",
+    "network",
+    "code:run"
+  ],
+  "warnings": [
+    "It acts in a browser as you. Do not leave it signed in to accounts that matter.",
+    "The list shows what it offers by default. Its --caps option adds more tools."
+  ],
+  "trust": "unverified"
+}

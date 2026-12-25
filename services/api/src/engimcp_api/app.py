@@ -22,6 +22,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, ConfigDict, Field
 
+from .hub import hub_router
+from .workflows import workflow_router
+
 log = logging.getLogger(__name__)
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
 STUDIO_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
@@ -119,6 +122,9 @@ def create_app(platform: Platform, *, allowed_hosts: Iterable[str] = LOCAL_HOSTS
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "no-store"
         return response
+
+    app.include_router(hub_router(platform))
+    app.include_router(workflow_router(platform))
 
     def missing(what: str) -> HTTPException:
         return HTTPException(404, f"{what} was not found")

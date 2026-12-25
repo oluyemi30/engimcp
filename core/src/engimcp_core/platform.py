@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from .artifacts import ArtifactStore
 from .audit import record_audit
 from .config import Config, Home
+from .connections import Connections
 from .execution import ExecutionManager
 from .registry import ModuleRecord, ModuleRegistry, ModuleStatus
 from .storage import (
@@ -25,6 +26,7 @@ from .storage import (
     Workspace,
 )
 from .storage.models import now
+from .workflows import Workflows
 
 DEFAULT_WORKSPACE = "Local"
 DEFAULT_PROJECT = "Default project"
@@ -50,6 +52,8 @@ class Platform:
                                            record)
         self._recover()
         self.default_project_id = self._default_project()
+        self.connections = Connections(self.db, self._workspace_id)
+        self.workflows = Workflows(self.db, self.executions)
 
     def config(self) -> Config:
         return self.home.load()

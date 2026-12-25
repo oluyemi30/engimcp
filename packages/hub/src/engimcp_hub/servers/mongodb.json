@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "mongodb",
+  "name": "MongoDB",
+  "description": "Explore and query MongoDB databases. This listing uses its read-only mode.",
+  "publisher": {
+    "name": "MongoDB",
+    "url": "https://github.com/mongodb-js"
+  },
+  "repository": "https://github.com/mongodb-js/mongodb-mcp-server",
+  "documentation": "https://github.com/mongodb-js/mongodb-mcp-server",
+  "registry_name": "io.github.mongodb-js/mongodb-mcp-server",
+  "license": "Apache-2.0",
+  "version": "3.6.0",
+  "released": "2026-12-15",
+  "checked": "2026-12-25",
+  "categories": [
+    "databases"
+  ],
+  "tags": [
+    "nosql",
+    "atlas"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "npx",
+      "package": "mongodb-mcp-server",
+      "version": "3.6.0",
+      "arguments": [
+        "--readOnly"
+      ],
+      "environment": [
+        {
+          "name": "MDB_MCP_CONNECTION_STRING",
+          "description": "The connection string of your database",
+          "example": "mongodb://localhost:27017/myDatabase",
+          "secret": true
+        }
+      ]
+    }
+  ],
+  "tools": [
+    "aggregate",
+    "collection-indexes",
+    "collection-schema",
+    "collection-storage-size",
+    "count",
+    "db-stats",
+    "explain",
+    "export",
+    "find",
+    "list-collections",
+    "list-databases",
+    "mongodb-logs"
+  ],
+  "tools_from": "publisher",
+  "needs": [
+    "Node.js"
+  ],
+  "access": [
+    "database",
+    "network"
+  ],
+  "trust": "unverified"
+}

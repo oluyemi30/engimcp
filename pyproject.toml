@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-workspace"
-version = "0.2.0"
+version = "0.3.0"
 description = "Development workspace for EngiMCP. Not published."
 requires-python = ">=3.11"
 dependencies = [
@@ -8,6 +8,7 @@ dependencies = [
   "engimcp-sdk",
   "engimcp-core",
   "engimcp-api",
+  "engimcp-hub",
   "engimcp-mathematics",
   "engimcp-electronics",
   "engimcp-civil",
@@ -28,13 +29,14 @@ dev = ["pytest>=8", "pytest-asyncio>=0.24", "pytest-cov>=5", "ruff>=0.8", "mypy>
 package = false
 
 [tool.uv.workspace]
-members = ["packages/engineering-sdk", "core", "modules/*", "integrations/*", "services/api", "apps-cli"]
+members = ["packages/*", "core", "modules/*", "integrations/*", "services/api", "apps-cli"]
 
 [tool.uv.sources]
 engimcp = { workspace = true }
 engimcp-sdk = { workspace = true }
 engimcp-core = { workspace = true }
 engimcp-api = { workspace = true }
+engimcp-hub = { workspace = true }
 engimcp-mathematics = { workspace = true }
 engimcp-electronics = { workspace = true }
 engimcp-civil = { workspace = true }

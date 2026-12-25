@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "kicad-pro",
+  "name": "KiCad MCP Pro",
+  "description": "Work on KiCad schematics and boards: rule checks, bill of materials and manufacturing files.",
+  "publisher": {
+    "name": "oaslananka",
+    "url": "https://github.com/oaslananka"
+  },
+  "repository": "https://github.com/oaslananka/kicad-mcp-pro",
+  "documentation": "https://oaslananka.github.io/kicad-mcp-pro",
+  "registry_name": "io.github.oaslananka/kicad-mcp-pro",
+  "license": "AGPL-3.0-only",
+  "version": "4.39.0",
+  "released": "2026-12-25",
+  "checked": "2026-12-25",
+  "categories": [
+    "electronics"
+  ],
+  "tags": [
+    "pcb",
+    "schematic",
+    "drc",
+    "gerber"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "kicad-mcp-pro",
+      "version": "4.39.0"
+    }
+  ],
+  "tools_from": "unknown",
+  "needs": [
+    "uv, for Python",
+    "KiCad"
+  ],
+  "access": [
+    "files:read",
+    "files:write"
+  ],
+  "trust": "unverified"
+}

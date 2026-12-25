@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "git",
+  "name": "Git",
+  "description": "Read history and differences, and stage, commit and merge in local Git repositories.",
+  "publisher": {
+    "name": "Model Context Protocol project",
+    "url": "https://github.com/modelcontextprotocol"
+  },
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "documentation": "https://github.com/modelcontextprotocol/servers/tree/main/src/git",
+  "registry_name": "io.github.modelcontextprotocol/server-git",
+  "license": "MIT",
+  "version": "2026.12.18",
+  "released": "2026-12-18",
+  "checked": "2026-12-25",
+  "categories": [
+    "software"
+  ],
+  "tags": [
+    "version control"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "mcp-server-git",
+      "version": "2026.12.18"
+    }
+  ],
+  "tools": [
+    "git_status",
+    "git_diff_unstaged",
+    "git_diff_staged",
+    "git_diff",
+    "git_diff_summary",
+    "git_commit",
+    "git_add",
+    "git_reset",
+    "git_log",
+    "git_create_branch",
+    "git_checkout",
+    "git_merge",
+    "git_show",
+    "git_branch",
+    "git_remote"
+  ],
+  "tools_from": "tested",
+  "needs": [
+    "uv, for Python",
+    "Git"
+  ],
+  "access": [
+    "files:read",
+    "files:write"
+  ],
+  "trust": "unverified"
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "build123d",
+  "name": "build123d",
+  "description": "Build parametric 3D parts in Python with build123d, and inspect them.",
+  "publisher": {
+    "name": "pzfreo",
+    "url": "https://github.com/pzfreo"
+  },
+  "repository": "https://github.com/pzfreo/build123d-mcp",
+  "documentation": "https://github.com/pzfreo/build123d-mcp",
+  "registry_name": "io.github.pzfreo/build123d-mcp",
+  "license": "Apache-2.0",
+  "version": "0.3.95",
+  "released": "2026-12-25",
+  "checked": "2026-12-25",
+  "categories": [
+    "cad",
+    "mechanical"
+  ],
+  "tags": [
+    "3d",
+    "step",
+    "parametric"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "build123d-mcp",
+      "version": "0.3.95"
+    }
+  ],
+  "tools_from": "unknown",
+  "needs": [
+    "uv, for Python",
+    "Python 3.11 to 3.14"
+  ],
+  "access": [
+    "code:run",
+    "files:write"
+  ],
+  "warnings": [
+    "It runs Python that the model writes."
+  ],
+  "trust": "unverified"
+}

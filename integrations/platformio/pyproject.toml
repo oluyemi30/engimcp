@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-platformio"
-version = "0.2.0"
+version = "0.3.0"
 description = "EngiMCP adapter for PlatformIO"
 requires-python = ">=3.11"
 license = "Apache-2.0"

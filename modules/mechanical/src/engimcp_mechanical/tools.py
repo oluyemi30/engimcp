@@ -21,7 +21,7 @@ from engimcp_sdk import (
 )
 from pydantic import BaseModel, Field, model_validator
 
-CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-mechanical", version="0.2.0")
+CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-mechanical", version="0.3.0")
 Stress = Annotated[float, SI("pascal", "120 MPa")]
 Strength = Annotated[float, SI("pascal", "350 MPa", gt=0)]
 Size = Annotated[float, SI("metre", "40 mm", gt=0)]

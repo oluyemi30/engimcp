@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "platformio-community",
+  "name": "platformio.mcp",
+  "description": "Build, flash and monitor PlatformIO boards, with a serial monitor, tests and libraries.",
+  "publisher": {
+    "name": "powerdragonfire",
+    "url": "https://github.com/powerdragonfire"
+  },
+  "repository": "https://github.com/powerdragonfire/platformio.mcp",
+  "documentation": "https://github.com/powerdragonfire/platformio.mcp",
+  "registry_name": "io.github.powerdragonfire/platformio.mcp",
+  "license": "MIT",
+  "version": "0.9.0",
+  "released": "2026-11-17",
+  "checked": "2026-12-25",
+  "categories": [
+    "embedded",
+    "electronics"
+  ],
+  "tags": [
+    "arduino",
+    "esp32",
+    "firmware"
+  ],
+  "connect": [
+    {
+      "type": "stdio",
+      "runner": "uvx",
+      "package": "platformio.mcp",
+      "version": "0.9.0"
+    }
+  ],
+  "tools": [
+    "pio_flash_and_verify",
+    "pio_decode_backtrace",
+    "pio_size_report",
+    "pio_partition_table",
+    "pio_coredump",
+    "pio_memory_watch",
+    "pio_power_profile",
+    "pio_upload_ota",
+    "pio_port_diagnose",
+    "pio_deps_check",
+    "pio_test_plan_validate",
+    "pio_test_plan_start",
+    "pio_test_plan_status",
+    "pio_test_plan_cancel",
+    "pio_build"
+  ],
+  "tools_from": "publisher",
+  "needs": [
+    "uv, for Python",
+    "PlatformIO Core"
+  ],
+  "access": [
+    "hardware",
+    "files:write",
+    "network",
+    "code:run"
+  ],
+  "warnings": [
+    "It can flash firmware to a connected board. EngiMCP's own embedded tools cannot.",
+    "The tool list may be incomplete: its page names more tools than it describes."
+  ],
+  "trust": "unverified"
+}
