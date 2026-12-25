@@ -1,5 +1,7 @@
 # EngiMCP: Engineering Without Boundaries
 
+[Website](https://engimcp.vercel.app) | [Quick start](#quick-start) | [Roadmap](docs/roadmap.md) | [Contributing](CONTRIBUTING.md) | [Apache 2.0](LICENSE)
+
 EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
 engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
 
@@ -22,6 +24,8 @@ workspace that runs on your computer.
 You need Python 3.11 or later, [uv](https://docs.astral.sh/uv/), and Node.js 22 or later for Studio.
 
 ```bash
+git clone https://github.com/oluyemi30/engimcp.git
+cd engimcp
 uv sync
 uv run engimcp init
 uv run engimcp doctor

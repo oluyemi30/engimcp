@@ -9,6 +9,11 @@ dependencies = [
   "pint>=0.24",
 ]
 
+[project.urls]
+Homepage = "https://engimcp.vercel.app"
+Repository = "https://github.com/oluyemi30/engimcp"
+Issues = "https://github.com/oluyemi30/engimcp/issues"
+
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"

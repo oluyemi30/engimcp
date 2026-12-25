@@ -16,6 +16,11 @@ dependencies = [
 [project.scripts]
 engimcp = "engimcp_cli.main:app"
 
+[project.urls]
+Homepage = "https://engimcp.vercel.app"
+Repository = "https://github.com/oluyemi30/engimcp"
+Issues = "https://github.com/oluyemi30/engimcp/issues"
+
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"

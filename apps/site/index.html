@@ -73,7 +73,7 @@ ol.steps{list-style:none;padding:0;border-left:2px solid var(--live);display:gri
 .road li{background:var(--ink);padding:1.5rem}.road li p{color:var(--ash);margin-top:.35rem}
 .now{color:var(--live);font-weight:500}.next{color:var(--amber);font-weight:500}
 footer{border-top:1px solid var(--edge);padding:3rem 0}
-@media(max-width:52rem){.bench,.split,.mods article{grid-template-columns:1fr}header li:nth-child(n+3){display:none}}
+@media(max-width:52rem){.bench,.split,.mods article{grid-template-columns:1fr}header li:nth-child(n+2):not(:last-child){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flow{animation:none}}
 </style>
 </head>
@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--edge);padding:3rem 0}
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">
   <a class="brand" href="#main">EngiMCP</a>
-  <nav aria-label="Main"><ul><li><a href="#how">How it works</a></li><li><a href="#today">What works</a></li><li><a href="#safety">Safety</a></li><li><a href="#next">What is next</a></li></ul></nav>
+  <nav aria-label="Main"><ul><li><a href="#how">How it works</a></li><li><a href="#today">What works</a></li><li><a href="#safety">Safety</a></li><li><a href="#next">What is next</a></li><li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li></ul></nav>
 </div></header>
 
 <main id="main">
@@ -184,7 +184,7 @@ footer{border-top:1px solid var(--edge);padding:3rem 0}
 </main>
 
 <footer><div class="wrap">
-  <p><strong>EngiMCP 0.1</strong> is an early release under the Apache 2.0 license. The source repository is not public yet.</p>
+  <p><strong>EngiMCP 0.1</strong> is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
   <p class="ash">Built by Oluyemi Sopade. EngiMCP is not affiliated with OpenBench, ngspice or KiCad.</p>
 </div></footer>
 
