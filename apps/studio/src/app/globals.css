@@ -3,15 +3,18 @@
 @theme {
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
-  --color-graphite: #15191a;
-  --color-charcoal: #1f2526;
-  --color-slate: #2c3436;
-  --color-rule: #465255;
-  --color-chalk: #e9ebe8;
-  --color-ash: #aab1b2;
-  --color-green: #7fd49a;
-  --color-amber: #e0b05c;
-  --color-red: #ef9a8b;
+  --color-graphite: #06201a;
+  --color-charcoal: #0c2f26;
+  --color-slate: #15463a;
+  --color-rule: #3f7a69;
+  --color-chalk: #f0faf5;
+  --color-ash: #a9cdbf;
+  --color-green: #4dff9a;
+  --color-amber: #f0b95a;
+  --color-red: #ff9d90;
+  --color-mask: #0b5a41;
+  --color-maths: #6bb8ff;
+  --color-schematics: #ffb52e;
   --radius-panel: 4px;
 }
 
@@ -30,15 +33,21 @@ td, th { text-align: left; vertical-align: top; }
   .drawing-grid {
     background-color: var(--color-graphite);
     background-image:
-      linear-gradient(rgb(127 212 154 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(127 212 154 / 0.09) 1px, transparent 1px),
-      linear-gradient(rgb(127 212 154 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(127 212 154 / 0.04) 1px, transparent 1px);
+      linear-gradient(rgb(77 255 154 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(77 255 154 / 0.09) 1px, transparent 1px),
+      linear-gradient(rgb(77 255 154 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(77 255 154 / 0.04) 1px, transparent 1px);
     background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  }
+  /* Solder mask, with copper traces ending in pads. */
+  .board {
+    background-color: var(--color-mask);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='300' fill='none' stroke='%232fae7c' stroke-opacity='.5' stroke-width='3'%3E%3Cpath d='M520 40H330l-50 50H90M520 62H345l-50 50H150M520 84H360l-50 50H60M520 106H375l-90 90H120M520 128H390l-90 90H40M520 150H405l-90 90H180'/%3E%3Cg stroke='%23f0b95a' stroke-opacity='.9' stroke-width='4'%3E%3Ccircle cx='84' cy='90' r='6'/%3E%3Ccircle cx='144' cy='112' r='6'/%3E%3Ccircle cx='54' cy='134' r='6'/%3E%3Ccircle cx='114' cy='196' r='6'/%3E%3Ccircle cx='34' cy='218' r='6'/%3E%3Ccircle cx='174' cy='240' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right -40px top -20px;
   }
   /* Green marks what is live: a result, a lit LED, the running tool. */
   .lit { filter: drop-shadow(0 0 6px var(--color-green)); }
-  .readout { @apply font-display text-5xl font-semibold text-green sm:text-6xl; text-shadow: 0 0 28px rgb(127 212 154 / 0.35); }
+  .readout { @apply font-display text-5xl font-semibold text-green sm:text-6xl; text-shadow: 0 0 28px rgb(77 255 154 / 0.45); }
   .tile { @apply flex h-full items-center gap-4 rounded-panel border border-slate bg-charcoal p-4 transition-colors hover:border-green; }
-  .tile:hover svg { color: var(--color-green); }
+  .tile svg { filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 55%, transparent)); }
   .field { @apply w-full rounded-panel border border-rule bg-graphite px-3 py-2 text-chalk placeholder:text-ash; }
   .button { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-panel border border-rule px-4 font-medium hover:bg-slate disabled:cursor-wait disabled:opacity-60; }
   .button-primary { @apply border-green bg-green text-graphite hover:bg-green/85; }

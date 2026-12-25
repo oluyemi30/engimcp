@@ -1,5 +1,16 @@
 # MCP client setup
 
+## The hosted server
+
+Use `https://engimcp.vercel.app/mcp` as a remote MCP server (streamable HTTP, no sign-in).
+
+- **Claude:** Customize > Connectors > Add custom connector. On Team and Enterprise plans an owner
+  adds it first.
+- **Claude Code:** `claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp`
+
+It has the mathematics and electronics tools only. It saves no inputs or results, and has limits on
+request size and rate. It is a free service without an uptime promise.
+
 ## On the same computer
 
 ```bash

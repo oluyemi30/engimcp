@@ -19,7 +19,7 @@ export default async function Tools() {
             {m.tools.map((t) => (
               <li key={t.name}>
                 <Link href={`/tools/${t.name}`} className="tile items-start">
-                  <Glyph tool={t.name} className="mt-0.5 h-8 w-12 text-ash" />
+                  <Glyph tool={t.name} className="mt-0.5 h-8 w-12" />
                   <span><span className="block font-medium">{t.title}</span><span className="block text-ash">{t.description}</span></span>
                 </Link>
               </li>

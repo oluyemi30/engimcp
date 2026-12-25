@@ -31,9 +31,14 @@ const TOOL: Record<string, string> = {
   validate_openbench_schematic: "check", simulate_openbench_schematic: "wave", generate_kicad_schematic: "file",
 };
 
+/** One colour for each discipline, the same as on the website. */
+const colour = (tool: string) =>
+  /openbench|kicad/.test(tool) ? "text-schematics"
+    : /expression|symbolic|equation|numerical|matrix|convert/.test(tool) ? "text-maths" : "text-green";
+
 export function Glyph({ tool, className = "h-8 w-12" }: { tool: string; className?: string }) {
   return (
-    <svg viewBox="0 0 48 32" aria-hidden="true" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 48 32" aria-hidden="true" className={`shrink-0 ${colour(tool)} ${className}`} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[TOOL[tool] ?? "resistor"]} />
     </svg>
   );
