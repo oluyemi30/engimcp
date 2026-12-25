@@ -14,17 +14,17 @@ function Inputs({ settings, values, onChange }: { settings: Setting[]; values: R
   const id = useId();
   return settings.map((s) => (
     <div key={s.name}>
-      <label htmlFor={`${id}-${s.name}`} className="mb-1 block font-medium">{s.secret || s.name === s.name.toUpperCase() ? s.name : s.description}{s.required === false && <span className="font-normal text-ash"> (optional)</span>}</label>
+      <label htmlFor={`${id}-${s.name}`} className="mb-1 block font-medium">{s.secret || s.name === s.name.toUpperCase() ? s.name : s.description}{s.required === false && <span className="font-normal text-soft"> (optional)</span>}</label>
       <input id={`${id}-${s.name}`} type={s.secret ? "password" : "text"} autoComplete="off" spellCheck={false} className="field" value={values[s.name] ?? ""} placeholder={s.example}
         onChange={(e) => onChange(s.name, e.target.value)} aria-describedby={`${id}-${s.name}-help`} />
-      <p id={`${id}-${s.name}-help`} className="mt-1 text-ash">{s.secret || s.name === s.name.toUpperCase() ? s.description : ""}</p>
+      <p id={`${id}-${s.name}-help`} className="mt-1 text-soft">{s.secret || s.name === s.name.toUpperCase() ? s.description : ""}</p>
     </div>
   ));
 }
 
 const Code = ({ children, label }: { children: string; label: string }) => (
   <div className="space-y-2">
-    <pre tabIndex={0} aria-label={label} className="max-h-96 overflow-auto rounded-panel bg-graphite p-3 font-mono text-[0.9375rem]">{children}</pre>
+    <pre tabIndex={0} aria-label={label} className="max-h-96 overflow-auto rounded-panel bg-day p-3 font-mono text-[0.9375rem]">{children}</pre>
     <CopyButton text={children} />
   </div>
 );
@@ -44,7 +44,7 @@ export function ConnectWizard({ listing, known }: { listing: Listing; known: boo
     <div className="space-y-5">
       {listing.connect.length > 1 && (
         <fieldset><legend className="mb-1 font-medium">Where it runs</legend>
-          {listing.connect.map((w, i) => <label key={i} className="flex min-h-9 items-center gap-2"><input type="radio" name="way" className="size-5 accent-green" checked={i === index} onChange={() => setIndex(i)} />{w.type === "http" ? "On the publisher's server" : "On this computer"}</label>)}
+          {listing.connect.map((w, i) => <label key={i} className="flex min-h-9 items-center gap-2"><input type="radio" name="way" className="size-5 accent-blue" checked={i === index} onChange={() => setIndex(i)} />{w.type === "http" ? "On the publisher's server" : "On this computer"}</label>)}
         </fieldset>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -59,13 +59,13 @@ export function ConnectWizard({ listing, known }: { listing: Listing; known: boo
           <>
             <ol className="max-w-prose list-decimal space-y-1 pl-5">{setup.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             {setup.command && <Code label="Command or address">{setup.command}</Code>}
-            {setup.file && <div className="space-y-1"><p className="text-ash">{setup.file.path}</p><Code label={setup.file.path}>{setup.file.text}</Code></div>}
+            {setup.file && <div className="space-y-1"><p className="text-soft">{setup.file.path}</p><Code label={setup.file.path}>{setup.file.text}</Code></div>}
             {setup.link && <a className="button" href={setup.link.url} {...(setup.link.url.startsWith("https") ? { target: "_blank", rel: "noreferrer" } : {})}>{setup.link.label}</a>}
-            {setup.note && <p className="max-w-prose text-ash">{setup.note}</p>}
+            {setup.note && <p className="max-w-prose text-soft">{setup.note}</p>}
           </>
         )}
       </div>
-      <div className="space-y-2 border-t border-slate pt-4">
+      <div className="space-y-2 border-t border-line pt-4">
         <p className="max-w-prose">Copying does not install anything: your AI client starts to use the server after you change its settings. Keep the server in My connections to test it from here.</p>
         <button className="button button-primary" disabled={busy || !name || listing.status === "suspended"} onClick={() => start(async () => {
           const reply = await addConnection({ ...(known ? { server: listing.id } : { listing }), way: index, name, inputs: Object.fromEntries(Object.entries(values).filter(([k, v]) => v.trim() && inputsOf(way).some((i) => i.name === k))) }).catch(() => LOST);
@@ -84,18 +84,18 @@ export function ConnectionCard({ row, when }: { row: Connection; when: string })
   return (
     <li className="panel space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2><Link className="underline decoration-rule underline-offset-4 hover:decoration-green" href={row.listing.registry_name && !row.listing.checked ? `/hub?q=${encodeURIComponent(row.listing.name)}&more=1` : `/hub/${row.listing.id}`}>{row.name}</Link></h2>
-        <p className={!row.enabled ? "text-ash" : row.check ? (row.check.reachable ? "font-medium text-green" : "font-medium text-amber") : "text-ash"}>{!row.enabled ? "Turned off" : row.check ? (row.check.reachable ? "Answered" : "Did not connect") : "Not tested"}{row.enabled && when && `, ${when}`}</p>
+        <h2><Link className="underline decoration-edge underline-offset-4 hover:decoration-blue" href={row.listing.registry_name && !row.listing.checked ? `/hub?q=${encodeURIComponent(row.listing.name)}&more=1` : `/hub/${row.listing.id}`}>{row.name}</Link></h2>
+        <p className={!row.enabled ? "text-soft" : row.check ? (row.check.reachable ? "font-medium text-green" : "font-medium text-amber") : "text-soft"}>{!row.enabled ? "Turned off" : row.check ? (row.check.reachable ? "Answered" : "Did not connect") : "Not tested"}{row.enabled && when && `, ${when}`}</p>
       </div>
-      <p className="text-ash">{row.listing.name} {row.listing.version}, {way.type === "http" ? "at an address" : "on this computer"}</p>
+      <p className="text-soft">{row.listing.name} {row.listing.version}, {way.type === "http" ? "at an address" : "on this computer"}</p>
       <p className="font-mono text-[0.9375rem] [overflow-wrap:anywhere]">{row.command ?? (way.type === "http" ? way.url : "")}</p>
       {row.enabled && row.check && <p className="max-w-prose">{row.check.message}{row.check.server_name && ` It calls itself ${row.check.server_name} ${row.check.server_version}.`}</p>}
-      {row.enabled && row.check && row.check.tools.length > 0 && <details><summary className="cursor-pointer text-green">Show its tools</summary><p className="mt-2 break-words text-ash">{row.check.tools.join(", ")}</p></details>}
+      {row.enabled && row.check && row.check.tools.length > 0 && <details><summary className="cursor-pointer text-blue">Show its tools</summary><p className="mt-2 break-words text-soft">{row.check.tools.join(", ")}</p></details>}
       {row.enabled && (
-        <div className="space-y-3 border-t border-slate pt-4">
+        <div className="space-y-3 border-t border-line pt-4">
           {secrets.length > 0 && <div className="grid gap-4 sm:grid-cols-2"><Inputs settings={secrets} values={values} onChange={(k, v) => setValues((old) => ({ ...old, [k]: v }))} /></div>}
-          {secrets.some((s) => s.secret) && <p className="text-ash">EngiMCP uses the key for this test only, and does not store it.</p>}
-          {row.command && <label className="flex min-h-11 items-start gap-2 py-2"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-green" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span className="max-w-prose">The test downloads this program and runs it on this computer with my rights. {row.listing.trust === "unverified" && "EngiMCP has not reviewed it. "}I agree to run the command above.</span></label>}
+          {secrets.some((s) => s.secret) && <p className="text-soft">EngiMCP uses the key for this test only, and does not store it.</p>}
+          {row.command && <label className="flex min-h-11 items-start gap-2 py-2"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-blue" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span className="max-w-prose">The test downloads this program and runs it on this computer with my rights. {row.listing.trust === "unverified" && "EngiMCP has not reviewed it. "}I agree to run the command above.</span></label>}
         </div>
       )}
       <div className="flex flex-wrap gap-3">
@@ -110,8 +110,8 @@ export function ConnectionCard({ row, when }: { row: Connection; when: string })
         <button className="button" disabled={busy} aria-label={`Remove ${row.name}`} onClick={() => act(() => removeConnection(row.id))}>Remove</button>
       </div>
       {problem && <p role="alert" className="text-red">{problem}</p>}
-      <details><summary className="cursor-pointer text-green">Remove it from your AI client too</summary>
-        <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-[14rem_1fr]">{setups(row.name, way, row.inputs).filter(([, s]) => s.remove).map(([id, s]) => <div key={id} className="contents"><dt className="text-ash">{s.client}</dt><dd className="break-words">{s.remove}</dd></div>)}</dl>
+      <details><summary className="cursor-pointer text-blue">Remove it from your AI client too</summary>
+        <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-[14rem_1fr]">{setups(row.name, way, row.inputs).filter(([, s]) => s.remove).map(([id, s]) => <div key={id} className="contents"><dt className="text-soft">{s.client}</dt><dd className="break-words">{s.remove}</dd></div>)}</dl>
       </details>
     </li>
   );

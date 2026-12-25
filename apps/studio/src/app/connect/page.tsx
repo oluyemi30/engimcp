@@ -5,7 +5,7 @@ import type { PlatformStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Connect AI" };
 const DECISION = { allow: "Runs without asking", ask: "Asks you first", deny: "Blocked" };
-const Command = ({ children }: { children: string }) => <pre tabIndex={0} className="overflow-x-auto rounded-panel bg-graphite p-3 font-sans">{children}</pre>;
+const Command = ({ children }: { children: string }) => <pre tabIndex={0} className="overflow-x-auto rounded-panel bg-day p-3 font-sans">{children}</pre>;
 
 export default async function Connect() {
   const status = await get<PlatformStatus>("/api/status");
@@ -42,9 +42,9 @@ export default async function Connect() {
       <section className="panel space-y-3">
         <h2>What an assistant may do</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-          {Object.entries(status.permissions).map(([name, d]) => <div key={name} className="contents"><dt>{name}</dt><dd className={d === "deny" ? "text-ash" : d === "ask" ? "text-amber" : "text-green"}>{DECISION[d]}</dd></div>)}
+          {Object.entries(status.permissions).map(([name, d]) => <div key={name} className="contents"><dt>{name}</dt><dd className={d === "deny" ? "text-soft" : d === "ask" ? "text-amber" : "text-green"}>{DECISION[d]}</dd></div>)}
         </dl>
-        <p className="text-ash">Change one with <code className="font-sans">engimcp config set artifact:write deny</code></p>
+        <p className="text-soft">Change one with <code className="font-sans">engimcp config set artifact:write deny</code></p>
       </section>
     </div>
   );

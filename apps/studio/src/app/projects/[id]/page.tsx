@@ -18,9 +18,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <h2>Files</h2>
         {project.artifacts.length ? (
           <ul className="space-y-2">{project.artifacts.map((a) => (
-            <li key={a.id}><a href={`/artifacts/${a.id}`} download={a.filename}>Download {a.filename}</a> <span className="number text-ash">{Math.max(1, Math.round(a.size / 1024))} KB</span></li>
+            <li key={a.id}><a href={`/artifacts/${a.id}`} download={a.filename}>Download {a.filename}</a> <span className="number text-soft">{Math.max(1, Math.round(a.size / 1024))} KB</span></li>
           ))}</ul>
-        ) : <p className="text-ash">Files that tools create for this project appear here.</p>}
+        ) : <p className="text-soft">Files that tools create for this project appear here.</p>}
       </section>
       <section className="panel space-y-3">
         <h2>History</h2>

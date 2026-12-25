@@ -1,80 +1,98 @@
 @import "tailwindcss";
 
+/* Daylight, the same as the website. Orange is for things to press. Blue is for what EngiMCP worked out. */
 @theme {
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
-  --color-graphite: #0d1b2a;
-  --color-charcoal: #14273a;
-  --color-slate: #213b54;
-  --color-rule: #54779a;
-  --color-chalk: #f2f7fb;
-  --color-ash: #adc3d8;
-  --color-green: #4dff9a;
-  --color-amber: #f0b95a;
-  --color-red: #ff9d90;
-  --color-mask: #143f73;
-  --color-maths: #6bb8ff;
-  --color-schematics: #ffd166;
-  --color-civil: #ff9f5a;
-  --color-mechanical: #ff8a8a;
-  --color-fluids: #4fe0e8;
-  --color-control: #c4a5ff;
-  --color-design: #f2f7fb;
-  --color-hub: #a5b4ff;
-  --color-embedded: #ff9ed8;
-  --radius-panel: 4px;
+  --color-day: #eef1f3;
+  --color-paper: #ffffff;
+  --color-concrete: #dfe5e9;
+  --color-line: #c3ccd3;
+  --color-edge: #738292;
+  --color-ink: #13233a;
+  --color-soft: #48586a;
+  --color-orange: #ff6a3a;
+  --color-press: #ff855c;
+  --color-blue: #1b4fd8;
+  --color-green: #0b6b3a;
+  --color-amber: #8a5200;
+  --color-red: #a3200d;
+  --color-maths: #1b4fd8;
+  --color-schematics: #7a5600;
+  --color-civil: #b13a10;
+  --color-mechanical: #a02a2a;
+  --color-fluids: #006a80;
+  --color-control: #6438b8;
+  --color-design: #13233a;
+  --color-hub: #3a43bd;
+  --color-embedded: #9c2670;
+  --radius-panel: 6px;
 }
 
-:root { color-scheme: dark; }
-body { background: var(--color-graphite); color: var(--color-chalk); font-size: 1.0625rem; line-height: 1.5; }
-h1, h2 { font-family: var(--font-display); }
-h1 { font-size: 2.5rem; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
-h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
-a:not([class]) { color: var(--color-green); text-decoration: underline; text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
-td, th { text-align: left; vertical-align: top; }
+@layer base {
+  :root { color-scheme: light; }
+  html { background: var(--color-day); }
+  body { background: var(--color-day); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.5; }
+  h1, h2 { font-family: var(--font-display); }
+  h1 { font-size: 3rem; font-weight: 600; line-height: 0.96; letter-spacing: -0.025em; text-wrap: balance; }
+  h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
+  a:not([class]) { color: var(--color-blue); text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+  td, th { text-align: left; vertical-align: top; }
+}
 
 @layer components {
-  .panel { @apply rounded-panel bg-charcoal p-4 sm:p-6; }
-  /* Drawing paper: a fine grid with a heavier line every fifth square. */
+  .panel { @apply rounded-panel bg-paper p-4 sm:p-6; }
+  /* Drafting paper: a fine grid with a heavier line every fifth square. */
   .drawing-grid {
-    background-color: var(--color-graphite);
+    background-color: var(--color-day);
     background-image:
-      linear-gradient(rgb(77 255 154 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(77 255 154 / 0.09) 1px, transparent 1px),
-      linear-gradient(rgb(77 255 154 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(77 255 154 / 0.04) 1px, transparent 1px);
+      linear-gradient(rgb(92 122 168 / 0.22) 1px, transparent 1px), linear-gradient(90deg, rgb(92 122 168 / 0.22) 1px, transparent 1px),
+      linear-gradient(rgb(92 122 168 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(92 122 168 / 0.1) 1px, transparent 1px);
     background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
   }
-  /* A blueprint: a beam and its bending moment, a gear, and a dimension line. */
-  .board {
-    background-color: var(--color-mask);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='330' fill='none' stroke='%23b9d8ff' stroke-opacity='.38' stroke-width='2'%3E%3Cpath d='M40 70h330M40 62h330M55 70l-13 22h26zM355 70l-13 22h26zM40 92h30M340 92h30M55 150Q205 290 355 150zM100 188v-38M150 214v-64M205 220v-70M260 214v-64M310 188v-38M55 120h300M55 113v14M355 113v14'/%3E%3Cpath d='M205 12v46M197 48l8 10 8-10'/%3E%3Ccircle cx='500' cy='120' r='64'/%3E%3Ccircle cx='500' cy='120' r='80' stroke-dasharray='15.7 15.7' stroke-width='16'/%3E%3Ccircle cx='500' cy='120' r='18'/%3E%3Cpath d='M400 120h200M500 20v200' stroke-dasharray='22 5 5 5' stroke-width='1.2'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 0 top -10px;
-  }
-  /* Green marks what is live: a result, a lit LED, the running tool. */
-  .lit { filter: drop-shadow(0 0 6px var(--color-green)); }
-  .readout { @apply font-display text-5xl font-semibold text-green sm:text-6xl; text-shadow: 0 0 28px rgb(77 255 154 / 0.45); }
-  .tile { @apply flex h-full items-center gap-4 rounded-panel border border-slate bg-charcoal p-4 transition-colors hover:border-green; }
-  .tile svg { filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 55%, transparent)); }
-  .field { @apply w-full rounded-panel border border-rule bg-graphite px-3 py-2 text-chalk placeholder:text-ash; }
-  .button { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-panel border border-rule px-4 font-medium hover:bg-slate disabled:cursor-wait disabled:opacity-60; }
-  .button-primary { @apply border-green bg-green text-graphite hover:bg-green/85; }
+  /* The dashboard opens on a drawing that builds itself. The 3D picture is behind the words and stops above the tools. */
+  .bench { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--color-line); background: linear-gradient(#e6eaee, #f4f6f7 24rem); }
+  .bench-stage { position: absolute; inset: 0 0 auto; height: 21rem; @apply sm:h-[27rem]; }
+  .bench-stage > canvas { animation: arrive 0.4s both; }
+  /* The words stay readable whatever passes behind them. */
+  .bench-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgb(236 240 243 / 0.94) 8%, rgb(236 240 243 / 0) 42%); }
+  .bench-stage.picture { background: url("/bench.webp") center / cover; }
+  @keyframes arrive { from { opacity: 0; } }
+  .bench-tool { @apply flex h-full min-h-16 items-center gap-4 bg-paper px-5 py-4 transition-colors sm:px-6; }
+  .bench-tool:is(:hover, :focus-visible) { background: var(--color-ink); color: var(--color-paper); }
+  .bench-tool:is(:hover, :focus-visible) svg { color: var(--color-orange) !important; }
+  .bench-tool:focus-visible { outline-offset: -5px; outline-color: var(--color-orange); }
+  .lit { stroke: var(--color-orange); }
+  .readout { @apply font-display text-5xl font-semibold text-blue sm:text-6xl; letter-spacing: -0.02em; }
+  .tile { @apply flex h-full items-center gap-4 rounded-panel bg-paper p-4; box-shadow: 0 0 0 1px var(--color-line); transition: box-shadow 0.15s; }
+  .tile:hover { box-shadow: 0 0 0 2px var(--color-ink); }
+  .field { @apply w-full rounded-panel border border-edge bg-paper px-3 py-2 text-ink placeholder:text-soft; }
+  .button { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-panel border border-edge bg-paper px-4 font-medium disabled:cursor-wait disabled:opacity-60; transition: background-color 0.15s, scale 0.16s; }
+  .button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--color-concrete); }
+  .button:active { scale: 0.97; }
+  .button-primary { @apply border-orange bg-orange text-ink; }
+  .button-primary:hover:not(:disabled) { background: var(--color-press); }
+  .mark-hex { stroke-dasharray: 126; } .mark-bar { stroke-dasharray: 39 80; }
+  @media (prefers-reduced-motion: no-preference) { .mark-hex { animation: draw 1s cubic-bezier(0.77, 0, 0.175, 1) both; } .mark-bar { animation: push 0.7s 0.75s cubic-bezier(0.23, 1, 0.32, 1) both; } }
+  @keyframes draw { from { stroke-dashoffset: 126; } }
+  @keyframes push { from { stroke-dashoffset: 39; } }
   .number { font-variant-numeric: tabular-nums; }
 }
 /* A printed page is a report: dark ink on white, and no controls. */
 @media print {
   @page { margin: 16mm; }
   :root {
-    color-scheme: light; --color-graphite: #fff; --color-charcoal: #fff; --color-slate: #c9d1d9; --color-rule: #6b7785; --color-chalk: #0d1b2a; --color-ash: #46535f;
-    --color-green: #0b6b3a; --color-amber: #8a5200; --color-red: #a3200d; --color-civil: #b34a00; --color-fluids: #00707a;
+--color-day: #fff; --color-line: #c9d1d9; --color-edge: #6b7785;
   }
   body { font-size: 11pt; }
   body > div, main { display: block !important; max-width: none !important; padding: 0 !important; }
-  .button, details { display: none !important; }
-  .panel, article { padding: 0 !important; border-color: var(--color-slate); }
+  .button, details, .print\:hidden { display: none !important; }
+  .panel, article { padding: 0 !important; border-color: var(--color-line); }
   figure, tr, dl > div, .keep { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   .max-h-96 { max-height: none !important; }
-  .readout { font-size: 20pt !important; text-shadow: none; }
+  .readout { font-size: 20pt !important; }
   a:not([class]) { color: inherit; text-decoration: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -87,7 +87,7 @@ const inside = (url) => Boolean(address) && URL.canParse(url) && new URL(url).or
 
 function open() {
   window = new BrowserWindow({
-    width: 1360, height: 880, minWidth: 420, minHeight: 560, backgroundColor: "#0d1b2a", title: "EngiMCP",
+    width: 1360, height: 880, minWidth: 420, minHeight: 560, backgroundColor: "#eef1f3", title: "EngiMCP",
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
     ...(process.platform === "linux" ? { icon: join(__dirname, "icon.png") } : {}),
   });

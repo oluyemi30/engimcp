@@ -11,7 +11,8 @@ extraResources:
   - { from: out/studio/node_modules, to: studio/node_modules, filter: ["**/*"] }
   - { from: ../../LICENSE, to: LICENSE.txt }
   - { from: ../../NOTICE, to: NOTICE.txt }
-artifactName: EngiMCP-${os}-${arch}.${ext}
+# The version is in the name, so that an old download is not run by mistake.
+artifactName: EngiMCP-${version}-${os}-${arch}.${ext}
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false

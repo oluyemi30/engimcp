@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExecutionTable } from "@/components/execution-table";
 import { Glyph } from "@/components/glyph";
+import { Workbench } from "@/components/workbench";
 import { get } from "@/lib/api";
 import { WORKFLOW_GLYPH } from "@/lib/format";
 import type { Execution, Module, PlatformStatus, Project, WorkflowInfo } from "@/lib/types";
@@ -16,17 +17,11 @@ export default async function Dashboard() {
   const start = START.flatMap((name) => ready.find((t) => t.name === name) ?? []);
   return (
     <div className="space-y-6">
-      <section className="board space-y-6 rounded-panel p-5 sm:p-8">
-        <h1 className="sm:text-6xl">What are you working out?</h1>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {start.map((t) => <li key={t.name}><Link href={`/tools/${t.name}`} className="tile"><Glyph tool={t.name} className="h-8 w-12" /><span className="font-medium">{t.title}</span></Link></li>)}
-        </ul>
-        <p><Link href="/tools">See all {ready.length} tools</Link></p>
-      </section>
+      <Workbench tools={start.map(({ name, title }) => ({ name, title }))}><Link href="/tools">See all {ready.length} tools</Link></Workbench>
       <section className="space-y-3">
         <h2>Do the whole job at once</h2>
         <ul className="grid gap-3 xl:grid-cols-3">
-          {workflows.map((w) => <li key={w.id}><Link href={`/workflows/${w.id}`} className="tile items-start"><Glyph tool={WORKFLOW_GLYPH[w.id] ?? ""} className="mt-0.5 h-8 w-12" /><span><span className="block font-medium">{w.name}</span><span className="block text-ash">{w.steps.length} steps and a report</span></span></Link></li>)}
+          {workflows.map((w) => <li key={w.id}><Link href={`/workflows/${w.id}`} className="tile items-start"><Glyph tool={WORKFLOW_GLYPH[w.id] ?? ""} className="mt-0.5 h-8 w-12" /><span><span className="block font-medium">{w.name}</span><span className="block text-soft">{w.steps.length} steps and a report</span></span></Link></li>)}
         </ul>
       </section>
       {status.awaiting_approval > 0 && (
@@ -49,14 +44,14 @@ export default async function Dashboard() {
             <h2>Engines</h2>
             <ul className="space-y-3">
               {status.engines.map((e) => (
-                <li key={e.name}><span className="font-medium">{e.name}</span> <span className={e.available ? "text-green" : "text-amber"}>{e.available ? "found" : "missing"}</span><p className="[overflow-wrap:anywhere] text-ash">{e.detail}</p></li>
+                <li key={e.name}><span className="font-medium">{e.name}</span> <span className={e.available ? "text-green" : "text-amber"}>{e.available ? "found" : "missing"}</span><p className="[overflow-wrap:anywhere] text-soft">{e.detail}</p></li>
               ))}
             </ul>
           </section>
           <section className="panel space-y-3">
             <h2>Modules</h2>
             <ul className="space-y-1">
-              {modules.map((m) => <li key={m.id} className="flex justify-between gap-4"><span>{m.manifest?.name ?? m.id}</span><span className="text-ash">{m.status === "ready" ? `${m.tools.length} tools` : m.status}</span></li>)}
+              {modules.map((m) => <li key={m.id} className="flex justify-between gap-4"><span>{m.manifest?.name ?? m.id}</span><span className="text-soft">{m.status === "ready" ? `${m.tools.length} tools` : m.status}</span></li>)}
             </ul>
             <p><Link href="/modules">See modules</Link></p>
           </section>

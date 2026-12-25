@@ -17,12 +17,12 @@ export default async function Modules() {
             <div className="max-w-prose">
               <h2 id={m.id}>{m.manifest?.name ?? m.id}</h2>
               <p>{m.manifest?.description}</p>
-              {m.reason && <p className={m.status === "disabled" ? "text-ash" : "break-words text-amber"}>{words(m.reason)}</p>}
+              {m.reason && <p className={m.status === "disabled" ? "text-soft" : "break-words text-amber"}>{words(m.reason)}</p>}
             </div>
             {(m.status === "ready" || m.status === "disabled") && <ModuleSwitch id={m.id} name={m.manifest?.name ?? m.id} on={m.status === "ready"} />}
           </div>
           {m.manifest && (
-            <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_1fr] [&_dt]:text-ash">
+            <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_1fr] [&_dt]:text-soft">
               <dt>Version</dt><dd>{m.manifest.version}, for EngiMCP {m.manifest.requires_engimcp}</dd>
               <dt>Permissions</dt><dd>{m.manifest.permissions.join(", ")}</dd>
               {m.manifest.dependencies.length > 0 && <><dt>Depends on</dt><dd>{m.manifest.dependencies.join(", ")}</dd></>}

@@ -69,7 +69,7 @@ export function NewProject() {
     <form action={action} className="panel space-y-4">
       <h2>New project</h2>
       <div><label htmlFor="name" className="mb-1 block font-medium">Name</label><input id="name" name="name" required maxLength={80} className="field" /></div>
-      <div><label htmlFor="description" className="mb-1 block font-medium">Description <span className="font-normal text-ash">(optional)</span></label><textarea id="description" name="description" rows={3} maxLength={2000} className="field" /></div>
+      <div><label htmlFor="description" className="mb-1 block font-medium">Description <span className="font-normal text-soft">(optional)</span></label><textarea id="description" name="description" rows={3} maxLength={2000} className="field" /></div>
       <button className="button button-primary" disabled={busy}>Create project</button>
       {problem && <p role="alert" className="text-red">{problem}</p>}
     </form>

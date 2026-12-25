@@ -23,7 +23,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <h1>{w?.name ?? run.workflow_id}</h1>
-          <p className="text-ash">Project: <Link href={`/projects/${run.project_id}`}>{projects.find((p) => p.id === run.project_id)?.name}</Link>, {onDate(run.created_at)}, EngiMCP {status.version}</p>
+          <p className="text-soft">Project: <Link href={`/projects/${run.project_id}`}>{projects.find((p) => p.id === run.project_id)?.name}</Link>, {onDate(run.created_at)}, EngiMCP {status.version}</p>
         </div>
         {run.status === "success" && <PrintButton />}
       </div>
@@ -32,10 +32,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
       {asked?.execution_id && <section className="space-y-3 rounded-panel border border-amber p-4 sm:p-5"><h2>“{asked.title}” needs your approval</h2><p><Link href={`/executions/${asked.execution_id}`}>Look at the call and decide</Link>, then come back here and continue.</p><ContinueButton id={run.id} /></section>}
 
       {run.conclusions.length > 0 && (
-        <section aria-labelledby="answer" className="keep space-y-3 border-l-4 border-green pl-4 sm:pl-6">
+        <section aria-labelledby="answer" className="keep space-y-3 border-l-4 border-blue pl-4 sm:pl-6">
           <h2 id="answer">Answer</h2>
           <ul className="space-y-3">{run.conclusions.map((c) => (
-            <li key={c.text}><p className="text-lg font-medium">{c.passed !== null && <span className={c.passed ? "text-green" : "text-red"}>{c.passed ? "Yes: " : "No: "}</span>}{c.text}</p><p className="text-ash">{c.detail.charAt(0).toUpperCase() + c.detail.slice(1)}.</p></li>
+            <li key={c.text}><p className="text-lg font-medium">{c.passed !== null && <span className={c.passed ? "text-green" : "text-red"}>{c.passed ? "Yes: " : "No: "}</span>}{c.text}</p><p className="text-soft">{c.detail.charAt(0).toUpperCase() + c.detail.slice(1)}.</p></li>
           ))}</ul>
           <p className="max-w-prose">This is a preliminary calculation, not a certified design. Have a qualified engineer review anything that affects safety.</p>
         </section>
@@ -43,7 +43,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
 
       <section className="panel keep space-y-3">
         <h2>Inputs</h2>
-        <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[16rem_1fr] print:grid-cols-[16rem_1fr]">{Object.entries(run.inputs).map(([k, v]) => <div key={k} className="contents"><dt className="text-ash">{words(k)}</dt><dd className="number">{String(v)}{typeof v === "number" && fields[k]?.["x-unit"] ? ` ${fields[k]["x-unit"]}` : ""}</dd></div>)}</dl>
+        <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[16rem_1fr] print:grid-cols-[16rem_1fr]">{Object.entries(run.inputs).map(([k, v]) => <div key={k} className="contents"><dt className="text-soft">{words(k)}</dt><dd className="number">{String(v)}{typeof v === "number" && fields[k]?.["x-unit"] ? ` ${fields[k]["x-unit"]}` : ""}</dd></div>)}</dl>
       </section>
 
       {run.steps.map((s, i) => {
@@ -51,7 +51,7 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         return (
           <section key={s.id} aria-labelledby={`step-${s.id}`} className="space-y-3">
             <h2 id={`step-${s.id}`} className="flex flex-wrap items-baseline gap-x-3">{i + 1}. {s.title} <span className="font-sans text-base font-normal"><StatusWord status={s.status} /></span></h2>
-            {s.status === "skipped" && <p className="max-w-prose break-words text-ash">Not run: {s.note}. The answer above does not use it.</p>}
+            {s.status === "skipped" && <p className="max-w-prose break-words text-soft">Not run: {s.note}. The answer above does not use it.</p>}
             {result && s.status === "success" && <ResultSheet data={s.unit ? { ...result, units: { ...result.units, value: s.unit } } : result} date={run.created_at} />}
           </section>
         );

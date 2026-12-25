@@ -70,6 +70,41 @@ test("a 3D part waits for approval, then gives two files", async ({ page }) => {
   for (const file of ["bracket.stl", "bracket.dxf"]) await expect(page.getByRole("link", { name: `Download ${file}` })).toBeVisible();
 });
 
+test("a generated part can be seen and turned", async ({ page }) => {
+  await page.goto("/tools/generate_part");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Request approval" }).click();
+  await page.getByRole("button", { name: "Approve and run" }).click();
+  const view = page.getByRole("img", { name: "3D view of bracket.stl, 60 × 80 × 50 mm" }); // measured from the file
+  await expect(view).toBeVisible({ timeout: 30_000 });
+  const before = await view.screenshot();
+  await page.getByRole("button", { name: "Drawing" }).click();
+  await expect(page.getByRole("button", { name: "Drawing" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Turn right" }).click();
+  expect((await view.screenshot()).equals(before)).toBe(false);
+});
+
+test("the dashboard shows its board, and the tools work without it", async ({ page, browser }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".bench-stage:is(.live, .picture)")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("link", { name: "Beam analysis" }).focus();
+  await page.getByRole("link", { name: "Tools", exact: true }).click(); // leave, then come back to the same picture
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.locator(".bench-stage:is(.live, .picture)")).toBeVisible({ timeout: 60_000 });
+  expect(errors).toEqual([]);
+
+  const plain = await browser.newPage(); // a computer whose graphics cannot draw 3D
+  await plain.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await plain.goto("/");
+  await expect(plain.locator(".bench-stage.picture")).toBeVisible({ timeout: 30_000 });
+  await plain.getByRole("link", { name: "Beam analysis" }).click();
+  await expect(plain.getByRole("heading", { name: "Beam analysis" })).toBeVisible();
+  await plain.close();
+});
+
 test("a firmware folder is added, read and removed", async ({ page }) => {
   await page.goto("/firmware");
   await page.getByLabel("Folder").fill("/nowhere");

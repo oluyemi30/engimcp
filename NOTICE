@@ -20,5 +20,8 @@ PlatformIO Core, https://github.com/platformio/platformio-core, Apache License 2
 The footage on the website is computer-generated, with Google Gemini and Blender. It shows no real
 project, product or place.
 
+three.js, https://github.com/mrdoob/three.js, MIT License
+  Draws the 3D pictures in EngiMCP Studio and on the website.
+
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.

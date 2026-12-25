@@ -21,20 +21,20 @@ export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces
           <figure key={trace.name}>
             <figcaption className="mb-1 flex flex-wrap justify-between gap-x-4">
               <span className="font-medium">{trace.name}</span>
-              <span className="number text-ash">{quantity(low, trace.unit)} to {quantity(high, trace.unit)}</span>
+              <span className="number text-soft">{quantity(low, trace.unit)} to {quantity(high, trace.unit)}</span>
             </figcaption>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" className="h-28 w-full bg-graphite"
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" className="h-28 w-full bg-day"
               aria-label={`${trace.name} from 0 to ${quantity(end, unit)}, ending at ${quantity(trace.samples.at(-1) ?? 0, trace.unit)}`}>
               {[0.25, 0.5, 0.75].map((x) => (
-                <line key={x} x1={W * x} x2={W * x} y1={0} y2={H} stroke="var(--color-slate)" vectorEffect="non-scaling-stroke" />
+                <line key={x} x1={W * x} x2={W * x} y1={0} y2={H} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />
               ))}
-              {low < 0 && high > 0 && <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />}
-              <polyline points={points} fill="none" stroke={({ A: "var(--color-amber)", "N*m": "var(--color-civil)", m: "var(--color-fluids)" })[trace.unit] ?? "var(--color-green)"} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              {low < 0 && high > 0 && <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--color-edge)" vectorEffect="non-scaling-stroke" />}
+              <polyline points={points} fill="none" stroke={({ A: "var(--color-amber)", "N*m": "var(--color-civil)", m: "var(--color-fluids)" })[trace.unit] ?? "var(--color-blue)"} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
           </figure>
         );
       })}
-      <div className="number flex justify-between text-ash"><span>0 {unit}</span><span>{quantity(end, unit)}</span></div>
+      <div className="number flex justify-between text-soft"><span>0 {unit}</span><span>{quantity(end, unit)}</span></div>
     </div>
   );
 }

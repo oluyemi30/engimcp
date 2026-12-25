@@ -23,7 +23,7 @@ export default async function ExecutionPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-3"><h1>{words(run.tool)}</h1>{run.status === "success" && <PrintButton />}</div>
-        <p className="text-ash">{run.result?.result?.succeeded === false ? <span className="font-medium text-red">Did not compile</span> : <StatusWord status={run.status} />}, {when(run.created_at)}{run.duration_ms !== null && `, took ${run.duration_ms < 10_000 ? `${run.duration_ms} ms` : `${Math.round(run.duration_ms / 1000)} s`}`}. {run.tool === "generate_firmware" ? <Link href={`/firmware/${run.arguments?.project}`}>Open firmware project</Link> : <Link href={`/projects/${run.project_id}`}>Open project</Link>}</p>
+        <p className="text-soft">{run.result?.result?.succeeded === false ? <span className="font-medium text-red">Did not compile</span> : <StatusWord status={run.status} />}, {when(run.created_at)}{run.duration_ms !== null && `, took ${run.duration_ms < 10_000 ? `${run.duration_ms} ms` : `${Math.round(run.duration_ms / 1000)} s`}`}. {run.tool === "generate_firmware" ? <Link href={`/firmware/${run.arguments?.project}`}>Open firmware project</Link> : <Link href={`/projects/${run.project_id}`}>Open project</Link>}</p>
       </div>
       {waiting && (
         <section className="space-y-4 rounded-panel border border-amber p-4 sm:p-5">

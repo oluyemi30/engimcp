@@ -1,5 +1,6 @@
 import { quantity, when, words } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
+import { PartView } from "./part-view";
 import { type Trace, Waveforms } from "./waveforms";
 
 const isNumber = (v: unknown): v is number => typeof v === "number";
@@ -23,9 +24,9 @@ function Records({ rows, name, units }: { rows: Record<string, unknown>[]; name:
   return (
     <div tabIndex={0} role="region" aria-label={words(name)} className="max-h-96 overflow-auto">
       <table className="w-full text-base">
-        <thead><tr>{columns.map((c) => <th key={c} className="py-1 pr-5 font-normal whitespace-nowrap text-ash">{words(c)}</th>)}</tr></thead>
+        <thead><tr>{columns.map((c) => <th key={c} className="py-1 pr-5 font-normal whitespace-nowrap text-soft">{words(c)}</th>)}</tr></thead>
         <tbody>{rows.map((row, i) => (
-          <tr key={i} className="border-t border-slate">{columns.map((c) => <td key={c} className={`number py-1 pr-5 ${String(row[c] ?? "").length > 40 ? "min-w-72 align-top break-words" : "align-top whitespace-nowrap"}`}>{isNumber(row[c]) ? quantity(row[c], units[`${name}.${c}`]) : String(row[c] ?? "")}</td>)}</tr>
+          <tr key={i} className="border-t border-line">{columns.map((c) => <td key={c} className={`number py-1 pr-5 ${String(row[c] ?? "").length > 40 ? "min-w-72 align-top break-words" : "align-top whitespace-nowrap"}`}>{isNumber(row[c]) ? quantity(row[c], units[`${name}.${c}`]) : String(row[c] ?? "")}</td>)}</tr>
         ))}</tbody>
       </table>
     </div>
@@ -33,16 +34,17 @@ function Records({ rows, name, units }: { rows: Record<string, unknown>[]; name:
 }
 
 function Value({ value, unit, name, units }: { value: unknown; unit?: string; name: string; units: Record<string, string> }) {
-  if (value === null || value === undefined) return <span className="text-ash">Not given</span>;
+  if (value === null || value === undefined) return <span className="text-soft">Not given</span>;
   if (isNumber(value)) return <span className="number">{quantity(value, unit)}</span>;
   if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
-  if (typeof value === "string" && value.includes("\n")) return <pre tabIndex={0} aria-label={words(name)} className="max-h-96 overflow-auto rounded-panel bg-graphite p-3 font-mono text-[0.9375rem]">{value}</pre>;
-  if (value === "") return <span className="text-ash">None</span>;
+  if (typeof value === "string" && value.includes("\n")) return <pre tabIndex={0} aria-label={words(name)} className="max-h-96 overflow-auto rounded-panel bg-day p-3 font-mono text-[0.9375rem]">{value}</pre>;
+  if (value === "") return <span className="text-soft">None</span>;
   if (typeof value !== "object") return <span className="break-words">{String(value)}</span>;
   if (Array.isArray(value) && value.length > 0 && value.every((f) => isObject(f) && typeof f.id === "string" && typeof f.filename === "string" && typeof f.sha256 === "string")) {
-    return <ul>{(value as { id: string; filename: string }[]).map((f) => <li key={f.id}><a href={`/artifacts/${f.id}`} download={f.filename}>Download {f.filename}</a></li>)}</ul>;
+    const files = value as { id: string; filename: string }[], part = files.find((f) => /\.stl$/i.test(f.filename));
+    return <>{part && <PartView id={part.id} filename={part.filename} />}<ul>{files.map((f) => <li key={f.id}><a href={`/artifacts/${f.id}`} download={f.filename}>Download {f.filename}</a></li>)}</ul></>;
   }
-  if (Array.isArray(value) && value.length === 0) return <span className="text-ash">None</span>;
+  if (Array.isArray(value) && value.length === 0) return <span className="text-soft">None</span>;
   if (Array.isArray(value) && value.length <= 24 && value.every(isNumber)) return <span className="number">{value.map((v) => quantity(v, unit)).join(", ")}</span>;
   if (Array.isArray(value) && value.length <= 300 && value.every((r) => isObject(r) && Object.values(r).every((v) => v === null || typeof v !== "object"))) {
     return <Records rows={value as Record<string, unknown>[]} name={name} units={units} />;
@@ -51,15 +53,15 @@ function Value({ value, unit, name, units }: { value: unknown; unit?: string; na
     return (
       <dl className="grid grid-cols-[auto_1fr] gap-x-6">
         {Object.entries(value).map(([k, v]) => (
-          <div key={k} className="contents"><dt className="text-ash">{units[`${name}.${k}`] ? words(k) : k}</dt><dd className="number">{quantity(v as number, units[`${name}.${k}`] ?? unit)}</dd></div>
+          <div key={k} className="contents"><dt className="text-soft">{units[`${name}.${k}`] ? words(k) : k}</dt><dd className="number">{quantity(v as number, units[`${name}.${k}`] ?? unit)}</dd></div>
         ))}
       </dl>
     );
   }
   return (
     <details>
-      <summary className="cursor-pointer text-green">Show data</summary>
-      <pre tabIndex={0} className="mt-2 max-h-96 overflow-auto rounded-panel bg-graphite p-3 font-sans text-base">{JSON.stringify(value, null, 2)}</pre>
+      <summary className="cursor-pointer text-blue">Show data</summary>
+      <pre tabIndex={0} className="mt-2 max-h-96 overflow-auto rounded-panel bg-day p-3 font-sans text-base">{JSON.stringify(value, null, 2)}</pre>
     </details>
   );
 }
@@ -68,7 +70,7 @@ function Notes({ title, items, tone }: { title: string; items: string[]; tone?: 
   if (!items.length) return null;
   return (
     <section>
-      <h3 className={`font-medium ${tone ?? "text-ash"}`}>{title}</h3>
+      <h3 className={`font-medium ${tone ?? "text-soft"}`}>{title}</h3>
       <ul className="mt-1 max-w-prose list-disc space-y-1 pl-5">{items.map((t) => <li key={t}>{t}</li>)}</ul>
     </section>
   );
@@ -93,38 +95,38 @@ export function ResultSheet({ data, date }: { data: ToolResult; date?: string })
   const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "signals", "nets"].includes(k)));
   const failed = data.validation.checks.filter((c) => !c.passed).length;
   return (
-    <article aria-label="Result" className="rounded-panel border border-rule bg-charcoal">
+    <article aria-label="Result" className="rounded-panel border border-edge bg-paper">
       <div className="space-y-6 p-4 sm:p-5">
         {plot && <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />}
-        <dl className="divide-y divide-slate">
+        <dl className="divide-y divide-line">
           {rows.map(([key, value], i) => (
             <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_minmax(0,1fr)]"}>
-              <dt className="text-ash">{words(key)}</dt>
+              <dt className="text-soft">{words(key)}</dt>
               <dd className={i === 0 && isNumber(value) ? "readout" : "min-w-0 text-lg"}>
                 <Value value={value} unit={data.units[key]} name={key} units={data.units} />
               </dd>
             </div>
           ))}
         </dl>
-        {data.method && <section><h3 className="font-medium text-ash">Method</h3><p className="mt-1 max-w-prose break-words">{data.method}</p></section>}
+        {data.method && <section><h3 className="font-medium text-soft">Method</h3><p className="mt-1 max-w-prose break-words">{data.method}</p></section>}
         <Notes title="Warnings" items={data.warnings} tone="text-amber" />
         <Notes title="Assumptions" items={data.assumptions} />
         {data.validation.checks.length > 0 && (
           <section>
-            <h3 className={`font-medium ${failed ? "text-red" : "text-ash"}`}>Checks</h3>
+            <h3 className={`font-medium ${failed ? "text-red" : "text-soft"}`}>Checks</h3>
             <ul className="mt-1 space-y-1">
               {data.validation.checks.map((c) => (
-                <li key={c.name}><span className={c.passed ? "text-green" : "font-semibold text-red"}>{c.passed ? "Passed" : "Failed"}</span> {words(c.name)}{c.detail && <span className="text-ash">, {c.detail}</span>}</li>
+                <li key={c.name}><span className={c.passed ? "text-green" : "font-semibold text-red"}>{c.passed ? "Passed" : "Failed"}</span> {words(c.name)}{c.detail && <span className="text-soft">, {c.detail}</span>}</li>
               ))}
             </ul>
           </section>
         )}
       </div>
-      <dl className="grid grid-cols-2 border-t-2 border-rule sm:ml-auto sm:max-w-2xl sm:grid-cols-4 sm:border-l-2 [&>div]:border-rule [&>div]:px-3 [&>div]:py-2 [&>div+div]:border-l [&>div:nth-child(n+3)]:max-sm:border-t [&>div:nth-child(3)]:max-sm:border-l-0">
-        <div><dt className="text-ash">Origin</dt><dd className="font-medium">{data.provenance ? ORIGIN[data.provenance.origin] : "Unknown"}</dd></div>
-        <div><dt className="text-ash">Engine</dt><dd className="font-medium break-words">{data.provenance?.engine} {data.provenance?.version}</dd></div>
-        <div><dt className="text-ash">Hardware test</dt><dd className="font-medium">None</dd></div>
-        <div><dt className="text-ash">{date ? "Date" : "Record"}</dt><dd className="number font-medium">{date ? when(date) : data.execution_id.slice(0, 8)}</dd></div>
+      <dl className="grid grid-cols-2 border-t-2 border-edge sm:ml-auto sm:max-w-2xl sm:grid-cols-4 sm:border-l-2 [&>div]:border-edge [&>div]:px-3 [&>div]:py-2 [&>div+div]:border-l [&>div:nth-child(n+3)]:max-sm:border-t [&>div:nth-child(3)]:max-sm:border-l-0">
+        <div><dt className="text-soft">Origin</dt><dd className="font-medium">{data.provenance ? ORIGIN[data.provenance.origin] : "Unknown"}</dd></div>
+        <div><dt className="text-soft">Engine</dt><dd className="font-medium break-words">{data.provenance?.engine} {data.provenance?.version}</dd></div>
+        <div><dt className="text-soft">Hardware test</dt><dd className="font-medium">None</dd></div>
+        <div><dt className="text-soft">{date ? "Date" : "Record"}</dt><dd className="number font-medium">{date ? when(date) : data.execution_id.slice(0, 8)}</dd></div>
       </dl>
     </article>
   );

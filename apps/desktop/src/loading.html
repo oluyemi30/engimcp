@@ -5,17 +5,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>EngiMCP</title>
 <style>
-  body { margin: 0; height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1.5rem; background: #0d1b2a; color: #f2f7fb; font: 500 1.125rem system-ui, sans-serif; }
-  path { fill: none; stroke-width: 7.5; }
-  .hex { stroke: #fff; stroke-dasharray: 126; animation: draw 1.1s cubic-bezier(.6, 0, .2, 1) both; }
-  .bar { stroke: #ff5a2b; stroke-dasharray: 39 80; animation: push 1.6s .7s cubic-bezier(.5, 0, .2, 1) infinite alternate both; }
-  @keyframes draw { from { stroke-dashoffset: 126; } }
-  @keyframes push { from { stroke-dashoffset: 39; } }
-  @media (prefers-reduced-motion: reduce) { path { animation: none !important; } }
+  body { margin: 0; height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1.75rem; color: #13233a; font: 500 1.125rem system-ui, sans-serif;
+    background: #eef1f3; background-image: linear-gradient(rgb(92 122 168 / .22) 1px, transparent 1px), linear-gradient(90deg, rgb(92 122 168 / .22) 1px, transparent 1px), linear-gradient(rgb(92 122 168 / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(92 122 168 / .1) 1px, transparent 1px); background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px; }
+  svg { width: min(34rem, 80vw); fill: none; stroke: #23418f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg * { stroke-dasharray: 1; animation: draw 2.4s cubic-bezier(.77, 0, .175, 1) infinite alternate both; }
+  .late { animation-delay: .35s; } .last { animation-delay: .7s; stroke: #ff6a3a; stroke-width: 3; }
+  p { margin: 0; background: #eef1f3; padding: .25rem .75rem; }
+  @keyframes draw { from { stroke-dashoffset: 1; } 70%, to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { svg * { animation: none; } }
 </style>
 </head>
 <body>
-<svg width="160" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>
+<!-- A bridge, drawn the way the dashboard draws it, with the load it carries. -->
+<svg viewBox="0 0 420 150" aria-hidden="true">
+  <path pathLength="1" d="M30 100H390M30 100 81 50H339L390 100"/>
+  <path class="late" pathLength="1" d="M81 100V50M133 100V50M184 100V50M236 100V50M287 100V50M339 100V50M81 50 133 100M133 50 184 100M184 50 236 100M236 50 184 100M287 50 236 100M339 50 287 100"/>
+  <path class="late" pathLength="1" d="M30 100l-11 20h22zM390 100l-11 20h22zM8 120h44M368 120h44"/>
+  <path class="last" pathLength="1" d="M210 6v36M202 33l8 10 8-10"/>
+</svg>
 <p role="status">Starting the engineering engine</p>
 </body>
 </html>

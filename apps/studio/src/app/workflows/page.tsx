@@ -17,19 +17,19 @@ export default async function Workflows() {
           <li key={w.id}><Link href={`/workflows/${w.id}`} className="tile flex-col items-start gap-3">
             <Glyph tool={WORKFLOW_GLYPH[w.id] ?? ""} className="h-10 w-16" />
             <span className="font-display text-2xl font-semibold">{w.name}</span>
-            <span className="text-ash">{w.description}</span>
+            <span className="text-soft">{w.description}</span>
           </Link></li>
         ))}
       </ul>
       <section className="panel space-y-3">
         <h2>Runs</h2>
-        {runs.length === 0 ? <p className="text-ash">Finished runs appear here, each with a report that you can print.</p> : (
-          <ul className="divide-y divide-slate">{runs.map((r) => (
+        {runs.length === 0 ? <p className="text-soft">Finished runs appear here, each with a report that you can print.</p> : (
+          <ul className="divide-y divide-line">{runs.map((r) => (
             <li key={r.id} className="flex flex-wrap gap-x-6 gap-y-1 py-2">
               <Link href={`/workflows/runs/${r.id}`}>{workflows.find((w) => w.id === r.workflow_id)?.name ?? r.workflow_id}</Link>
               <span className={r.status === "error" ? "text-red" : r.status === "waiting" ? "text-amber" : "text-green"}>{r.status === "error" ? "Stopped" : STATUS_WORDS[r.status]}</span>
               {r.conclusions.some((c) => c.passed === false) && <span className="text-red">Does not pass</span>}
-              <span className="number text-ash">{when(r.created_at)}</span>
+              <span className="number text-soft">{when(r.created_at)}</span>
             </li>
           ))}</ul>
         )}

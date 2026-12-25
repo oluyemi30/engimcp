@@ -20,7 +20,7 @@ export default async function Executions({ searchParams }: { searchParams: Promi
       <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
         {FILTERS.map(([value, label]) => (
           <Link key={value} href={value ? `/executions?status=${value}` : "/executions"} aria-current={value === status ? "page" : undefined}
-            className={`button ${value === status ? "bg-slate" : "text-ash"}`}>{label}</Link>
+            className={`button ${value === status ? "bg-line" : "text-soft"}`}>{label}</Link>
         ))}
       </nav>
       <div className="panel"><ExecutionTable rows={rows.slice(0, SIZE)} empty="Nothing here. Tool calls from Studio, the command line and AI clients are all recorded on this page." /></div>

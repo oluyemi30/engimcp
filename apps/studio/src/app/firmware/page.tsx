@@ -23,12 +23,12 @@ export default async function FirmwarePage() {
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         {projects.length ? (
-          <ul className="divide-y divide-slate border-y border-slate">
+          <ul className="divide-y divide-line border-y border-line">
             {projects.map((p) => (
-              <li key={p.name}><Link href={`/firmware/${p.name}`} className="block px-2 py-3 hover:bg-charcoal"><span className="block font-medium">{p.name}</span><span className="block text-ash [overflow-wrap:anywhere]">{p.folder}</span></Link></li>
+              <li key={p.name}><Link href={`/firmware/${p.name}`} className="block px-2 py-3 hover:bg-paper"><span className="block font-medium">{p.name}</span><span className="block text-soft [overflow-wrap:anywhere]">{p.folder}</span></Link></li>
             ))}
           </ul>
-        ) : <p className="text-ash">No project yet. Add the folder of a PlatformIO project to inspect it.</p>}
+        ) : <p className="text-soft">No project yet. Add the folder of a PlatformIO project to inspect it.</p>}
         <AddFirmware />
       </div>
       {embedded?.status === "ready" && <p><Link href="/tools/inspect_devices">See which boards are connected</Link></p>}

@@ -23,7 +23,7 @@ export default async function WorkflowPage({ params }: Props) {
         <div className="space-y-6">
           <section className="panel space-y-3">
             <h2>What it does</h2>
-            <ol className="list-decimal space-y-1 pl-5">{w.steps.map((s) => <li key={s.id}>{s.title}{s.optional && <span className="text-ash"> (when that program is installed)</span>}</li>)}</ol>
+            <ol className="list-decimal space-y-1 pl-5">{w.steps.map((s) => <li key={s.id}>{s.title}{s.optional && <span className="text-soft"> (when that program is installed)</span>}</li>)}</ol>
           </section>
           <section className="panel space-y-3">
             <h2>What it relies on</h2>

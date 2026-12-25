@@ -20,7 +20,7 @@ export default async function ToolPage({ params, searchParams }: Props) {
       <div className="max-w-prose space-y-2">
         <h1>{tool.title}</h1>
         <p>{tool.description}</p>
-        {tool.limitations.length > 0 && <p className="text-ash">{tool.limitations.join(" ")}</p>}
+        {tool.limitations.length > 0 && <p className="text-soft">{tool.limitations.join(" ")}</p>}
       </div>
       <ToolForm key={tool.name} tool={tool} projects={projects} example={EXAMPLES[tool.name]} projectId={projects.find((p) => p.id === project)?.id} />
     </div>

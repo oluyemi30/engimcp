@@ -8,3 +8,4 @@ execFileSync(process.execPath, [join(studio, "node_modules/next/dist/bin/next"),
 rmSync(out, { recursive: true, force: true });
 cpSync(join(studio, ".next/standalone"), out, { recursive: true, dereference: true });
 cpSync(join(studio, ".next/static"), join(out, ".next/static"), { recursive: true });
+cpSync(join(studio, "public"), join(out, "public"), { recursive: true });

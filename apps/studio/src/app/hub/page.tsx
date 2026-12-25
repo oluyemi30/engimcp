@@ -13,7 +13,7 @@ async function Registry({ query }: { query: string }) {
     throw e;
   });
   if (typeof found === "string") return <p role="alert" className="text-amber">{found.charAt(0).toUpperCase() + found.slice(1)}.</p>;
-  if (!found.length) return <p className="text-ash">Nothing there matches “{query}”.</p>;
+  if (!found.length) return <p className="text-soft">Nothing there matches “{query}”.</p>;
   return <ServerList servers={found} link={(s) => `/hub/found?q=${encodeURIComponent(query)}&id=${s.id}`} />;
 }
 
@@ -33,12 +33,12 @@ export default async function Hub({ searchParams }: { searchParams: Promise<{ q?
       </form>
       <section className="space-y-3" aria-labelledby="ours">
         <h2 id="ours">{query || known ? `${servers.length} in our list` : "Our list"}{known && `, ${categoryName(known)}`}</h2>
-        {servers.length ? <ServerList servers={servers} link={(s) => `/hub/${s.id}`} /> : <p className="text-ash">Nothing here matches yet. {query.length > 1 && "Try the public registry below."} <Link href="/hub">See every server</Link></p>}
+        {servers.length ? <ServerList servers={servers} link={(s) => `/hub/${s.id}`} /> : <p className="text-soft">Nothing here matches yet. {query.length > 1 && "Try the public registry below."} <Link href="/hub">See every server</Link></p>}
       </section>
-      <section className="space-y-3 border-t border-slate pt-6" aria-labelledby="public">
+      <section className="space-y-3 border-t border-line pt-6" aria-labelledby="public">
         <h2 id="public">The public MCP Registry</h2>
-        {query.length < 2 ? <p className="text-ash">Search for something above to look there too.</p> : more ? (
-          <Suspense key={query} fallback={<p role="status" className="text-ash">Searching the MCP Registry</p>}><Registry query={query} /></Suspense>
+        {query.length < 2 ? <p className="text-soft">Search for something above to look there too.</p> : more ? (
+          <Suspense key={query} fallback={<p role="status" className="text-soft">Searching the MCP Registry</p>}><Registry query={query} /></Suspense>
         ) : <>
           <p className="max-w-prose">Thousands of servers that anyone can publish. Nobody reviews what they do. Searching sends “{query}” to registry.modelcontextprotocol.io.</p>
           <Link className="button" scroll={false} href={`/hub?${new URLSearchParams({ q: query, category: known, more: "1" })}#public`}>Search there for “{query}”</Link>

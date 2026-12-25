@@ -35,16 +35,16 @@ export function Schematic({ data, inputs }: { data: ToolResult; inputs: Record<s
   const d = drawing(data, inputs);
   if (!d) return null;
   return (
-    <figure className="drawing-grid rounded-panel border border-rule">
+    <figure className="drawing-grid rounded-panel border border-edge">
       <svg viewBox="0 0 480 215" role="img" aria-label={`${d.title}: source ${d.source}, ${d.series}, ${d.shunt}`} className="mx-auto block w-full max-w-xl">
-        <g fill="none" stroke="var(--color-green)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke="var(--color-blue)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
           <path d="M90 95V50h70l6-10 12 20 12-20 12 20 12-20 6 10h110M90 125v45h240" />
           <path d="M72 95h36M80 105h20M72 115h36M80 125h20" />
           <path d={SHUNT[d.part]} />
           {d.part === "led" && <path className="lit" d="M356 98l16-10M372 88h-8M372 88l-3 7M360 114l16-10M376 104h-8M376 104l-3 7" />}
           <path d="M210 170v10M198 180h24M202 186h16M206 192h8" />
         </g>
-        <g fill="var(--color-chalk)" fontSize={16} fontWeight={500}>
+        <g fill="var(--color-ink)" fontSize={16} fontWeight={500}>
           <text x={62} y={115} textAnchor="end">{d.source}</text>
           <text x={190} y={28} textAnchor="middle">{d.series}</text>
           <text x={d.part === "led" ? 386 : 362} y={d.part === "led" ? 128 : 115}>{d.shunt}</text>

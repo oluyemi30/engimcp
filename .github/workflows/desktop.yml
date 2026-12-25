@@ -37,6 +37,7 @@ jobs:
           path: |
             apps/desktop/dist/*.exe
             apps/desktop/dist/smoke.png
+            apps/desktop/dist/dashboard.png
           if-no-files-found: error
   release:
     needs: build
@@ -50,7 +51,9 @@ jobs:
         with:
           path: files
       - run: |
-          mkdir out && find files -type f ! -name smoke.png -exec mv {} out/ \;
+          mkdir out && find files -type f ! -name "*.png" -exec mv {} out/ \;
+          # The website links to this name, which must stay the same in every release.
+          cp out/EngiMCP-*-win-x64.exe out/EngiMCP-win-x64.exe
           (cd out && sha256sum * > SHA256SUMS.txt)
           version="${GITHUB_REF_NAME#release/}"
           gh release create "$version" out/* --target "$GITHUB_SHA" --title "EngiMCP ${version#v}" --notes-file "docs/releases/$version.md"

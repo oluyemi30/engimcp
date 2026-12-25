@@ -40,6 +40,12 @@ try {
   const page = browser.contexts()[0].pages()[0];
   await page.getByRole("heading", { name: "What are you working out?" }).waitFor({ timeout: 150_000 });
   console.log(`Studio opened after ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  const stage = page.locator(".bench-stage:is(.live, .picture)");
+  await stage.waitFor({ timeout: 90_000 });
+  const picture = await page.evaluate(async () => (await fetch("/bench.webp")).status);
+  if (picture !== 200) throw new Error(`the picture for computers without 3D is missing (${picture})`);
+  console.log(`Dashboard picture: ${(await stage.getAttribute("class")).includes("live") ? "3D" : "still"}`);
+  await page.screenshot({ path: join(dist, "dashboard.png") });
   for (const [name, answer] of [["Beam analysis", /Reactions/], ["Symbolic algebra and calculus", /2\*cos\(x\)/]]) {
     await page.getByRole("link", { name: "Dashboard" }).click();
     await page.getByRole("link", { name, exact: true }).click();

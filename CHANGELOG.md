@@ -1,5 +1,14 @@
 # Changelog
 
+## Desktop app 0.3.1, December 2026
+
+- The desktop app has the light design of the website. The dashboard opens on a drawing that is built into a
+  circuit board, and the camera goes to the bridge, the gears, the pump, the chip or the robot arm when you
+  point at a tool. It stops while another window is in use, and it stays still for people who ask for less motion.
+- Parts that you generate open in 3D, as a solid or as a drawing, with their size measured from the file.
+- The file name of the installer has the version in it.
+- The engine and its tools are the same as in 0.3.0.
+
 ## Website, December 2026
 
 - A light design. The page opens with a white technical drawing that is built into a green circuit board as

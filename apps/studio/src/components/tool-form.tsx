@@ -63,7 +63,7 @@ export function ToolForm({ tool, projects, example, projectId, workflow }: { too
           return (
             <div key={field.name}>
               <label htmlFor={id} className="mb-1 block font-medium">
-                {field.label}{!field.required && <span className="font-normal text-ash"> (optional)</span>}
+                {field.label}{!field.required && <span className="font-normal text-soft"> (optional)</span>}
               </label>
               {field.kind === "choice" || field.kind === "boolean" ? (
                 <select {...shared}>
@@ -75,7 +75,7 @@ export function ToolForm({ tool, projects, example, projectId, workflow }: { too
               ) : (
                 <input {...shared} type="text" autoComplete="off" spellCheck={false} placeholder={field.placeholder} />
               )}
-              <p id={`${id}-help`} className={error ? "mt-1 text-red" : "mt-1 text-ash"}>
+              <p id={`${id}-help`} className={error ? "mt-1 text-red" : "mt-1 text-soft"}>
                 {error ?? [field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${unitName(field.unit)}.`].filter(Boolean).join(" ")}
               </p>
             </div>
@@ -101,8 +101,8 @@ export function ToolForm({ tool, projects, example, projectId, workflow }: { too
       {!workflow && <div aria-live="polite">{result ? (
         <div className="space-y-6"><Schematic data={result} inputs={ran} /><ResultSheet data={result} /></div>
       ) : (
-        <div className="drawing-grid grid min-h-72 place-items-center rounded-panel border border-slate p-6 text-center">
-          <div className="space-y-4 text-ash"><Glyph tool={tool.name} className="mx-auto h-16 w-24" /><p>The result appears here, with its method, assumptions and checks.</p></div>
+        <div className="drawing-grid grid min-h-72 place-items-center rounded-panel border border-line p-6 text-center">
+          <div className="space-y-4 text-soft"><Glyph tool={tool.name} className="mx-auto h-16 w-24" /><p>The result appears here, with its method, assumptions and checks.</p></div>
         </div>
       )}</div>}
     </div>

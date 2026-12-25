@@ -12,11 +12,11 @@ export default async function Projects() {
     <div className="space-y-6">
       <h1>Projects</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <ul className="divide-y divide-slate border-y border-slate">
+        <ul className="divide-y divide-line border-y border-line">
           {projects.map((p) => (
-            <li key={p.id}><Link href={`/projects/${p.id}`} className="flex justify-between gap-4 px-2 py-3 hover:bg-charcoal">
-              <span><span className="font-medium">{p.name}</span>{p.description && <span className="block text-ash">{p.description}</span>}</span>
-              <span className="number shrink-0 text-ash">{p.executions} {p.executions === 1 ? "execution" : "executions"}</span>
+            <li key={p.id}><Link href={`/projects/${p.id}`} className="flex justify-between gap-4 px-2 py-3 hover:bg-paper">
+              <span><span className="font-medium">{p.name}</span>{p.description && <span className="block text-soft">{p.description}</span>}</span>
+              <span className="number shrink-0 text-soft">{p.executions} {p.executions === 1 ? "execution" : "executions"}</span>
             </Link></li>
           ))}
         </ul>
