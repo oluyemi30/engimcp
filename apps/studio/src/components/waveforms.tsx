@@ -27,7 +27,7 @@ export function Waveforms({ time, traces }: { time: number[]; traces: Trace[] })
               {[0.25, 0.5, 0.75].map((x) => (
                 <line key={x} x1={W * x} x2={W * x} y1={0} y2={H} stroke="var(--color-slate)" vectorEffect="non-scaling-stroke" />
               ))}
-              <polyline points={points} fill="none" stroke="var(--color-green)" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <polyline points={points} fill="none" stroke={trace.unit === "A" ? "var(--color-amber)" : "var(--color-green)"} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
           </figure>
         );

@@ -15,10 +15,10 @@ export default async function Dashboard() {
   const start = START.flatMap((name) => ready.find((t) => t.name === name) ?? []);
   return (
     <div className="space-y-6">
-      <section className="drawing-grid space-y-6 rounded-panel border border-slate p-5 sm:p-8">
-        <h1>What are you working out?</h1>
+      <section className="board space-y-6 rounded-panel p-5 sm:p-8">
+        <h1 className="sm:text-6xl">What are you working out?</h1>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {start.map((t) => <li key={t.name}><Link href={`/tools/${t.name}`} className="tile"><Glyph tool={t.name} className="h-8 w-12 text-ash" /><span className="font-medium">{t.title}</span></Link></li>)}
+          {start.map((t) => <li key={t.name}><Link href={`/tools/${t.name}`} className="tile"><Glyph tool={t.name} className="h-8 w-12" /><span className="font-medium">{t.title}</span></Link></li>)}
         </ul>
         <p><Link href="/tools">See all {ready.length} tools</Link></p>
       </section>
