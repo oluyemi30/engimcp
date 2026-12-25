@@ -1,4 +1,4 @@
-# Builds the desktop app on each system and tests the packaged app there. Pushing a branch named
+# Builds the Windows app and tests the packaged app. Pushing a branch named
 # release/v0.2.0 also publishes that version. Any other branch under desktop/ only builds.
 name: Desktop app
 on:
@@ -7,13 +7,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-22.04]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -30,21 +29,13 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Test the packaged app
-        if: runner.os != 'Linux'
         run: npm test
-        working-directory: apps/desktop
-      - name: Test the packaged app
-        if: runner.os == 'Linux'
-        run: xvfb-run -a npm test
         working-directory: apps/desktop
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}
+          name: windows
           path: |
             apps/desktop/dist/*.exe
-            apps/desktop/dist/*.dmg
-            apps/desktop/dist/*.deb
-            apps/desktop/dist/*.tar.gz
             apps/desktop/dist/smoke.png
           if-no-files-found: error
   release:

@@ -4,7 +4,7 @@ Done in 0.1: core, MCP over stdio and HTTP, mathematics, electronics, ngspice, O
 history, the command line, and Studio.
 
 Done in 0.2: civil and structural, mechanical, fluids and heat, control and robotics, simple 3D parts,
-the hosted server, and a desktop app for Windows, macOS and Linux.
+the hosted server, and a desktop app for Windows.
 
 Next, in this order:
 
@@ -15,7 +15,7 @@ Next, in this order:
 4. **Simulation**: finite elements for solids, then flow.
 5. **Electrical power**: load flow with pandapower.
 6. **Robotics**: ROS 2, then Gazebo.
-7. **Platform**: signed installers, automatic updates, multi-step workflows, user accounts, and packages
+7. **Platform**: signed installers, Mac and Linux downloads, automatic updates, multi-step workflows, user accounts, and packages
    on PyPI.
 
 The reasons for this order are in [engineering integrations](research/engineering-integrations.md).

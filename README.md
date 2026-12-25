@@ -26,7 +26,7 @@ workspace that runs on your computer.
 
 ## Download the desktop app
 
-Get it for Windows, Mac or Linux from the [latest release](https://github.com/oluyemi30/engimcp/releases/latest).
+Get it for Windows 10 or 11 from the [latest release](https://github.com/oluyemi30/engimcp/releases/latest).
 It has every tool, needs nothing else installed (except ngspice for circuit simulation), and can give
 its tools to Claude Desktop. It is not signed with a paid certificate, so the first start shows a
 warning: the release page says what to do.

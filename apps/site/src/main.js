@@ -81,10 +81,6 @@ for (const list of $$("[role=tablist]")) {
   });
 }
 
-// --- Put the visitor's own system first ---
-const agent = navigator.userAgent, system = /Android|iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1) ? "" : /Windows/.test(agent) ? "windows" : /Mac/.test(agent) ? "mac" : /Linux/.test(agent) ? "linux" : "";
-if (system) { const item = $(`#files [data-system=${system}]`); item.classList.add("yours"); item.parentElement.prepend(item); }
-
 // --- 3D model ---
 async function start() {
   const canvas = $("#model"), stage = $("#stage"), small = innerWidth < 760;

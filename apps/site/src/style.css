@@ -60,9 +60,7 @@ h2 + p { margin-top: 1.4rem; }
 .fine { margin-top: 2rem; font-size: 1.0625rem; max-width: 72ch; }
 /* Download */
 #download { background: var(--ink); color: var(--white); }
-#files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem; margin-top: 3.5rem; }
-#files li { border-top: 6px solid #4a627a; padding-top: 1.25rem; } #files h3 { font-size: 2.4rem; } #files .button { margin: 1.25rem 0; background: var(--white); color: var(--ink); } #files .button:hover { background: var(--yellow); }
-#files .yours { border-color: var(--orange); } #files .yours .button { background: var(--orange); }
+#download .button { background: var(--orange); color: var(--ink); min-height: 3.75rem; font-size: 1.5rem; } #download .button:hover { background: var(--yellow); }
 /* Connect */
 #connect { background: var(--yellow); }
 .address { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 2.5rem 0; }
