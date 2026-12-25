@@ -1,3 +1,5 @@
+import type { Listing } from "./hub";
+
 export type Origin = "calculated" | "generated" | "simulated" | "measured" | "inspected";
 
 export interface ToolResult {
@@ -101,6 +103,23 @@ export interface FirmwareProject {
 export interface FirmwareCheck {
   ready_to_build: boolean;
   findings: { severity: "error" | "warning" | "info"; environment: string | null; message: string }[];
+}
+
+export interface CheckResult { reachable: boolean; message: string; seconds: number; server_name: string; server_version: string; tools: string[] }
+export interface Connection {
+  id: string; name: string; listing: Listing; way: number; inputs: Record<string, string>; enabled: boolean;
+  command: string | null; check: CheckResult | null; checked_at: string | null; created_at: string;
+}
+
+export interface WorkflowInfo {
+  id: string; name: string; discipline: string; description: string; basis: string[]; limits: string[];
+  steps: { id: string; title: string; tool: string; optional: boolean }[]; example: Record<string, unknown>; input_schema: Schema;
+}
+export interface WorkflowRun {
+  id: string; project_id: string; workflow_id: string; status: "running" | "waiting" | "success" | "error"; inputs: Record<string, unknown>;
+  steps: { id: string; title: string; tool: string; status: string; execution_id: string | null; note: string; unit?: string }[];
+  conclusions: { text: string; detail: string; passed: boolean | null }[];
+  created_at: string; finished_at: string | null; results?: Record<string, ToolResult | null>;
 }
 
 export interface Project { id: string; name: string; description: string; created_at: string; executions?: number }

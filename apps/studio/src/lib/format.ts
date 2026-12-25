@@ -1,5 +1,5 @@
 const PREFIXES: [number, string][] = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
-const SCALED = new Set(["V", "A", "ohm", "W", "s", "Hz", "F", "H", "C", "J", "N", "N*m", "Pa", "m"]);
+const SCALED = new Set(["N/m", "V", "A", "ohm", "W", "s", "Hz", "F", "H", "C", "J", "N", "N*m", "Pa", "m"]);
 const symbol = (unit: string) => unit.replace("ohm", "Ω").replace("deg/", "°/").replace(/^deg$/, "°").replace(/\*/g, "·").replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/\^4/g, "⁴");
 
 const plain = (value: number) => {
@@ -24,9 +24,15 @@ export const words = (name: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
+/** With the year, for reports. */
+export const onDate = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** The symbol that says most about a workflow. */
+export const WORKFLOW_GLYPH: Record<string, string> = { "concrete-beam": "calculate_concrete_beam", "motor-shaft": "calculate_shaft", "led-circuit": "calculate_resistor_value" };
+
 export const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export const STATUS_WORDS: Record<string, string> = {
-  success: "Done", error: "Failed", approval_required: "Needs approval", running: "Running", rejected: "Rejected",
+  success: "Done", error: "Failed", approval_required: "Needs approval", running: "Running", rejected: "Rejected", skipped: "Skipped", waiting: "Waiting for you",
 };

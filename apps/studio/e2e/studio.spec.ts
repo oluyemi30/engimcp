@@ -100,6 +100,85 @@ test("a firmware project is inspected, and its build waits for a person", async 
   await expect(page.getByRole("link", { name: "Download lamp-uno.hex" })).toBeVisible({ timeout: 600_000 });
 });
 
+test("a server is found, set up for a client and kept", async ({ page }) => {
+  await page.goto("/hub");
+  await page.getByLabel("Search").fill("cad fem");
+  await page.getByRole("search").getByRole("button", { name: "Search" }).click();
+  await page.getByRole("link", { name: /FreeCAD/ }).click();
+  await expect(page.getByText("Nobody at EngiMCP has reviewed its code", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("claude_desktop_config.json")).toContainText("freecad-mcp==0.1.35");
+  await page.getByLabel("Your AI client").selectOption("Claude Code");
+  await expect(page.getByLabel("Command or address")).toContainText("claude mcp add --scope user --transport stdio freecad -- uvx freecad-mcp==0.1.35");
+  await page.goto("/hub/filesystem");
+  await page.getByRole("button", { name: "Keep in My connections" }).click();
+  await expect(page.getByText("folder is needed", { exact: false })).toBeVisible();
+  await page.getByLabel("The folder that it may use").fill("/data/my files");
+  await page.getByRole("button", { name: "Keep in My connections" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "My connections" })).toBeVisible();
+  await expect(page.getByText("npx -y @modelcontextprotocol/server-filesystem@2.5.0 '/data/my files'")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Test connection" })).toBeDisabled();
+  await page.getByRole("button", { name: "Turn off filesystem" }).click();
+  await expect(page.getByText("Turned off")).toBeVisible();
+  await page.getByRole("button", { name: "Remove filesystem" }).click();
+  await expect(page.getByText("Nothing yet.")).toBeVisible();
+});
+
+test("a real MCP server is tested, with a key that is not stored", async ({ page, request }) => {
+  const auth = { Authorization: `Bearer ${token()}` };
+  const listing = { schema_version: 1, id: "own", name: "Own server", description: "This one", publisher: { name: "Me" }, license: "MIT", version: "1.0.0",
+    connect: [{ type: "http", url: "http://127.0.0.1:8799/mcp", sign_in: "token", token: { name: "TOKEN", description: "The key", secret: true } }] };
+  expect((await request.post(`${api}/hub/connections`, { headers: auth, data: { listing, name: "own" } })).ok()).toBe(true);
+  await page.goto("/hub/connections");
+  await page.getByRole("button", { name: "Test connection" }).click();
+  await expect(page.getByText(/it wants you to sign in/)).toBeVisible({ timeout: 20_000 });
+  await page.getByLabel("TOKEN").fill(token());
+  await page.getByRole("button", { name: "Test connection" }).click();
+  await expect(page.getByText(/It answered with \d+ tools/)).toBeVisible({ timeout: 20_000 });
+  expect(await (await request.get(`${api}/hub/connections`, { headers: auth })).text()).not.toContain(token());
+});
+
+test("a listing is checked before it can be sent", async ({ page }) => {
+  await page.goto("/hub/submit");
+  await page.getByRole("button", { name: "Check it" }).click();
+  await expect(page.getByRole("link", { name: "Open the GitHub form" })).toHaveAttribute("href", /github\.com\/oluyemi30\/engimcp\/issues\/new\?template=mcp_server/);
+  await page.getByLabel("Your listing").fill('{"schema_version": 1}');
+  await expect(page.getByRole("link", { name: "Open the GitHub form" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check it" }).click();
+  await expect(page.getByText("publisher: Field required")).toBeVisible();
+});
+
+test("a workflow runs every step and gives a printable report", async ({ page }) => {
+  await page.goto("/workflows/concrete-beam");
+  await page.getByRole("button", { name: "Run every step" }).click();
+  await expect(page.getByText("Span is needed")).toBeVisible();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Run every step" }).click();
+  await expect(page.getByText("Bending strength is enough")).toBeVisible();
+  await expect(page.getByRole("article", { name: "Result" })).toHaveCount(4);
+  await expect(page.getByRole("img", { name: /Bending moment from 0 to 6 m/ })).toBeVisible();
+  const report = await page.pdf({ path: join(process.env.ENGIMCP_HOME ?? "", "report.pdf"), preferCSSPageSize: true, format: "A4" });
+  expect(report.subarray(0, 4).toString()).toBe("%PDF");
+  await page.goto("/workflows");
+  await expect(page.getByRole("link", { name: "Reinforced concrete beam", exact: true }).last()).toHaveAttribute("href", /runs/);
+});
+
+test("a workflow with a wrong input says where it stopped", async ({ page }) => {
+  await page.goto("/workflows/concrete-beam");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByLabel("Effective depth").fill("600 mm");
+  await page.getByRole("button", { name: "Run every step" }).click();
+  await expect(page.getByText("The effective depth must be smaller than the full depth", { exact: false })).toBeVisible();
+});
+
+test("the menu works on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.locator("summary", { hasText: "Menu" }).click();
+  await page.getByRole("link", { name: "Workflows", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Workflows" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Firmware", exact: true })).toBeHidden();
+});
+
 test("a beam is drawn with its forces", async ({ page }) => {
   await page.goto("/tools/analyze_beam");
   await page.getByRole("button", { name: "Fill in an example" }).click();
@@ -162,7 +241,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/projects", "/firmware", "/firmware/lamp", "/modules", "/executions", "/connect"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

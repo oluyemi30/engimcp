@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { runTool } from "@/lib/actions";
+import { runTool, startWorkflow } from "@/lib/actions";
 import { fieldsOf, toArguments } from "@/lib/form";
 import type { Project, Tool, ToolResult } from "@/lib/types";
 import { Glyph } from "./glyph";
@@ -13,7 +13,7 @@ const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "
 /** "newton / metre**2" reads as "newton / metre²". */
 const unitName = (unit: string) => UNITS[unit] ?? unit.replace("delta_degC", "°C").replaceAll("**2", "²").replaceAll("**3", "³").replaceAll("**4", "⁴").replaceAll(" * ", " ");
 
-export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; projects: Project[]; example?: Record<string, unknown>; projectId?: string }) {
+export function ToolForm({ tool, projects, example, projectId, workflow }: { tool: Tool; projects: Project[]; workflow?: string; example?: Record<string, unknown>; projectId?: string }) {
   const router = useRouter();
   const fields = useMemo(() => fieldsOf(tool.input_schema), [tool]);
   const blank = () => Object.fromEntries(fields.map((f) => [f.name, f.initial]));
@@ -31,6 +31,12 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
     setProblem("");
     setErrors("errors" in parsed ? parsed.errors : {});
     if ("errors" in parsed) return setResult(null);
+    if (workflow) return start(async () => {
+      const reply = await startWorkflow(workflow, parsed.arguments, project).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
+      if (!reply.ok) return setProblem(reply.message);
+      if (reply.data.run) return router.push(`/workflows/runs/${reply.data.run.id}`);
+      setErrors(Object.fromEntries(reply.data.details.map((d) => [d.field.split(".")[0] ?? "", d.message])));
+    });
     start(async () => {
       const reply = await runTool(tool.name, parsed.arguments, project).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
       if (!reply.ok) {
@@ -45,7 +51,7 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
   }
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(20rem,26rem)_1fr]">
+    <div className={workflow ? "" : "grid items-start gap-6 xl:grid-cols-[minmax(20rem,26rem)_1fr]"}>
       <form onSubmit={submit} noValidate className="panel space-y-4">
         {fields.map((field) => {
           const id = `field-${field.name}`, error = errors[field.name];
@@ -82,7 +88,7 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
           </select>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button className="button button-primary" disabled={busy}>{busy ? "Running" : tool.read_only ? "Run" : "Request approval"}</button>
+          <button className="button button-primary" disabled={busy}>{busy ? "Running" : workflow ? "Run every step" : tool.read_only ? "Run" : "Request approval"}</button>
           {example && (
             <button type="button" className="button" disabled={busy} onClick={() => {
               setErrors({});
@@ -92,13 +98,13 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
         </div>
         {problem && <p role="alert" className="text-red">{problem}</p>}
       </form>
-      <div aria-live="polite">{result ? (
+      {!workflow && <div aria-live="polite">{result ? (
         <div className="space-y-6"><Schematic data={result} inputs={ran} /><ResultSheet data={result} /></div>
       ) : (
         <div className="drawing-grid grid min-h-72 place-items-center rounded-panel border border-slate p-6 text-center">
           <div className="space-y-4 text-ash"><Glyph tool={tool.name} className="mx-auto h-16 w-24" /><p>The result appears here, with its method, assumptions and checks.</p></div>
         </div>
-      )}</div>
+      )}</div>}
     </div>
   );
 }

@@ -2,31 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-const PAGES = [["/", "Dashboard"], ["/tools", "Tools"], ["/projects", "Projects"], ["/firmware", "Firmware"], ["/modules", "Modules"], ["/executions", "Executions"], ["/connect", "Connect AI"]] as const;
+const GROUPS: [string, [string, string][]][] = [
+  ["Engineering", [["/", "Dashboard"], ["/workflows", "Workflows"], ["/tools", "Tools"], ["/firmware", "Firmware"], ["/projects", "Projects"], ["/executions", "Executions"]]],
+  ["Connect", [["/hub", "MCP Hub"], ["/hub/connections", "My connections"], ["/connect", "Connect AI"]]],
+  ["Set up", [["/modules", "Modules"]]],
+];
+const HREFS = GROUPS.flatMap(([, pages]) => pages.map(([href]) => href));
+/** The longest address that fits, so that My connections does not also mark MCP Hub. */
+const current = (path: string) => HREFS.filter((h) => (h === "/" ? path === "/" : path === h || path.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0];
+
+const Count = ({ waiting }: { waiting: number }) => waiting > 0 && (
+  <span className="number rounded-full bg-amber px-2 text-sm font-semibold text-graphite">{waiting}<span className="sr-only"> waiting for approval</span></span>
+);
+
+function Pages({ waiting, here }: { waiting: number; here: string | undefined }) {
+  return GROUPS.map(([group, pages]) => (
+    <div key={group}>
+      <h2 className="px-3 pb-1 font-sans text-base font-normal text-ash">{group}</h2>
+      <ul>
+        {pages.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} aria-current={href === here ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-2 rounded-panel px-3 md:min-h-10 ${href === here ? "bg-slate font-medium shadow-[inset_3px_0_var(--color-green)]" : "hover:bg-charcoal"}`}>
+              {label}{href === "/executions" && <Count waiting={waiting} />}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
 
 export function Nav({ waiting }: { waiting: number }) {
-  const path = usePathname();
+  const path = usePathname(), here = current(path), menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (menu.current) menu.current.open = false; }, [path]);
   return (
-    <nav aria-label="Main" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-      <ul className="flex gap-1 md:flex-col">
-        {PAGES.map(([href, label]) => {
-          const here = href === "/" ? path === "/" : path.startsWith(href);
-          return (
-            <li key={href}>
-              <Link href={href} aria-current={here ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-panel px-3 whitespace-nowrap ${here ? "bg-slate font-medium text-chalk shadow-[inset_0_-2px_var(--color-green)] md:shadow-[inset_3px_0_var(--color-green)]" : "text-ash hover:text-chalk"}`}>
-                {label}
-                {href === "/executions" && waiting > 0 && (
-                  <span className="number rounded-full bg-amber px-2 text-sm font-semibold text-graphite">
-                    {waiting}<span className="sr-only"> waiting for approval</span>
-                  </span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <nav aria-label="Main" className="space-y-5 max-md:hidden"><Pages waiting={waiting} here={here} /></nav>
+      <details ref={menu} className="md:hidden" onKeyDown={(e) => { if (e.key === "Escape" && menu.current) { menu.current.open = false; menu.current.querySelector("summary")?.focus(); } }}>
+        <summary className="button list-none gap-2 [&::-webkit-details-marker]:hidden">Menu <Count waiting={waiting} /></summary>
+        <nav aria-label="Main" className="absolute inset-x-0 z-20 mt-3 grid grid-cols-2 gap-x-3 gap-y-5 border-y border-rule bg-graphite p-4"><Pages waiting={waiting} here={here} /></nav>
+      </details>
+    </>
   );
 }

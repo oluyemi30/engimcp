@@ -20,6 +20,7 @@
   --color-fluids: #4fe0e8;
   --color-control: #c4a5ff;
   --color-design: #f2f7fb;
+  --color-hub: #a5b4ff;
   --color-embedded: #ff9ed8;
   --radius-panel: 4px;
 }
@@ -58,5 +59,22 @@ td, th { text-align: left; vertical-align: top; }
   .button { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-panel border border-rule px-4 font-medium hover:bg-slate disabled:cursor-wait disabled:opacity-60; }
   .button-primary { @apply border-green bg-green text-graphite hover:bg-green/85; }
   .number { font-variant-numeric: tabular-nums; }
+}
+/* A printed page is a report: dark ink on white, and no controls. */
+@media print {
+  @page { margin: 16mm; }
+  :root {
+    color-scheme: light; --color-graphite: #fff; --color-charcoal: #fff; --color-slate: #c9d1d9; --color-rule: #6b7785; --color-chalk: #0d1b2a; --color-ash: #46535f;
+    --color-green: #0b6b3a; --color-amber: #8a5200; --color-red: #a3200d; --color-civil: #b34a00; --color-fluids: #00707a;
+  }
+  body { font-size: 11pt; }
+  body > div, main { display: block !important; max-width: none !important; padding: 0 !important; }
+  .button, details { display: none !important; }
+  .panel, article { padding: 0 !important; border-color: var(--color-slate); }
+  figure, tr, dl > div, .keep { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .max-h-96 { max-height: none !important; }
+  .readout { font-size: 20pt !important; text-shadow: none; }
+  a:not([class]) { color: inherit; text-decoration: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

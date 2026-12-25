@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP Hub: servers for engineers and developers, EngiMCP</title>
+  <meta name="description" content="Find MCP servers for CAD, electronics, robotics, simulation and software work, and get the exact settings for Claude, Cursor, VS Code and Codex.">
+  <meta name="theme-color" content="#ffc933">
+  <meta property="og:title" content="EngiMCP Hub: MCP servers for engineers">
+  <meta property="og:description" content="Find an MCP server, see what it can reach, and get the exact settings for your AI client.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://engimcp.vercel.app/hub/">
+  <meta property="og:image" content="https://engimcp.vercel.app/og.jpg">
+  <link rel="icon" href="/icon.png" type="image/png">
+</head>
+<body class="hub">
+<a class="skip" href="#main">Skip to content</a>
+<header class="solid"><div class="wrap">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
+  <nav aria-label="Main"><ul>
+    <li><a href="/#fields">What it does</a></li><li><a href="/hub/" aria-current="page">MCP Hub</a></li><li><a href="/#download">Download</a></li>
+    <li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li><li><a class="button" href="/#connect">Add to Claude</a></li>
+  </ul></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div id="explore">
+  <div class="hubtop"><div class="wrap">
+    <h1>Find an MCP server for the job</h1>
+    <p class="lead">CAD, circuits, robots, notebooks and code. See what each one can reach, then copy the exact settings for your AI client.</p>
+    <form id="search" role="search">
+      <div class="grow"><label for="q">Search</label><input id="q" type="search" maxlength="100" placeholder="Try pcb, robot or browser" autocomplete="off"></div>
+      <div><label for="category">Category</label><select id="category"><option value="">Every category</option></select></div>
+    </form>
+  </div></div>
+  <section class="results"><div class="wrap">
+    <h2 id="count" aria-live="polite">Servers</h2>
+    <ul id="list" class="servers"></ul>
+    <p id="none" hidden>Nothing in this list matches. The <a id="public" href="https://registry.modelcontextprotocol.io">public MCP Registry</a> has thousands more, which nobody has reviewed. EngiMCP Studio can search it for you.</p>
+  </div></section>
+  <section id="submit"><div class="wrap">
+    <h2>Made a server? Add it</h2>
+    <p>Anyone can propose one, with a free GitHub account. A maintainer checks the listing in the open. A listing is only a description: nothing that you send runs here.</p>
+    <div class="actions"><a class="button" href="https://github.com/oluyemi30/engimcp/issues/new?template=mcp_server.yml">Submit a server</a><a class="button quiet" href="https://github.com/oluyemi30/engimcp/blob/main/docs/modules/publishing.md">Read the rules</a></div>
+    <p class="fine">“Not reviewed” means that nobody at EngiMCP has read the server’s code. It is a fact, not a complaint: so far, that is true of every server here except our own.</p>
+  </div></section>
+</div>
+<article id="server" class="wrap" hidden></article>
+<noscript><p class="wrap">This page needs JavaScript. The same list is <a href="https://github.com/oluyemi30/engimcp/tree/main/packages/hub/src/engimcp_hub/servers">on GitHub</a>.</p></noscript>
+</main>
+<footer><div class="wrap">
+  <a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
+  <p>Names belong to their owners. EngiMCP is not affiliated with the publishers of the servers listed here.</p>
+</div></footer>
+<script type="module" src="/src/hub.js"></script>
+</body>
+</html>

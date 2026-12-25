@@ -21,7 +21,7 @@
 <header><div class="wrap">
   <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
   <nav aria-label="Main"><ul>
-    <li><a href="#fields">What it does</a></li><li><a href="#download">Download</a></li>
+    <li><a href="#fields">What it does</a></li><li><a href="/hub/">MCP Hub</a></li><li><a href="#download">Download</a></li>
     <li><a href="https://github.com/oluyemi30/engimcp">GitHub</a></li><li><a class="button" href="#connect">Add to Claude</a></li>
   </ul></nav>
 </div></header>
@@ -120,18 +120,34 @@
     <li class="electronics"><svg viewBox="0 0 84 84" aria-hidden="true" class=""><path d="M4 42h16l5-14 9 28 9-28 9 28 5-14h23" class="pulse"/></svg><h3>Electrical and electronics</h3><p>Resistors, capacitors, circuit analysis, ngspice simulation</p></li>
     <li class="control"><svg viewBox="0 0 84 84" aria-hidden="true" class=""><path class="faint" d="M4 74h30M19 74V58"/><g class="wave"><path d="M19 58 46 30"/><circle cx="19" cy="58" r="5"/><g class="wrist"><path d="M46 30l24 12"/><circle cx="46" cy="30" r="5"/><path d="M66 48l8-2 4-8"/></g></g></svg><h3>Control and robotics</h3><p>Transfer functions, PID, margins, step response, arm kinematics</p></li>
     <li class="design"><svg viewBox="0 0 84 84" aria-hidden="true" class="draw"><path d="M42 8 72 24v34L42 76 12 58V24z"/><path d="M12 24l30 17 30-17M42 41v35"/></svg><h3>Part design</h3><p>Plates, flanges, brackets and gears as STL and DXF files. On your computer only</p></li>
+    <li class="embedded"><svg viewBox="0 0 84 84" aria-hidden="true" class="draw"><rect x="16" y="22" width="52" height="40"/><path d="M34 34h16v16H34zM26 22V10M42 22V10M58 22V10M26 62v12M42 62v12M58 62v12"/></svg><h3>Embedded systems</h3><p>Check and compile PlatformIO projects, and see connected boards. It does not flash them. On your computer only</p></li>
     <li class="schematic"><svg viewBox="0 0 84 84" aria-hidden="true" class="draw"><rect x="26" y="20" width="32" height="44"/><path d="M26 30H8M26 42H8M26 54H8M58 30h18M58 42h18M58 54h18"/></svg><h3>Schematics</h3><p>OpenBench circuit schematics and KiCad export. On your computer only</p></li>
   </ul>
   <div class="split later">
     <div><h2>Not yet</h2><p>No tool does all of engineering, and we would rather say so. These are next on our list.</p></div>
     <ul class="plans">
-      <li><h3>Embedded systems</h3><p>ESP32 and Arduino projects with PlatformIO</p></li>
       <li><h3>Full CAD models</h3><p>Any shape, with STEP files</p></li>
       <li><h3>Finite elements and CFD</h3><p>Stress and flow in complex shapes</p></li>
       <li><h3>Power networks</h3><p>Load flow and fault levels</p></li>
       <li><h3>Robot simulation</h3><p>ROS 2 and Gazebo</p></li>
     </ul>
   </div>
+</div></section>
+
+<section id="flows"><div class="wrap split">
+  <div><h2>One form. The whole job. A report at the end.</h2><p>A workflow runs the tools in order and passes each answer to the next step. If a check fails, it stops there and tells you. Then print the report or save it as a PDF.</p>
+    <div class="actions"><a class="button" href="#download">Get the desktop app</a></div></div>
+  <ol class="flow">
+    <li><h3>Concrete beam</h3><p>Loads, then moment and shear, then bending and shear strength to ACI 318-19</p></li>
+    <li><h3>Motor shaft</h3><p>Torque, then bending, then a diameter, then a fatigue check</p></li>
+    <li><h3>LED circuit</h3><p>Resistor, then a simulation in ngspice, then a schematic</p></li>
+  </ol>
+</div></section>
+
+<section id="more"><div class="wrap">
+  <h2>Need a tool that we do not have?</h2>
+  <p>FreeCAD, KiCad, ROS, Jupyter and more have MCP servers of their own. The Hub shows what each one can reach, and gives you the settings for Claude, Cursor, VS Code or Codex.</p>
+  <div class="actions"><a class="button" href="/hub/">Open the MCP Hub</a></div>
 </div></section>
 
 <section id="safety"><div class="wrap">
@@ -146,7 +162,7 @@
 
 <footer><div class="wrap">
   <a class="brand" href="#main"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path class="hex" d="M46 21.6 28 11.2 10 21.6v20.8L28 52.8l18-10.4"/><path class="bar" d="M20 32h39"/></svg>EngiMCP</a>
-  <p>Version 0.2 is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
+  <p>Version 0.3 is an early release under the Apache 2.0 license. <a href="https://github.com/oluyemi30/engimcp">See the source on GitHub</a>.</p>
   <p>Built by Oluyemi Sopade. EngiMCP is not affiliated with Anthropic, OpenBench, ngspice or KiCad.</p>
 </div></footer>
 <script type="module" src="/src/main.js"></script>

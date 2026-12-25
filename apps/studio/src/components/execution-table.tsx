@@ -18,7 +18,7 @@ export function ExecutionTable({ rows, empty }: { rows: Execution[]; empty: Reac
           <tr key={row.id} className="border-t border-slate max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:py-1">
             <td className="py-1"><Link className="inline-flex min-h-9 items-center underline decoration-rule underline-offset-4 hover:decoration-green" href={`/executions/${row.id}`}>{words(row.tool)}</Link></td>
             <td className="py-2"><StatusWord status={row.status} /></td>
-            <td className="py-2 text-ash max-sm:hidden">{{ mcp: "AI client", api: "Studio", cli: "Command line" }[row.source] ?? row.source}</td>
+            <td className="py-2 text-ash max-sm:hidden">{{ mcp: "AI client", api: "Studio", cli: "Command line", workflow: "Workflow" }[row.source] ?? row.source}</td>
             <td className="number py-2 text-ash max-sm:col-span-2 max-sm:pt-0">{when(row.created_at)}</td>
           </tr>
         ))}

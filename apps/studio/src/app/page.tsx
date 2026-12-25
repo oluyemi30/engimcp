@@ -2,14 +2,15 @@ import Link from "next/link";
 import { ExecutionTable } from "@/components/execution-table";
 import { Glyph } from "@/components/glyph";
 import { get } from "@/lib/api";
-import type { Execution, Module, PlatformStatus, Project } from "@/lib/types";
+import { WORKFLOW_GLYPH } from "@/lib/format";
+import type { Execution, Module, PlatformStatus, Project, WorkflowInfo } from "@/lib/types";
 
 const START = ["analyze_beam", "calculate_shaft", "calculate_pipe_flow", "simulate_circuit", "analyze_control_system", "calculate_symbolic"];
 
 export default async function Dashboard() {
-  const [status, executions, modules, projects] = await Promise.all([
+  const [status, executions, modules, projects, workflows] = await Promise.all([
     get<PlatformStatus>("/api/status"), get<Execution[]>("/api/executions?limit=8"),
-    get<Module[]>("/api/modules"), get<Project[]>("/api/projects"),
+    get<Module[]>("/api/modules"), get<Project[]>("/api/projects"), get<WorkflowInfo[]>("/api/workflows"),
   ]);
   const ready = modules.filter((m) => m.status === "ready").flatMap((m) => m.tools);
   const start = START.flatMap((name) => ready.find((t) => t.name === name) ?? []);
@@ -22,6 +23,12 @@ export default async function Dashboard() {
         </ul>
         <p><Link href="/tools">See all {ready.length} tools</Link></p>
       </section>
+      <section className="space-y-3">
+        <h2>Do the whole job at once</h2>
+        <ul className="grid gap-3 xl:grid-cols-3">
+          {workflows.map((w) => <li key={w.id}><Link href={`/workflows/${w.id}`} className="tile items-start"><Glyph tool={WORKFLOW_GLYPH[w.id] ?? ""} className="mt-0.5 h-8 w-12" /><span><span className="block font-medium">{w.name}</span><span className="block text-ash">{w.steps.length} steps and a report</span></span></Link></li>)}
+        </ul>
+      </section>
       {status.awaiting_approval > 0 && (
         <p className="rounded-panel border border-amber p-4">
           <Link href="/executions?status=approval_required">{status.awaiting_approval} {status.awaiting_approval === 1 ? "call needs" : "calls need"} your approval</Link>
@@ -33,6 +40,11 @@ export default async function Dashboard() {
           <ExecutionTable rows={executions} empty={<>Nothing has run yet. <Link href="/tools/calculate_resistor_value">Size an LED resistor</Link> to see a result.</>} />
         </section>
         <div className="space-y-6">
+          <section className="rounded-panel border border-hub/60 p-4 sm:p-6">
+            <h2>MCP Hub</h2>
+            <p className="mt-1">Give your AI client more tools: CAD, KiCad, robots, notebooks and code.</p>
+            <p className="mt-3"><Link href="/hub">Explore servers</Link></p>
+          </section>
           <section className="panel space-y-3">
             <h2>Engines</h2>
             <ul className="space-y-3">

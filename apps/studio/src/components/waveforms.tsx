@@ -11,7 +11,8 @@ export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces
   return (
     <div className="space-y-5">
       {traces.map((trace) => {
-        const low = Math.min(...trace.samples), high = Math.max(...trace.samples);
+        const reach = Math.max(...trace.samples.map(Math.abs)), clean = (v: number) => (Math.abs(v) < reach * 1e-6 ? 0 : v); // rounding noise
+        const low = clean(Math.min(...trace.samples)), high = clean(Math.max(...trace.samples));
         const span = high - low || Math.abs(high) || 1;
         const flat = high === low;
         const y = (v: number) => (flat ? H / 2 : H - 4 - ((v - low) / span) * (H - 8));

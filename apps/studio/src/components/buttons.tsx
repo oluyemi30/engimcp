@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { createProject, decide, switchModule } from "@/lib/actions";
+import { continueWorkflow, createProject, decide, switchModule } from "@/lib/actions";
 
 const LOST = { ok: false as const, message: "Studio lost its connection. Try again." };
 
@@ -22,6 +22,22 @@ export function ApprovalButtons({ id }: { id: string }) {
     </div>
   );
 }
+
+export function ContinueButton({ id }: { id: string }) {
+  const [busy, start] = useTransition();
+  const [problem, setProblem] = useState("");
+  return (
+    <div className="space-y-2">
+      <button className="button button-primary" disabled={busy} onClick={() => start(async () => {
+        const reply = await continueWorkflow(id).catch(() => LOST);
+        setProblem(reply.ok ? "" : reply.message);
+      })}>Continue</button>
+      {problem && <p role="alert" className="text-red">{problem}</p>}
+    </div>
+  );
+}
+
+export const PrintButton = () => <button className="button print:hidden" onClick={() => window.print()}>Print or save as PDF</button>;
 
 export function CopyButton({ text }: { text: string }) {
   const [label, setLabel] = useState("Copy");

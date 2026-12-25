@@ -106,6 +106,8 @@ h2 + p { margin-top: 1.4rem; }
 @keyframes arm { to { transform: rotate(-22deg); } } @keyframes wrist { to { transform: rotate(48deg); } } @keyframes sketch { 0%, 8% { stroke-dashoffset: 340; } 70%, 100% { stroke-dashoffset: 0; } }
 .later { margin-top: clamp(4rem, 9vw, 7rem); border-top: 3px solid var(--ink); padding-top: 3rem; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.75rem 2rem; }
+/* Hub */
+#more { background: var(--yellow); }
 /* Trust */
 #safety { background: var(--concrete); }
 .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem; margin-top: 3.5rem; }
@@ -120,3 +122,5 @@ footer { background: var(--ink); color: var(--white); padding: 4rem 0; } footer 
   .panel .copy { background: linear-gradient(rgb(232 244 252 / 0), rgb(232 244 252 / .95) 3.5rem); margin-inline: -1.25rem; padding: 4rem 1.25rem 3rem; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+#flows { background: var(--pale); } .flow { display: grid; gap: 1px; background: var(--ink); border: 3px solid var(--ink); } .flow li { background: var(--white); padding: 1.4rem 1.6rem; }

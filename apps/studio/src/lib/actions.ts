@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, post, remove } from "./api";
-import type { Project, ToolResult } from "./types";
+import type { Listing } from "./hub";
+import type { CheckResult, Connection, Project, ToolResult, WorkflowRun } from "./types";
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; message: string };
 
@@ -58,4 +59,45 @@ export async function removeFirmware(name: string): Promise<string> {
   if (!reply.ok) return reply.message;
   revalidatePath("/", "layout");
   redirect("/firmware");
+}
+
+export async function addConnection(body: { server?: string; listing?: Listing; way: number; name: string; inputs: Record<string, string> }) {
+  const reply = await attempt(() => post<Connection>("/api/hub/connections", body));
+  revalidatePath("/hub", "layout");
+  return reply;
+}
+
+export async function checkConnection(id: string, agreed: string, secrets: Record<string, string>) {
+  const reply = await attempt(() => post<CheckResult>(`/api/hub/connections/${encodeURIComponent(id)}/check`, { agreed, secrets }));
+  revalidatePath("/hub/connections");
+  return reply;
+}
+
+export async function switchConnection(id: string, enabled: boolean) {
+  const reply = await attempt(() => post<Connection>(`/api/hub/connections/${encodeURIComponent(id)}/${enabled ? "enable" : "disable"}`));
+  revalidatePath("/hub/connections");
+  return reply;
+}
+
+export async function removeConnection(id: string): Promise<string> {
+  const reply = await attempt(() => remove(`/api/hub/connections/${encodeURIComponent(id)}`));
+  revalidatePath("/hub/connections");
+  return reply.ok ? "" : reply.message;
+}
+
+export async function validateListing(text: string): Promise<Reply<string[]>> {
+  return attempt(async () => (await post<{ problems: string[] }>("/api/hub/validate", { text })).problems);
+}
+
+export async function startWorkflow(id: string, args: Record<string, unknown>, projectId: string) {
+  const reply = await attempt(() => post<{ run: WorkflowRun | null; details: { field: string; message: string }[] }>(
+    `/api/workflows/${encodeURIComponent(id)}/run`, { arguments: args, project_id: projectId || null }));
+  revalidatePath("/", "layout");
+  return reply;
+}
+
+export async function continueWorkflow(id: string) {
+  const reply = await attempt(() => post<WorkflowRun>(`/api/workflow-runs/${encodeURIComponent(id)}/continue`));
+  revalidatePath("/", "layout");
+  return reply;
 }
