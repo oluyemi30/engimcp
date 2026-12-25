@@ -28,7 +28,7 @@ Row = Annotated[list[Finite], Field(min_length=1, max_length=50)]
 Matrix = Annotated[list[Row], Field(min_length=1, max_length=50)]
 
 
-def _calculated(engine: str = "engimcp-mathematics", version: str = "0.1.0") -> Provenance:
+def _calculated(engine: str = "engimcp-mathematics", version: str = "0.2.0") -> Provenance:
     return Provenance(origin=Origin.CALCULATED, engine=engine, version=version)
 
 

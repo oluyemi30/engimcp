@@ -23,6 +23,16 @@ export function ApprovalButtons({ id }: { id: string }) {
   );
 }
 
+export function CopyButton({ text }: { text: string }) {
+  const [label, setLabel] = useState("Copy");
+  return (
+    <button className="button" onClick={async () => {
+      setLabel(await navigator.clipboard.writeText(text).then(() => "Copied", () => "Select the text and copy it"));
+      setTimeout(() => setLabel("Copy"), 2000);
+    }}>{label}</button>
+  );
+}
+
 export function ModuleSwitch({ id, name, on }: { id: string; name: string; on: boolean }) {
   const [busy, start] = useTransition();
   const [problem, setProblem] = useState("");

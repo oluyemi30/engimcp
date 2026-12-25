@@ -55,9 +55,9 @@ test("a 3D part waits for approval, then gives two files", async ({ page }) => {
   await page.goto("/tools/generate_part");
   await page.getByRole("button", { name: "Fill in an example" }).click();
   await page.getByRole("button", { name: "Request approval" }).click();
-  await page.getByRole("button", { name: "Approve" }).click();
+  await page.getByRole("button", { name: "Approve and run" }).click();
   await expect(page.getByRole("article", { name: "Result" })).toBeVisible({ timeout: 20_000 });
-  for (const file of ["bracket.stl", "bracket.dxf"]) await expect(page.getByRole("link", { name: file })).toBeVisible();
+  for (const file of ["bracket.stl", "bracket.dxf"]) await expect(page.getByRole("link", { name: `Download ${file}` })).toBeVisible();
 });
 
 test("a beam is drawn with its forces", async ({ page }) => {

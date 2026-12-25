@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-openbench"
-version = "0.1.0"
+version = "0.2.0"
 description = "EngiMCP adapter for the OpenBench MCP servers"
 requires-python = ">=3.11"
 license = "Apache-2.0"

@@ -1,6 +1,6 @@
 [project]
 name = "engimcp-mechanical"
-version = "0.1.0"
+version = "0.2.0"
 description = "EngiMCP mechanical module"
 requires-python = ">=3.11"
 license = "Apache-2.0"

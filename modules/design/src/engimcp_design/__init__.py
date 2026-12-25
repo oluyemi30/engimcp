@@ -11,7 +11,7 @@ class DesignModule(EngineeringModule):
     manifest = ModuleManifest(
         id="engimcp.design", name="Part design",
         description="Plates, flanges, brackets and gears as 3D models and outlines for cutting.",
-        version="0.1.0", discipline=Discipline.DESIGN,
+        version="0.2.0", discipline=Discipline.DESIGN,
         permissions=(Permission.COMPUTE, Permission.ARTIFACT_WRITE),
         validation="The model's volume is compared with a formula where one exists.",
         test_suites=("tests/unit/test_design.py",),

@@ -292,7 +292,7 @@ async def test_history_records_everything(platform: Platform, run: Run) -> None:
     bad, good = platform.history()
     assert (good.status, bad.status) == ("success", "error")
     assert good.arguments == {"voltage": 1, "current": 1}
-    assert good.module_version == "0.1.0" and good.duration_ms is not None
+    assert good.module_version == "0.2.0" and good.duration_ms is not None
     assert good.created_at.tzinfo is not None
 
 

@@ -36,6 +36,9 @@ function Value({ value, unit, name, units }: { value: unknown; unit?: string; na
   if (value === null || value === undefined) return <span className="text-ash">Not given</span>;
   if (isNumber(value)) return <span className="number">{quantity(value, unit)}</span>;
   if (typeof value !== "object") return <span className="break-words">{String(value)}</span>;
+  if (Array.isArray(value) && value.length > 0 && value.every((f) => isObject(f) && typeof f.id === "string" && typeof f.filename === "string" && typeof f.sha256 === "string")) {
+    return <ul>{(value as { id: string; filename: string }[]).map((f) => <li key={f.id}><a href={`/artifacts/${f.id}`} download={f.filename}>Download {f.filename}</a></li>)}</ul>;
+  }
   if (Array.isArray(value) && value.length === 0) return <span className="text-ash">None</span>;
   if (Array.isArray(value) && value.length <= 24 && value.every(isNumber)) return <span className="number">{value.map((v) => quantity(v, unit)).join(", ")}</span>;
   if (Array.isArray(value) && value.length <= 300 && value.every((r) => isObject(r) && Object.values(r).every((v) => v === null || typeof v !== "object"))) {

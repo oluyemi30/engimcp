@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CopyButton } from "@/components/buttons";
 import { get } from "@/lib/api";
 import type { PlatformStatus } from "@/lib/types";
 
@@ -8,6 +9,9 @@ const Command = ({ children }: { children: string }) => <pre tabIndex={0} classN
 
 export default async function Connect() {
   const status = await get<PlatformStatus>("/api/status");
+  // Set by the desktop app, which has its own copy of the engine.
+  const own = process.env.ENGIMCP_CLIENT_CONFIG;
+  const config = own ? JSON.stringify({ mcpServers: { engimcp: JSON.parse(own) } }, null, 2) : "";
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-2">
@@ -16,8 +20,18 @@ export default async function Connect() {
       </div>
       <section className="panel space-y-3">
         <h2>On this computer</h2>
-        <p>Print the configuration, then paste it into your assistant&apos;s MCP settings.</p>
-        <Command>engimcp connect client</Command>
+        {config ? (
+          <>
+            <p>Copy this into your assistant&apos;s MCP settings. In Claude Desktop, open Settings, then Developer, then Edit Config.</p>
+            <Command>{config}</Command>
+            <CopyButton text={config} />
+          </>
+        ) : (
+          <>
+            <p>Print the configuration, then paste it into your assistant&apos;s MCP settings.</p>
+            <Command>engimcp connect client</Command>
+          </>
+        )}
         <p>Then ask: “Calculate the resistor for an LED on 12 V, with a 2 V forward voltage and 20 mA.”</p>
       </section>
       <section className="panel space-y-3">

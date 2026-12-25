@@ -3,23 +3,23 @@
 @theme {
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
-  --color-graphite: #06201a;
-  --color-charcoal: #0c2f26;
-  --color-slate: #15463a;
-  --color-rule: #3f7a69;
-  --color-chalk: #f0faf5;
-  --color-ash: #a9cdbf;
+  --color-graphite: #0d1b2a;
+  --color-charcoal: #14273a;
+  --color-slate: #213b54;
+  --color-rule: #54779a;
+  --color-chalk: #f2f7fb;
+  --color-ash: #adc3d8;
   --color-green: #4dff9a;
   --color-amber: #f0b95a;
   --color-red: #ff9d90;
-  --color-mask: #0b5a41;
+  --color-mask: #143f73;
   --color-maths: #6bb8ff;
   --color-schematics: #ffd166;
   --color-civil: #ff9f5a;
   --color-mechanical: #ff8a8a;
   --color-fluids: #4fe0e8;
   --color-control: #c4a5ff;
-  --color-design: #f0faf5;
+  --color-design: #f2f7fb;
   --radius-panel: 4px;
 }
 
@@ -42,11 +42,11 @@ td, th { text-align: left; vertical-align: top; }
       linear-gradient(rgb(77 255 154 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(77 255 154 / 0.04) 1px, transparent 1px);
     background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
   }
-  /* Solder mask, with copper traces ending in pads. */
+  /* A blueprint: a beam and its bending moment, a gear, and a dimension line. */
   .board {
     background-color: var(--color-mask);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='300' fill='none' stroke='%232fae7c' stroke-opacity='.5' stroke-width='3'%3E%3Cpath d='M520 40H330l-50 50H90M520 62H345l-50 50H150M520 84H360l-50 50H60M520 106H375l-90 90H120M520 128H390l-90 90H40M520 150H405l-90 90H180'/%3E%3Cg stroke='%23f0b95a' stroke-opacity='.9' stroke-width='4'%3E%3Ccircle cx='84' cy='90' r='6'/%3E%3Ccircle cx='144' cy='112' r='6'/%3E%3Ccircle cx='54' cy='134' r='6'/%3E%3Ccircle cx='114' cy='196' r='6'/%3E%3Ccircle cx='34' cy='218' r='6'/%3E%3Ccircle cx='174' cy='240' r='6'/%3E%3C/g%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right -40px top -20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='330' fill='none' stroke='%23b9d8ff' stroke-opacity='.38' stroke-width='2'%3E%3Cpath d='M40 70h330M40 62h330M55 70l-13 22h26zM355 70l-13 22h26zM40 92h30M340 92h30M55 150Q205 290 355 150zM100 188v-38M150 214v-64M205 220v-70M260 214v-64M310 188v-38M55 120h300M55 113v14M355 113v14'/%3E%3Cpath d='M205 12v46M197 48l8 10 8-10'/%3E%3Ccircle cx='500' cy='120' r='64'/%3E%3Ccircle cx='500' cy='120' r='80' stroke-dasharray='15.7 15.7' stroke-width='16'/%3E%3Ccircle cx='500' cy='120' r='18'/%3E%3Cpath d='M400 120h200M500 20v200' stroke-dasharray='22 5 5 5' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0 top -10px;
   }
   /* Green marks what is live: a result, a lit LED, the running tool. */
   .lit { filter: drop-shadow(0 0 6px var(--color-green)); }

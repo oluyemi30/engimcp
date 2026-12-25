@@ -57,7 +57,7 @@ class ModuleManifest(BaseModel):
     description: str = Field(min_length=1, max_length=500)
     version: str = Field(pattern=r"^\d+\.\d+\.\d+(?:[-+.][0-9A-Za-z.-]+)?$")
     discipline: Discipline
-    requires_engimcp: str = Field(default=">=0.1,<0.2", description="PEP 440 version range")
+    requires_engimcp: str = Field(default=">=0.1,<0.3", description="PEP 440 version range")
     dependencies: tuple[str, ...] = Field(default=(), description="IDs of modules this one needs")
     permissions: tuple[Permission, ...] = (Permission.COMPUTE,)
     requirements: tuple[ExternalRequirement, ...] = ()

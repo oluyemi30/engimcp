@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy import signal
 from scipy.optimize import brentq
 
-CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-control", version="0.1.0")
+CALCULATED = Provenance(origin=Origin.CALCULATED, engine="engimcp-control", version="0.2.0")
 Coefficients = Annotated[list[float], Field(min_length=1, max_length=11)]
 
 
