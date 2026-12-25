@@ -1,0 +1,37 @@
+appId: app.vercel.engimcp
+productName: EngiMCP
+copyright: Copyright 2026 Oluyemi Sopade and contributors
+publish: null
+directories: { output: dist, buildResources: build }
+files: ["src/**"]
+extraResources:
+  - { from: out/engine, to: engine, filter: ["**/*"] }
+  - { from: out/studio, to: studio, filter: ["**/*"] }
+  # electron-builder leaves folders with this name out unless they are named.
+  - { from: out/studio/node_modules, to: studio/node_modules, filter: ["**/*"] }
+  - { from: ../../LICENSE, to: LICENSE.txt }
+  - { from: ../../NOTICE, to: NOTICE.txt }
+artifactName: EngiMCP-${os}-${arch}.${ext}
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+win:
+  target: [nsis]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+mac:
+  target: [dmg]
+  category: public.app-category.developer-tools
+  # Not notarized: that needs a paid Apple account. "-" signs the app for this computer only.
+  identity: "-"
+  hardenedRuntime: false
+linux:
+  target: [deb, tar.gz]
+  category: Engineering
+  executableName: engimcp-desktop
+  synopsis: Engineering tools for you and your AI assistant

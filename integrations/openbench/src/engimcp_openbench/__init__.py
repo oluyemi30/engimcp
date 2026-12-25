@@ -25,7 +25,7 @@ class OpenBenchModule(EngineeringModule):
         name="OpenBench",
         description="Schematic authoring, rule checks and KiCad export through a separate "
                     "OpenBench checkout, with simulation in ngspice.",
-        version="0.1.0",
+        version="0.2.0",
         discipline=Discipline.ELECTRONICS,
         permissions=(Permission.COMPUTE, Permission.ENGINE_RUN, Permission.ARTIFACT_WRITE),
         requirements=(

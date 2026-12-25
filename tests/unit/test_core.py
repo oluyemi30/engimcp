@@ -69,7 +69,8 @@ def discover(*entries: Any, trusted: tuple[str, ...] = ("acme:acme.test", "acme:
 
 def test_first_party_modules_are_found(platform: Platform) -> None:
     assert {r.id for r in platform.registry.ready()} == {
-        "engimcp.mathematics", "engimcp.electronics", "engimcp.openbench"}
+        f"engimcp.{n}" for n in ("mathematics", "electronics", "civil", "mechanical", "fluids",
+                                "control", "design", "openbench")}
 
 
 def test_a_broken_module_does_not_stop_the_others() -> None:
@@ -291,7 +292,7 @@ async def test_history_records_everything(platform: Platform, run: Run) -> None:
     bad, good = platform.history()
     assert (good.status, bad.status) == ("success", "error")
     assert good.arguments == {"voltage": 1, "current": 1}
-    assert good.module_version == "0.1.0" and good.duration_ms is not None
+    assert good.module_version == "0.2.0" and good.duration_ms is not None
     assert good.created_at.tzinfo is not None
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -12,6 +13,7 @@ import time
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import httpx2
 import pytest
@@ -20,7 +22,7 @@ from engimcp_api import create_app
 from engimcp_core.config import Home
 from engimcp_core.gateway import build_server
 from engimcp_core.platform import Platform
-from engimcp_sdk import TOOL_VERBS
+from engimcp_sdk import TOOL_VERBS, to_si
 from mcp import Client, MCPError
 from mcp.client.stdio import StdioServerParameters
 from mcp.client.streamable_http import streamable_http_client
@@ -31,7 +33,7 @@ LED = {"supply_voltage": "12 V", "led_forward_voltage": "2 V", "led_current": "2
 async def test_every_tool_has_a_complete_contract(platform: Platform) -> None:
     async with Client(build_server(platform)) as client:
         tools = (await client.list_tools()).tools
-    assert len(tools) == 7 + 9 + 6 + 2
+    assert len(tools) == 7 + 9 + 7 + 8 + 5 + 3 + 1 + 6 + 2
     for tool in tools:
         assert tool.name.split("_")[0] in TOOL_VERBS
         assert tool.description and tool.title and tool.annotations
@@ -39,6 +41,26 @@ async def test_every_tool_has_a_complete_contract(platform: Platform) -> None:
         assert tool.input_schema["additionalProperties"] is False
         if tool.name not in ("inspect_modules", "inspect_execution"):
             assert {"status", "units", "provenance"} <= set(tool.output_schema["properties"])
+
+
+def test_every_unit_and_example_can_be_read(platform: Platform) -> None:
+    def quantities(schema: Any) -> Iterator[tuple[str, str]]:
+        if isinstance(schema, dict):
+            if "x-unit" in schema:
+                found = re.search('such as "(.+)"', schema["description"])
+                yield schema["x-unit"], found.group(1) if found else "1"
+            for value in schema.values():
+                yield from quantities(value)
+        elif isinstance(schema, list):
+            for value in schema:
+                yield from quantities(value)
+
+    seen = {q for r in platform.registry.ready() for t in r.tools.values()
+            for q in quantities(t.input_model.model_json_schema())}
+    assert len(seen) > 60
+    for unit, example in seen:
+        to_si(example, unit)
+        to_si(f"1 {unit}", unit)
 
 
 async def test_the_led_workflow(platform: Platform) -> None:

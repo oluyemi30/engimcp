@@ -19,6 +19,29 @@ const PATHS: Record<string, string> = {
   chip: "M14 5h20v22H14zM14 10H7M14 16H7M14 22H7M34 10h7M34 16h7M34 22h7M21 5a3 3 0 0 0 6 0",
   check: "M12 17l8 8L37 6",
   file: "M14 3h14l7 7v19H14zM28 3v7h7M19 16h11M19 22h11",
+  beam: "M4 12h40M10 12l-5 9h10zM38 12l-5 9h10zM24 1v9M20 6l4 4 4-4M2 25h44",
+  truss: "M4 26h40L24 6zM14 16h20M14 16l10 10 10-10",
+  section: "M14 4h20M14 28h20M24 4v24M14 4v4h7v16h-7v4M34 4v4h-7v16h7v4",
+  column: "M24 1v5M18 6h12M20 6c-8 7 8 13 0 20M28 6c-8 7 8 13 0 20M14 26h20M14 30h20",
+  concrete: "M12 3h24v26H12zM17 24h.1M24 24h.1M31 24h.1M16 8h16",
+  footing: "M20 2h8v12h10v7H10v-7h10zM4 21h40M12 25l-4 5M24 25v5M36 25l4 5",
+  channel: "M4 6l9 20h22l9-20M8 13c5-3 8 3 13 0s8 3 13 0 4 1 6 0",
+  stress: "M16 8h16v16H16zM10 16H2M5 13l-3 3 3 3M38 16h8M43 13l3 3-3 3M24 5V0M24 27v5",
+  shaft: "M8 10h32v12H8zM8 10a3 6 0 0 0 0 12M40 10a3 6 0 0 1 0 12M20 5a10 14 0 0 1 0 22M17 24l3 3 3-4",
+  fatigue: "M2 26C6 8 9 8 12 17s6 8 9 0 6-8 9 0 5 8 8 0 4-6 6-4M4 4c10 0 20 6 40 6",
+  spring: "M4 16h5l3-10 5 20 5-20 5 20 5-20 5 20 3-10h4",
+  gear: "M24 9a7 7 0 1 0 0 14 7 7 0 0 0 0-14M22 2h4l1 4 4 2 4-2 3 4-3 3v4l3 3-3 4-4-2-4 2-1 4h-4l-1-4-4-2-4 2-3-4 3-3v-4l-3-3 3-4 4 2 4-2z",
+  bolt: "M8 6h8v20H8zM16 11h24v10H16M22 11l3 10M28 11l3 10M34 11l3 10",
+  vessel: "M12 5h24a11 11 0 0 1 0 22H12a11 11 0 0 1 0-22M24 11v10M20 14l4-3 4 3M20 18l4 3 4-3",
+  vibration: "M2 16h6M8 9v14M8 16l3-5 4 10 4-10 4 10 3-5h4M30 8h14v16H30z",
+  pipe: "M2 9h44M2 23h44M8 16h26M29 12l5 4-5 4",
+  wall: "M16 3v26M24 3v26M32 3v26M4 10c4 0 4 0 8 2M36 20l8 4M4 20h6",
+  exchanger: "M2 8h30a7 7 0 0 1 0 14H8M12 18l-4 4 4 4M46 28H20M24 2v28",
+  shock: "M4 16l14-9v18zM22 3c8 7 8 19 0 26M31 5c5 6 5 16 0 22M39 8c3 5 3 11 0 16",
+  reactor: "M14 6v16a10 6 0 0 0 20 0V6M10 6h28M24 1v16M17 17h14M20 21h8",
+  loop: "M2 10h8M14 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8M18 10h6M24 4h12v12H24zM36 10h10M42 10v16H14V14",
+  arm: "M4 28h14M11 28V20M11 20 24 7l13 8M37 15l6-3M37 15l5 5M11 17a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  part: "M24 3 42 11v11L24 30 6 22V11zM6 11l18 8 18-8M24 19v11",
   search: "M21 5a9 9 0 1 0 0 18 9 9 0 0 0 0-18M28 21l10 8",
 };
 
@@ -27,14 +50,28 @@ const TOOL: Record<string, string> = {
   calculate_resistor_network: "parallel", calculate_capacitor: "capacitor", calculate_rc_circuit: "rc", analyze_circuit: "circuit",
   simulate_circuit: "wave", convert_units: "convert", calculate_expression: "sum", calculate_symbolic: "integral",
   calculate_equation_solution: "equals", calculate_numerical_root: "root", calculate_numerical_integral: "integral", calculate_matrix: "matrix",
+  analyze_beam: "beam", analyze_frame: "truss", calculate_section_properties: "section", calculate_column_buckling: "column",
+  calculate_concrete_beam: "concrete", calculate_bearing_capacity: "footing", calculate_open_channel: "channel",
+  calculate_stress_state: "stress", calculate_shaft: "shaft", calculate_fatigue: "fatigue", calculate_helical_spring: "spring",
+  calculate_gear_pair: "gear", calculate_bolt: "bolt", calculate_pressure_vessel: "vessel", analyze_vibration: "vibration",
+  calculate_pipe_flow: "pipe", calculate_wall_heat_loss: "wall", calculate_heat_exchanger: "exchanger",
+  calculate_compressible_flow: "shock", calculate_reactor: "reactor",
+  analyze_control_system: "loop", calculate_arm_position: "arm", calculate_arm_angles: "arm", generate_part: "part",
   inspect_openbench: "chip", inspect_openbench_components: "search", generate_openbench_schematic: "circuit",
   validate_openbench_schematic: "check", simulate_openbench_schematic: "wave", generate_kicad_schematic: "file",
 };
 
 /** One colour for each discipline, the same as on the website. */
-const colour = (tool: string) =>
-  /openbench|kicad/.test(tool) ? "text-schematics"
-    : /expression|symbolic|equation|numerical|matrix|convert/.test(tool) ? "text-maths" : "text-green";
+const COLOURS: [RegExp, string][] = [
+  [/openbench|kicad/, "text-schematics"],
+  [/expression|symbolic|equation|numerical|matrix|convert/, "text-maths"],
+  [/beam|frame|section|column|bearing|channel/, "text-civil"],
+  [/stress|shaft|fatigue|spring|gear|bolt|vessel|vibration/, "text-mechanical"],
+  [/pipe|wall|exchanger|compressible|reactor/, "text-fluids"],
+  [/control|arm_/, "text-control"],
+  [/part/, "text-design"],
+];
+const colour = (tool: string) => COLOURS.find(([pattern]) => pattern.test(tool))?.[1] ?? "text-green";
 
 export function Glyph({ tool, className = "h-8 w-12" }: { tool: string; className?: string }) {
   return (

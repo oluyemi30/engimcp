@@ -40,8 +40,9 @@ def test_an_older_client_can_connect_without_signing_in(client: TestClient) -> N
                 clientInfo={"name": "test", "version": "1"})["result"]
     assert hello["serverInfo"]["name"] == "engimcp"
     names = {t["name"] for t in rpc(client, "tools/list")["result"]["tools"]}
-    assert len(names) == 7 + 9 + 1
-    assert not {n for n in names if "openbench" in n or "kicad" in n or n == "inspect_execution"}
+    assert len(names) == 7 + 9 + 7 + 8 + 5 + 3 + 1
+    assert not {n for n in names if "openbench" in n or "kicad" in n
+                or n in ("inspect_execution", "generate_part")}
 
 
 def test_every_public_tool_is_read_only(client: TestClient) -> None:

@@ -5,13 +5,18 @@
 EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
 engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
 
-**Version 0.1.0 is an early release.** It does mathematics and electronics. Everything listed under
+**Version 0.2.0 is an early release.** Everything listed under
 "What works" is covered by automated tests. Everything else is on the [roadmap](docs/roadmap.md).
 
 ## What works
 
 | Module | Tools | Needs |
 | --- | --- | --- |
+| Civil and structural | Beams, plane frames and trusses, sections, columns, concrete beams, footings, open channels | Nothing extra |
+| Mechanical | Stress, shafts, fatigue, springs, gears, bolts, pressure vessels, vibration | Nothing extra |
+| Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
+| Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
+| Part design | Plates, flanges, brackets and gears as STL and DXF files | Nothing extra. Not on the hosted server |
 | Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices | Nothing extra |
 | Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
 | OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
@@ -19,9 +24,16 @@ engineering software, calculations, simulations and hardware through a modular M
 You can use the tools from any MCP client, from the command line, or in EngiMCP Studio, a web
 workspace that runs on your computer.
 
+## Download the desktop app
+
+Get it for Windows, Mac or Linux from the [latest release](https://github.com/oluyemi30/engimcp/releases/latest).
+It has every tool, needs nothing else installed (except ngspice for circuit simulation), and can give
+its tools to Claude Desktop. It is not signed with a paid certificate, so the first start shows a
+warning: the release page says what to do.
+
 ## Add it to Claude
 
-The hosted server has the mathematics and electronics tools, ngspice included. There is no account.
+The hosted server has 39 calculation tools, ngspice included. There is no account.
 
 1. In Claude, open [Customize > Connectors](https://claude.ai/customize/connectors) and choose
    **Add custom connector**.
@@ -79,6 +91,7 @@ flowchart LR
   exec --> db[(SQLite)]
   registry --> maths[Mathematics]
   registry --> electronics[Electronics]
+  registry --> more[Civil, mechanical, fluids, control, design]
   registry --> bench[OpenBench adapter]
   electronics --> ngspice[ngspice]
   bench -->|MCP| openbench[OpenBench]

@@ -26,21 +26,23 @@ from .results import (
     Check,
     Origin,
     Provenance,
+    Series,
     Status,
     ToolError,
     ToolOutput,
     ToolResult,
     Validation,
+    agree,
 )
 from .units import SI, convert, parse_unit, to_si
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "MANIFEST_SCHEMA_VERSION", "SI", "TOOL_VERBS", "WRITE_PERMISSIONS", "ArtifactWriter", "Check",
     "Discipline", "EngineFailedError", "EngineUnavailableError", "EngineeringError",
     "EngineeringModule", "ExternalRequirement", "InvalidInputError", "ModuleManifest", "Origin",
     "Permission", "PromptSpec", "Provenance", "RequirementStatus", "ResourceSpec",
-    "Status", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult", "ToolSpec",
-    "Validation", "convert", "parse_unit", "to_si",
+    "Series", "Status", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult",
+    "ToolSpec", "Validation", "agree", "convert", "parse_unit", "to_si",
 ]

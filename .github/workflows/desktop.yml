@@ -1,0 +1,67 @@
+# Builds the desktop app on each system and tests the packaged app there. Pushing a branch named
+# release/v0.2.0 also publishes that version. Any other branch under desktop/ only builds.
+name: Desktop app
+on:
+  push:
+    branches: ["release/v*", "desktop/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v5
+      - name: Engineering tests on this system
+        run: uv sync --locked && uv run pytest tests/unit
+      - run: npm ci
+        working-directory: apps/studio
+      - run: npm ci && npm run engine && npm run studio && npm run dist
+        working-directory: apps/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Test the packaged app
+        if: runner.os != 'Linux'
+        run: npm test
+        working-directory: apps/desktop
+      - name: Test the packaged app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm test
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: |
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.deb
+            apps/desktop/dist/*.tar.gz
+            apps/desktop/dist/smoke.png
+          if-no-files-found: error
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/release/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+      - run: |
+          mkdir out && find files -type f ! -name smoke.png -exec mv {} out/ \;
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          version="${GITHUB_REF_NAME#release/}"
+          gh release create "$version" out/* --target "$GITHUB_SHA" --title "EngiMCP ${version#v}" --notes-file "docs/releases/$version.md"
+        env:
+          GH_TOKEN: ${{ github.token }}

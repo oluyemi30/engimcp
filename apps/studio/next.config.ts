@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The desktop app runs Studio from a folder without npm.
+  ...(process.env.STUDIO_STANDALONE ? { output: "standalone" as const, outputFileTracingRoot: import.meta.dirname } : {}),
   async headers() {
     return [
       {

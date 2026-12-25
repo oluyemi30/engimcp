@@ -11,6 +11,8 @@ export interface Field {
   help: string;
   unit?: string;
   choices?: string[];
+  /** The choices are numbers, so the argument has to be one too. */
+  numeric?: boolean;
   placeholder: string;
   initial: string;
 }
@@ -43,7 +45,8 @@ export function fieldsOf(schema: Schema): Field[] {
       required: schema.required?.includes(name) ?? false,
       help: outer.description && !outer.description.startsWith("Number in ") ? outer.description : "",
       unit: target["x-unit"],
-      choices: target.enum,
+      choices: target.enum?.map(String),
+      numeric: target.enum?.some((c) => typeof c === "number"),
       placeholder: quoted ?? (example === undefined ? "" : String(example)),
       initial: fallback === null ? "" : typeof fallback === "object" ? JSON.stringify(fallback, null, 2) : String(fallback),
     };
@@ -73,6 +76,7 @@ export function toArguments(fields: Field[], values: Record<string, string>):
         errors[field.name] = field.kind === "integer" ? "Enter a whole number" : "Enter a number";
       } else out[field.name] = value;
     } else if (field.kind === "boolean") out[field.name] = raw === "true";
+    else if (field.numeric) out[field.name] = Number(raw);
     else out[field.name] = raw;
   }
   return Object.keys(errors).length ? { errors } : { arguments: out };

@@ -5,7 +5,7 @@ export interface Trace { name: string; unit: string; samples: number[] }
 const W = 640, H = 120;
 
 /** One small plot per signal, on a shared time axis, so volts and amperes never share a scale. */
-export function Waveforms({ time, traces }: { time: number[]; traces: Trace[] }) {
+export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces: Trace[]; unit?: string }) {
   const end = time.at(-1) ?? 0;
   if (time.length < 2 || end <= 0) return null;
   return (
@@ -23,16 +23,17 @@ export function Waveforms({ time, traces }: { time: number[]; traces: Trace[] })
               <span className="number text-ash">{quantity(low, trace.unit)} to {quantity(high, trace.unit)}</span>
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" className="h-28 w-full bg-graphite"
-              aria-label={`${trace.name} from 0 to ${quantity(end, "s")}, ending at ${quantity(trace.samples.at(-1) ?? 0, trace.unit)}`}>
+              aria-label={`${trace.name} from 0 to ${quantity(end, unit)}, ending at ${quantity(trace.samples.at(-1) ?? 0, trace.unit)}`}>
               {[0.25, 0.5, 0.75].map((x) => (
                 <line key={x} x1={W * x} x2={W * x} y1={0} y2={H} stroke="var(--color-slate)" vectorEffect="non-scaling-stroke" />
               ))}
-              <polyline points={points} fill="none" stroke={trace.unit === "A" ? "var(--color-amber)" : "var(--color-green)"} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              {low < 0 && high > 0 && <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--color-rule)" vectorEffect="non-scaling-stroke" />}
+              <polyline points={points} fill="none" stroke={({ A: "var(--color-amber)", "N*m": "var(--color-civil)", m: "var(--color-fluids)" })[trace.unit] ?? "var(--color-green)"} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
           </figure>
         );
       })}
-      <div className="number flex justify-between text-ash"><span>0 s</span><span>{quantity(end, "s")}</span></div>
+      <div className="number flex justify-between text-ash"><span>0 {unit}</span><span>{quantity(end, unit)}</span></div>
     </div>
   );
 }

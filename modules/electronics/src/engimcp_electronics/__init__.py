@@ -83,7 +83,7 @@ class ElectronicsModule(EngineeringModule):
         name="Electronics",
         description="Ohm's law, power, dividers, LED resistors, RC circuits, DC circuit analysis "
                     "and ngspice simulation.",
-        version="0.1.0",
+        version="0.2.0",
         discipline=Discipline.ELECTRONICS,
         permissions=(Permission.COMPUTE, Permission.ENGINE_RUN),
         requirements=(ExternalRequirement(

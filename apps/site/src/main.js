@@ -4,22 +4,58 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
 const NAMES = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
-let board = null;
+const scene = { current: null };
+let redraw = () => {};
+const fixed = (x, n = 0) => x.toLocaleString("en-GB", { minimumFractionDigits: n, maximumFractionDigits: n });
+const value = (id) => +$(id).value;
 
-// --- LED resistor, the same formula as the EngiMCP tool ---
-const ohms = (r) => (r >= 1000 ? `${+(r / 1000).toPrecision(4)} kΩ` : `${+r.toPrecision(4)} Ω`);
-function standard(r) {
-  const e = Math.floor(Math.log10(r)) - 1;
-  for (const k of [e, e + 1]) for (const b of E24) { const v = Number(`${b}e${k}`); if (v >= r * (1 - 1e-9)) return v; }
-}
-function calculate() {
-  const volts = +$("#volts").value, ma = +$("#current").value, r = (volts - 2) / (ma / 1000), next = standard(r);
-  $("#volts-out").value = `${volts} V`; $("#current-out").value = `${ma} mA`; $("#answer").value = ohms(r);
-  const e = Math.floor(Math.log10(next) + 1e-9) - 1, d = Math.round(next / 10 ** e);
-  $("#bands").textContent = `Use ${ohms(next)}: ${NAMES[Math.floor(d / 10)]}, ${NAMES[d % 10]}, ${e < 0 ? "gold" : NAMES[e]}, gold`;
-  board?.led(0.08 + (ma / 30) * 0.92); board?.resistor(next);
-}
-$("#volts").addEventListener("input", calculate); $("#current").addEventListener("input", calculate); calculate();
+// --- The live calculations. Each uses the same formula as the EngiMCP tool it names. ---
+const panels = {
+  // analyze_beam: a 200 kN load on a 20 m simply supported span
+  bridge() {
+    const a = value("#lorry"), span = 20, load = 200, right = (load * a) / span;
+    $("#lorry-out").value = `${fixed(a, 1)} m`; $("#moment").value = `${fixed((load * a * (span - a)) / span)} kN·m`;
+    $("#moment-note").textContent = `Supports carry ${fixed(load - right)} kN and ${fixed(right)} kN`;
+    if (scene.current) scene.current.lorry = a / span;
+  },
+  // calculate_gear_pair: 3 kW at 1450 rpm into a 48-tooth gear, no losses
+  gears() {
+    const z = value("#teeth"), ratio = 48 / z, torque = 3000 / ((1450 * 2 * Math.PI) / 60);
+    $("#teeth-out").value = z; $("#torque").value = `${fixed(torque * ratio, 1)} N·m`;
+    $("#torque-note").textContent = `At ${fixed(1450 / ratio)} rpm, from ${fixed(torque, 1)} N·m at 1,450 rpm`;
+    if (scene.current) scene.current.teeth = z;
+  },
+  // calculate_pipe_flow: 200 m of 100 mm steel pipe, water at 20 degrees
+  pipe() {
+    const q = value("#flow") / 1000, d = 0.1, speed = q / ((Math.PI * d * d) / 4), reynolds = (998.2 * speed * d) / 1.002e-3;
+    let y = 7; for (let i = 0; i < 40; i++) y = -2 * Math.log10(4.5e-5 / d / 3.7 + (2.51 * y) / reynolds);
+    const drop = ((1 / (y * y)) * 200 / d) * 998.2 * speed * speed / 2;
+    $("#flow-out").value = `${value("#flow")} L/s`; $("#pressure").value = `${fixed(drop / 1e5, 2)} bar`;
+    $("#pressure-note").textContent = `Water at ${fixed(speed, 2)} m/s, Reynolds number ${fixed(Math.round(reynolds / 1000) * 1000)}`;
+    if (scene.current) scene.current.flow = (value("#flow") - 2) / 18;
+  },
+  // calculate_resistor_value: a 2 V LED
+  led() {
+    const volts = value("#volts"), ma = value("#current"), r = (volts - 2) / (ma / 1000), ohms = (x) => (x >= 1000 ? `${+(x / 1000).toPrecision(4)} kΩ` : `${+x.toPrecision(4)} Ω`);
+    let next = r; const e = Math.floor(Math.log10(r)) - 1;
+    search: for (const k of [e, e + 1]) for (const b of E24) { const v = Number(`${b}e${k}`); if (v >= r * (1 - 1e-9)) { next = v; break search; } }
+    const p = Math.floor(Math.log10(next) + 1e-9) - 1, digits = Math.round(next / 10 ** p);
+    $("#volts-out").value = `${volts} V`; $("#current-out").value = `${ma} mA`; $("#ohms").value = ohms(r);
+    $("#ohms-note").textContent = `Use ${ohms(next)}: ${NAMES[Math.floor(digits / 10)]}, ${NAMES[digits % 10]}, ${p < 0 ? "gold" : NAMES[p]}, gold`;
+    scene.current?.led(0.08 + (ma / 30) * 0.92); scene.current?.resistor(next);
+  },
+  // calculate_arm_angles: links of 360 mm and 300 mm, elbow up
+  arm() {
+    const x = 0.26 + 0.36 * (value("#reach") / 100), y = Math.min(-0.1 + 0.5 * (value("#height") / 100), Math.sqrt(0.655 ** 2 - x * x)), a = 0.36, c = 0.3;
+    const bend = -Math.acos(Math.max(-1, Math.min(1, (x * x + y * y - a * a - c * c) / (2 * a * c)))), first = Math.atan2(y, x) - Math.atan2(c * Math.sin(bend), a + c * Math.cos(bend)), deg = (r) => `${fixed((r * 180) / Math.PI).replace("-", "−")}°`;
+    $("#reach-out").value = `${fixed(x * 1000)} mm`; $("#height-out").value = `${fixed(y * 1000).replace("-", "−")} mm`; $("#angles").value = `${deg(first)}, ${deg(bend)}`;
+    if (scene.current) { scene.current.reach = value("#reach") / 100; scene.current.height = value("#height") / 100; }
+  },
+};
+const INPUTS = { "#lorry": "bridge", "#teeth": "gears", "#flow": "pipe", "#volts": "led", "#current": "led", "#reach": "arm", "#height": "arm" };
+for (const [id, name] of Object.entries(INPUTS)) $(id).addEventListener("input", () => { if (scene.current) scene.current.touched[name === "bridge" ? "lorry" : name] = true; panels[name](); redraw(); });
+const refresh = () => Object.values(panels).forEach((run) => run());
+refresh();
 
 // --- Header gets a background once the page moves ---
 const header = $("header"), shade = () => header.classList.toggle("solid", scrollY > 40);
@@ -33,32 +69,41 @@ for (const button of $$("[data-copy]")) button.addEventListener("click", async (
   setTimeout(() => { button.textContent = before; }, 1800);
 });
 
-// --- Ways to connect ---
-const tabs = $$("[role=tab]");
-const show = (tab, focus) => tabs.forEach((t) => {
-  const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(`#${t.getAttribute("aria-controls")}`).hidden = !on; if (on && focus) t.focus();
-});
-tabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => show(tab));
-  tab.addEventListener("keydown", (e) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); } });
-});
+// --- Tabs ---
+for (const list of $$("[role=tablist]")) {
+  const tabs = [...list.querySelectorAll("[role=tab]")];
+  const show = (tab, focus) => tabs.forEach((t) => {
+    const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; $(`#${t.getAttribute("aria-controls")}`).hidden = !on; if (on && focus) t.focus();
+  });
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => show(tab));
+    tab.addEventListener("keydown", (e) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); } });
+  });
+}
 
-// --- 3D board ---
+// --- Put the visitor's own system first ---
+const agent = navigator.userAgent, system = /Android|iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1) ? "" : /Windows/.test(agent) ? "windows" : /Mac/.test(agent) ? "mac" : /Linux/.test(agent) ? "linux" : "";
+if (system) { const item = $(`#files [data-system=${system}]`); item.classList.add("yours"); item.parentElement.prepend(item); }
+
+// --- 3D model ---
 async function start() {
-  const canvas = $("#board"), stage = $("#stage"), small = innerWidth < 760;
+  const canvas = $("#model"), stage = $("#stage"), small = innerWidth < 760;
   await Promise.all(['600 40px "Barlow Semi Condensed"', "500 40px Barlow"].map((f) => document.fonts.load(f)));
   const { createScene } = await import("./scene.js");
-  board = createScene(canvas, { small, still });
-  const size = () => { board.resize(canvas.clientWidth, canvas.clientHeight); scroll(); };
-  const scroll = () => { const r = stage.getBoundingClientRect(); board.scrollTo(Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * 3); if (still) requestAnimationFrame(() => board.render(3, 0.1)); };
-  new ResizeObserver(size).observe(canvas); addEventListener("scroll", scroll, { passive: true });
-  if (matchMedia("(pointer: fine)").matches && !still) addEventListener("pointermove", (e) => board.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
-  size(); board.jump(); calculate();
+  const model = (scene.current = createScene(canvas, { small, still }));
+  const scroll = () => { const r = stage.getBoundingClientRect(); model.scrollTo(Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * (model.panels - 1)); redraw(); };
+  if (still) redraw = () => requestAnimationFrame(() => model.render(3, 0.1));
+  new ResizeObserver(() => { model.resize(canvas.clientWidth, canvas.clientHeight); scroll(); }).observe(canvas); addEventListener("scroll", scroll, { passive: true });
+  if (matchMedia("(pointer: fine)").matches && !still) addEventListener("pointermove", (e) => model.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
+  model.resize(canvas.clientWidth, canvas.clientHeight); scroll(); model.jump(); refresh();
   let last = performance.now(), frame = 0;
-  const loop = (now) => { board.render(now / 1000, Math.min((now - last) / 1000, 0.1)); last = now; frame = requestAnimationFrame(loop); };
-  board.render(last / 1000, 0.1); canvas.classList.add("ready");
-  if (still) { $("#volts").addEventListener("input", scroll); $("#current").addEventListener("input", scroll); return; }
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(loop); } }).observe(stage);
-
+  // Slow computers get a lighter picture instead of a slow one: checked once a second.
+  let frames = 0, since = last, canSave = true;
+  const loop = (now) => {
+    if (++frames === 40) { if (canSave && (now - since) / 40 > 24) canSave = model.lighter(); frames = 0; since = now; }
+    model.render(now / 1000, Math.min((now - last) / 1000, 0.1)); last = now; frame = requestAnimationFrame(loop);
+  };
+  model.render(last / 1000, 0.1); canvas.classList.add("ready");
+  if (!still) new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) { last = since = performance.now(); frames = 0; frame = requestAnimationFrame(loop); } }).observe(stage);
 }
-start().catch(() => { board = null; document.documentElement.classList.add("no-3d"); });
+start().catch(() => { scene.current = null; document.documentElement.classList.add("no-3d"); });

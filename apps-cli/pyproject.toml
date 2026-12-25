@@ -1,6 +1,6 @@
 [project]
 name = "engimcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source AI engineering infrastructure over MCP"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -9,6 +9,11 @@ dependencies = [
   "engimcp-api",
   "engimcp-mathematics",
   "engimcp-electronics",
+  "engimcp-civil",
+  "engimcp-mechanical",
+  "engimcp-fluids",
+  "engimcp-control",
+  "engimcp-design",
   "engimcp-openbench",
   "typer>=0.15",
 ]
@@ -33,4 +38,9 @@ engimcp-core = { workspace = true }
 engimcp-api = { workspace = true }
 engimcp-mathematics = { workspace = true }
 engimcp-electronics = { workspace = true }
+engimcp-civil = { workspace = true }
+engimcp-mechanical = { workspace = true }
+engimcp-fluids = { workspace = true }
+engimcp-control = { workspace = true }
+engimcp-design = { workspace = true }
 engimcp-openbench = { workspace = true }

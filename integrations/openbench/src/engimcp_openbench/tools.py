@@ -31,7 +31,7 @@ MAX_SAMPLES = 400
 
 
 def _from_openbench(origin: Origin) -> Provenance:
-    return Provenance(origin=origin, engine="openbench", version="0.1.0")
+    return Provenance(origin=origin, engine="openbench", version="0.2.0")
 
 
 class EmptyInput(ToolInput):

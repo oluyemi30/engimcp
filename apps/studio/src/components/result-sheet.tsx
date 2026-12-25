@@ -5,10 +5,11 @@ import { type Trace, Waveforms } from "./waveforms";
 const isNumber = (v: unknown): v is number => typeof v === "number";
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-function traces(result: Record<string, unknown>): { time: number[]; traces: Trace[] } | null {
-  const time = result.time, list = result.signals ?? result.nets;
+function traces(result: Record<string, unknown>): { axis: string; time: number[]; traces: Trace[] } | null {
+  const time = result.time ?? result.position, list = result.signals ?? result.nets;
   if (!Array.isArray(time) || time.length < 2 || !Array.isArray(list)) return null;
   return {
+    axis: result.time ? "s" : "m",
     time: time as number[],
     traces: (list as Record<string, unknown>[]).map((s) => ({
       name: String(s.name ?? s.net_id), unit: String(s.unit ?? "V"), samples: s.samples as number[],
@@ -16,10 +17,33 @@ function traces(result: Record<string, unknown>): { time: number[]; traces: Trac
   };
 }
 
-function Value({ value, unit }: { value: unknown; unit?: string }) {
+/** A list of flat records, such as the reactions of a beam or the members of a truss. */
+function Records({ rows, name, units }: { rows: Record<string, unknown>[]; name: string; units: Record<string, string> }) {
+  const columns = Object.keys(rows[0] ?? {});
+  return (
+    <div tabIndex={0} role="region" aria-label={words(name)} className="max-h-96 overflow-auto">
+      <table className="w-full text-base">
+        <thead><tr>{columns.map((c) => <th key={c} className="py-1 pr-5 font-normal whitespace-nowrap text-ash">{words(c)}</th>)}</tr></thead>
+        <tbody>{rows.map((row, i) => (
+          <tr key={i} className="border-t border-slate">{columns.map((c) => <td key={c} className="number py-1 pr-5 whitespace-nowrap">{isNumber(row[c]) ? quantity(row[c], units[`${name}.${c}`]) : String(row[c])}</td>)}</tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function Value({ value, unit, name, units }: { value: unknown; unit?: string; name: string; units: Record<string, string> }) {
   if (value === null || value === undefined) return <span className="text-ash">Not given</span>;
   if (isNumber(value)) return <span className="number">{quantity(value, unit)}</span>;
   if (typeof value !== "object") return <span className="break-words">{String(value)}</span>;
+  if (Array.isArray(value) && value.length > 0 && value.every((f) => isObject(f) && typeof f.id === "string" && typeof f.filename === "string" && typeof f.sha256 === "string")) {
+    return <ul>{(value as { id: string; filename: string }[]).map((f) => <li key={f.id}><a href={`/artifacts/${f.id}`} download={f.filename}>Download {f.filename}</a></li>)}</ul>;
+  }
+  if (Array.isArray(value) && value.length === 0) return <span className="text-ash">None</span>;
+  if (Array.isArray(value) && value.length <= 24 && value.every(isNumber)) return <span className="number">{value.map((v) => quantity(v, unit)).join(", ")}</span>;
+  if (Array.isArray(value) && value.length <= 300 && value.every((r) => isObject(r) && Object.values(r).every((v) => v === null || typeof v !== "object"))) {
+    return <Records rows={value as Record<string, unknown>[]} name={name} units={units} />;
+  }
   if (isObject(value) && Object.values(value).length <= 40 && Object.values(value).every(isNumber)) {
     return (
       <dl className="grid grid-cols-[auto_1fr] gap-x-6">
@@ -63,18 +87,18 @@ export function ResultSheet({ data, date }: { data: ToolResult; date?: string })
   }
   const result = data.result ?? {};
   const plot = traces(result);
-  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "signals", "nets"].includes(k)));
+  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "signals", "nets"].includes(k)));
   const failed = data.validation.checks.filter((c) => !c.passed).length;
   return (
     <article aria-label="Result" className="rounded-panel border border-rule bg-charcoal">
       <div className="space-y-6 p-4 sm:p-5">
-        {plot && <Waveforms time={plot.time} traces={plot.traces} />}
+        {plot && <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />}
         <dl className="divide-y divide-slate">
           {rows.map(([key, value], i) => (
             <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_1fr]"}>
               <dt className="text-ash">{words(key)}</dt>
               <dd className={i === 0 && isNumber(value) ? "readout" : "text-lg"}>
-                <Value value={value} unit={data.units[key]} />
+                <Value value={value} unit={data.units[key]} name={key} units={data.units} />
               </dd>
             </div>
           ))}

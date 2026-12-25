@@ -30,6 +30,21 @@ class Check(BaseModel):
     detail: str = ""
 
 
+def agree(name: str, a: float, b: float, *, scale: float | None = None,
+          tolerance: float = 1e-6) -> Check:
+    """Compare two independent results. ``scale`` is the size of the terms that should cancel."""
+    size = max(abs(a), abs(b)) if scale is None else abs(scale)
+    return Check(name=name, passed=abs(a - b) <= tolerance * size + 1e-12)
+
+
+class Series(BaseModel):
+    """One curve on the shared axis of a result (``time`` or ``position``)."""
+
+    name: str
+    unit: str
+    samples: list[float]
+
+
 class Validation(BaseModel):
     checks: list[Check] = Field(default_factory=list)
     physically_verified: Literal[False] = Field(

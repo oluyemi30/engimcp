@@ -9,7 +9,9 @@ import { Glyph } from "./glyph";
 import { ResultSheet } from "./result-sheet";
 import { Schematic } from "./schematic";
 
-const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "ohms", farad: "farads", second: "seconds" };
+const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "ohms", farad: "farads", second: "seconds", metre: "metres", newton: "newtons", pascal: "pascals", kilogram: "kilograms", watt: "watts", hertz: "hertz", degC: "°C" };
+/** "newton / metre**2" reads as "newton / metre²". */
+const unitName = (unit: string) => UNITS[unit] ?? unit.replace("delta_degC", "°C").replaceAll("**2", "²").replaceAll("**3", "³").replaceAll("**4", "⁴").replaceAll(" * ", " ");
 
 export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; projects: Project[]; example?: Record<string, unknown>; projectId?: string }) {
   const router = useRouter();
@@ -68,7 +70,7 @@ export function ToolForm({ tool, projects, example, projectId }: { tool: Tool; p
                 <input {...shared} type="text" autoComplete="off" spellCheck={false} placeholder={field.placeholder} />
               )}
               <p id={`${id}-help`} className={error ? "mt-1 text-red" : "mt-1 text-ash"}>
-                {error ?? [field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${UNITS[field.unit] ?? field.unit}.`].filter(Boolean).join(" ")}
+                {error ?? [field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${unitName(field.unit)}.`].filter(Boolean).join(" ")}
               </p>
             </div>
           );

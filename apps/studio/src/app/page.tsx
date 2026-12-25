@@ -4,7 +4,7 @@ import { Glyph } from "@/components/glyph";
 import { get } from "@/lib/api";
 import type { Execution, Module, PlatformStatus, Project } from "@/lib/types";
 
-const START = ["calculate_resistor_value", "simulate_circuit", "analyze_circuit", "calculate_voltage_divider", "convert_units", "calculate_symbolic"];
+const START = ["analyze_beam", "calculate_shaft", "calculate_pipe_flow", "simulate_circuit", "analyze_control_system", "calculate_symbolic"];
 
 export default async function Dashboard() {
   const [status, executions, modules, projects] = await Promise.all([

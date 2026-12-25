@@ -1,0 +1,27 @@
+{
+  "name": "engimcp-desktop",
+  "productName": "EngiMCP",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Engineering tools for you and your AI assistant, on your own computer.",
+  "homepage": "https://engimcp.vercel.app",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Oluyemi Sopade",
+    "email": "172058963+oluyemi30@users.noreply.github.com"
+  },
+  "repository": "github:oluyemi30/engimcp",
+  "desktopName": "engimcp-desktop.desktop",
+  "main": "src/main.cjs",
+  "scripts": {
+    "engine": "node scripts/engine.mjs",
+    "studio": "node scripts/studio.mjs",
+    "dist": "electron-builder --publish never",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
