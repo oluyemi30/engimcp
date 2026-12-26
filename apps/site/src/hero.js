@@ -7,7 +7,10 @@ export async function hero() {
   const progress = () => (still ? 0 : clamp(scrollY / Math.max(1, section.offsetHeight - innerHeight)));
   const words = (p) => { const k = clamp(1 - (p - 0.015) / 0.085); copy.style.opacity = k; copy.style.transform = `translateY(${(1 - k) * -48}px)`; copy.style.visibility = k ? "visible" : "hidden"; };
   let world, dead = false; words(progress());
-  const picture = () => { dead = true; section.classList.remove("ready"); section.classList.add("flat"); $("#still").hidden = false; words(0); };
+  const picture = () => { dead = true; section.classList.remove("ready"); section.classList.add("flat"); $("#still").hidden = false; words(0); land(); };
+  // The section gets shorter without 3D. A link to a part further down must still end there, unless the reader has moved.
+  let moved = false; for (const kind of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(kind, () => { moved = true; }, { once: true, passive: true });
+  const land = () => { const part = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (part && !moved) part.scrollIntoView({ behavior: "instant" }); };
   canvas.addEventListener("webglcontextlost", picture); addEventListener("scroll", () => { if (!dead) words(progress()); }, { passive: true });
   try {
     await document.fonts.load('600 20px "Barlow Semi Condensed"'); const { createWorld } = await import("./world/index.js");
