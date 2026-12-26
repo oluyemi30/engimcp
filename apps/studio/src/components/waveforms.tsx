@@ -5,9 +5,11 @@ export interface Trace { name: string; unit: string; samples: number[] }
 const W = 640, H = 120;
 
 /** One small plot per signal, on a shared time axis, so volts and amperes never share a scale. */
-export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces: Trace[]; unit?: string }) {
+export function Waveforms({ time, traces, unit = "s", log }: { time: number[]; traces: Trace[]; unit?: string; /** Equal steps are equal ratios, as on a Bode plot. */ log?: boolean }) {
   const start = time[0] ?? 0, end = time.at(-1) ?? 0;
   if (time.length < 2 || end <= start) return null;
+  const along = (t: number) => (log && start > 0 ? Math.log(t / start) / Math.log(end / start) : (t - start) / (end - start));
+  const marks = log && start > 0 ? Array.from({ length: Math.ceil(Math.log10(end / start)) }, (_, i) => along(10 ** (Math.floor(Math.log10(start)) + i + 1))).filter((v) => v > 0 && v < 1) : [0.25, 0.5, 0.75];
   return (
     <div className="space-y-5">
       {traces.map((trace) => {
@@ -16,7 +18,7 @@ export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces
         const span = high - low || Math.abs(high) || 1;
         const flat = high === low;
         const y = (v: number) => (flat ? H / 2 : H - 4 - ((v - low) / span) * (H - 8));
-        const points = trace.samples.map((v, i) => `${((((time[i] ?? start) - start) / (end - start)) * W).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+        const points = trace.samples.map((v, i) => `${(along(time[i] ?? start) * W).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
         return (
           <figure key={trace.name}>
             <figcaption className="mb-1 flex flex-wrap justify-between gap-x-4">
@@ -25,7 +27,7 @@ export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" className="h-28 w-full bg-day"
               aria-label={`${trace.name} from ${start ? quantity(start, unit) : 0} to ${quantity(end, unit)}, ending at ${quantity(trace.samples.at(-1) ?? 0, trace.unit)}`}>
-              {[0.25, 0.5, 0.75].map((x) => (
+              {marks.map((x) => (
                 <line key={x} x1={W * x} x2={W * x} y1={0} y2={H} stroke="var(--color-line)" vectorEffect="non-scaling-stroke" />
               ))}
               {low < 0 && high > 0 && <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--color-edge)" vectorEffect="non-scaling-stroke" />}

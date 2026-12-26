@@ -3,8 +3,11 @@ import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { EXAMPLES } from "../src/lib/examples";
+import { CIRCUITS } from "../src/lib/circuit";
 import { FIELDS } from "../src/lib/fields";
+import { gears, reach, SIMS, springNumbers } from "../src/lib/lab";
 import { LESSONS } from "../src/lib/lessons";
+import { PLANS, toArguments as planArguments } from "../src/lib/plan";
 
 const token = () => readFileSync(join(process.env.ENGIMCP_HOME ?? "", "api_token"), "utf8").trim();
 
@@ -278,7 +281,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -446,4 +449,110 @@ test("practice marks an answer, and a worksheet prints with its scheme", async (
   await page.getByLabel("Version").selectOption("2");
   expect(await page.getByRole("region", { name: "Questions" }).locator("li").first().textContent()).not.toBe(first);
   await expect(page.getByRole("region", { name: "Marking scheme" }).locator("li")).toHaveCount(6);
+});
+
+test("a counter counts on the board and in the simulator", async ({ page }) => {
+  await page.goto("/logic");
+  await page.getByRole("button", { name: "Counter", exact: true }).click();
+  for (let i = 0; i < 10; i++) await page.getByRole("button", { name: "One step" }).click(); // five pulses
+  await expect(page.getByRole("button", { name: "Light ONES, on" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Light TWOS, off" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Light FOURS, on" })).toBeVisible();
+  await page.getByRole("button", { name: "Reset" }).click();
+  for (let i = 0; i < 31; i++) await page.getByRole("button", { name: "One step" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Record 16 pulses" }).click();
+  const recorded = await page.getByRole("region", { name: /Recorded by the simulator/ }).getByRole("img").getAttribute("aria-label");
+  expect(recorded).toContain("ONES: 01100110011001100110011001100110");
+  for (let i = 0; i < 32; i++) await page.getByRole("button", { name: "One step" }).click();
+  const live = await page.getByRole("region", { name: "On the board" }).getByRole("img").getAttribute("aria-label");
+  const row = (text: string | null, name: string) => text?.match(new RegExp(`${name}: ([01]+)`))?.[1];
+  for (const light of ["ONES", "TWOS", "FOURS"]) expect(row(live, light)!.slice(0, 31), light).toBe(row(recorded, light)!.slice(1)); // the board starts one step later
+  await page.getByRole("button", { name: "Run the clock" }).click();
+  await expect(page.getByRole("button", { name: "Clock CLK, on" })).toBeVisible();
+  await page.getByRole("button", { name: "Stop the clock" }).click();
+});
+
+test("every example circuit runs in ngspice", async ({ page }) => {
+  await page.goto("/circuit");
+  for (const { name } of CIRCUITS) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("button", { name: "Run the circuit" }).click();
+    const sheet = page.getByRole("article", { name: "Result" });
+    await expect(sheet, name).toBeVisible({ timeout: 20_000 });
+    await expect(sheet.getByText("Failed", { exact: true }), name).toHaveCount(0);
+  }
+  await expect(page.getByRole("img", { name: /v\(out\) from 0 to 3 ms/ })).toBeVisible();
+});
+
+test("a circuit is drawn from nothing and measured", async ({ page }) => {
+  await page.goto("/circuit");
+  await page.getByRole("button", { name: "Clear the board" }).click();
+  await page.getByRole("button", { name: "Run the circuit" }).click();
+  await expect(page.getByText("Add a source and some parts first.")).toBeVisible();
+  for (const part of ["Add DC supply", "Add Resistor", "Add Resistor", "Add Ground"]) await page.getByRole("button", { name: part, exact: true }).click();
+  const join = async (a: string, b: string) => { await page.getByRole("button", { name: a, exact: true }).press("Enter"); await page.getByRole("button", { name: b, exact: true }).press("Enter"); };
+  await join("V1 plus", "R1 left"); await join("R1 right", "R2 left"); await join("V1 minus", "GND1 ground");
+  await page.getByRole("button", { name: "Run the circuit" }).click();
+  await expect(page.getByText("R2 is not connected at its right side.")).toBeVisible();
+  await join("R2 right", "GND1 ground");
+  await page.getByRole("button", { name: /^Resistor R2/ }).focus();
+  await page.getByLabel("Resistance").fill("2 kohm");
+  await page.getByRole("button", { name: "Run the circuit" }).click();
+  await expect(page.getByRole("group", { name: "Circuit drawing" }).getByText("6 V", { exact: true })).toBeVisible({ timeout: 20_000 }); // 9 V x 2 / 3
+  await page.getByRole("button", { name: "Wire from R1 pin 1 to R2 pin 0" }).press("Delete");
+  await expect(page.getByRole("article", { name: "Result" })).toHaveCount(0);
+});
+
+test("a floor plan is drawn, checked, approved and shown in 3D", async ({ page }) => {
+  await page.goto("/plan");
+  await page.getByRole("button", { name: "Add a room" }).click();
+  await page.getByLabel("Name", { exact: true }).first().fill("Store");
+  await page.getByLabel("Width in metres").fill("2");
+  const store = page.getByRole("button", { name: /^Store/ }), box = (await store.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - box.width / 2, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: /Store.*overlaps another room/ })).toBeVisible();
+  await page.getByRole("button", { name: "Make the drawing and 3D model" }).click();
+  await expect(page.getByText("Some rooms overlap", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Remove the room" }).click();
+  await page.getByRole("button", { name: "Make the drawing and 3D model" }).click();
+  await page.getByRole("button", { name: "Approve and run" }).click();
+  await expect(page.getByRole("link", { name: "Download My-house.dxf" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("img", { name: /3D view of My-house.stl, 8225 ×/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("cell", { name: "Bedroom" })).toBeVisible();
+  await expect(page.getByText("Failed", { exact: true })).toHaveCount(0);
+});
+
+test("the example plans all make a building", async ({ request }) => {
+  const headers = { Authorization: `Bearer ${token()}` };
+  for (const { name, plan } of PLANS) {
+    const waiting = await (await request.post(`${api}/tools/generate_floor_plan/execute`, { headers, data: { arguments: planArguments(plan, name) } })).json();
+    const done = await (await request.post(`${api}/executions/${waiting.execution_id}/approve`, { headers })).json();
+    expect(done.status, `${name} ${JSON.stringify(done.error)}`).toBe("success");
+    expect(done.warnings.filter((w: string) => /failed|no door/.test(w)), name).toEqual([]);
+  }
+});
+
+test("the moving simulations agree with the tools", async ({ page, request }) => {
+  const headers = { Authorization: `Bearer ${token()}` };
+  const run = async (id: string, v: Record<string, number>) => { const sim = SIMS.find((s) => s.id === id)!; const out = await (await request.post(`${api}/tools/${sim.tool}/execute`, { headers, data: { arguments: sim.args!({ ...Object.fromEntries(sim.controls.map((c) => [c.key, c.start])), ...v }) } })).json(); expect(out.status, JSON.stringify(out.error)).toBe("success"); return out.result; };
+  const mesh = await run("gears", {}), g = gears({ z1: 14, z2: 35, n: 20, T: 10 });
+  expect(mesh.ratio).toBeCloseTo(g.ratio, 9); expect(mesh.output_speed).toBeCloseTo(g.speed, 9); expect(mesh.output_torque).toBeCloseTo(g.torque, 9);
+  const arm = await run("arm", { x: 300, y: 250 }), r = reach(300, 250, 300, 250);
+  expect(arm.elbow_down.shoulder).toBeCloseTo((r.shoulder * 180) / Math.PI, 6); expect(arm.elbow_down.elbow).toBeCloseTo((r.elbow * 180) / Math.PI, 6);
+  const swing = await run("spring", { F: 10 }), s = springNumbers({ m: 5, k: 120, c: 3, F: 10, f: 0.8 });
+  expect(swing.steady_amplitude).toBeCloseTo(s.swing, 9); expect(swing.natural_frequency).toBeCloseTo(s.natural, 9);
+  for (const [Kp, Ki, Kd] of [[8, 0, 0], [8, 4, 1], [20, 30, 0.5], [2, 30, 0]] as const) { // the last one is unstable
+    const loop = await run("pid", { Kp, Ki, Kd });
+    expect(loop.stable, `${Kp} ${Ki} ${Kd}`).toBe((3 + Kd) * (2 + Kp) > Ki);
+  }
+  await page.goto("/lab/spring");
+  await page.getByRole("button", { name: "Calculate with the engineering tool" }).click();
+  await expect(page.getByRole("article", { name: "Result" })).toBeVisible();
+  await page.goto("/lab/arm");
+  await page.getByRole("button", { name: /^Target/ }).press("ArrowRight");
+  await expect(page.getByText("310 mm across, 250 mm up")).toBeVisible();
 });

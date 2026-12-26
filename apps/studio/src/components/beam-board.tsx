@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { runTool } from "@/lib/actions";
 import { quantity } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
+import { NumberField } from "./number-field";
 import { ResultSheet } from "./result-sheet";
 
 type Kind = "pinned" | "roller" | "fixed" | "point" | "spread" | "moment";
@@ -144,10 +145,4 @@ export function BeamBoard({ projectId }: { projectId: string }) {
       {result && (stale ? <p className="rounded-panel border border-amber p-4">The beam changed. Solve it again to see the new result.</p> : <><p className="text-soft">Green arrows are what the supports push back with. The dashed blue line is how the beam bends, drawn much larger than it is.</p><ResultSheet data={result} /></>)}
     </div>
   );
-}
-
-/** Keeps what is being typed, such as "-" or "2.", until it is a number. */
-function NumberField({ label, value, set }: { label: string; value: number; set: (v: number) => void }) {
-  const [text, setText] = useState<string | null>(null);
-  return <label className="w-40">{label}<input className="field mt-1" inputMode="decimal" value={text ?? String(value)} onChange={(e) => { setText(e.target.value); if (e.target.value.trim() && Number.isFinite(Number(e.target.value))) set(Number(e.target.value)); }} onBlur={() => setText(null)} /></label>;
 }

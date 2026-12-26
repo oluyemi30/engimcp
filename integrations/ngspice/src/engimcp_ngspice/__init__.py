@@ -6,11 +6,13 @@ from .runner import (
     Analysis,
     OperatingPoint,
     SimulationData,
+    Sweep,
     Transient,
     find_ngspice,
     ngspice_version,
     run,
 )
 
-__all__ = ["MAX_POINTS", "Analysis", "OperatingPoint", "SimulationData", "Transient",
+__all__ = ["MAX_POINTS", "Analysis", "OperatingPoint", "SimulationData", "Sweep",
+           "Transient",
            "check_card", "find_ngspice", "ngspice_version", "run"]

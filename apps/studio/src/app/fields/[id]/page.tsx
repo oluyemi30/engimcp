@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Glyph } from "@/components/glyph";
 import { get } from "@/lib/api";
-import { FIELDS } from "@/lib/fields";
+import { BOARD_GLYPH, FIELDS } from "@/lib/fields";
 import { WORKFLOW_GLYPH } from "@/lib/format";
 import { LESSONS } from "@/lib/lessons";
 import type { Tool, WorkflowInfo } from "@/lib/types";
@@ -35,7 +35,7 @@ export default async function FieldPage({ params }: Props) {
     <div className="space-y-8">
       <div className="max-w-prose space-y-2"><h1>{field.name}</h1><p>{field.about}</p></div>
       <Group title="Start here" items={[
-        ...(field.boards ?? []).map(([href, name]) => ({ href, name, glyph: href === "/beam" ? "analyze_beam" : href === "/logic" ? "analyze_logic" : href === "/learn" || href === "/formulas" ? "calculate_symbolic" : "generate_firmware" })),
+        ...(field.boards ?? []).map(([href, name]) => ({ href, name, glyph: BOARD_GLYPH[href] ?? "calculate_symbolic" })),
         ...workflows.filter((w) => field.workflows?.includes(w.id)).map((w) => ({ href: `/workflows/${w.id}`, name: w.name, about: `${w.steps.length} steps and a report`, glyph: WORKFLOW_GLYPH[w.id] ?? "" }))]} />
       <Group title="Tools" items={field.tools.flatMap((name) => tools.find((t) => t.name === name) ?? []).map((t) => ({ href: `/tools/${t.name}`, name: t.title, about: t.description, glyph: t.name }))} />
       <Group title="Learn the idea" items={field.lessons.flatMap((l) => LESSONS.find((x) => x.id === l) ?? []).map((l) => ({ href: `/learn/${l.id}`, name: l.title, glyph: l.tool ?? "simulate_circuit" }))} />

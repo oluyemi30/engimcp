@@ -1,6 +1,7 @@
 import { quantity, when, words } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
 import { PartView } from "./part-view";
+import { Timing } from "./timing";
 import { Working } from "./working";
 import { FitPlot, type Trace, Waveforms } from "./waveforms";
 
@@ -8,10 +9,10 @@ const isNumber = (v: unknown): v is number => typeof v === "number";
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function traces(result: Record<string, unknown>): { axis: string; time: number[]; traces: Trace[] } | null {
-  const time = result.time ?? result.position ?? result.axis, list = result.signals ?? result.nets;
+  const time = (Array.isArray(result.time) && result.time.length ? result.time : undefined) ?? result.position ?? result.axis ?? result.frequency, list = result.signals ?? result.nets;
   if (!Array.isArray(time) || time.length < 2 || !Array.isArray(list)) return null;
   return {
-    axis: result.time ? "s" : result.position ? "m" : "",
+    axis: time === result.time ? "s" : time === result.frequency ? "Hz" : result.position ? "m" : "",
     time: time as number[],
     traces: (list as Record<string, unknown>[]).map((s) => ({
       name: String(s.name ?? s.net_id), unit: String(s.unit ?? "V"), samples: s.samples as number[],
@@ -93,12 +94,12 @@ export function ResultSheet({ data, date, working }: { data: ToolResult; date?: 
   }
   const result = data.result ?? {};
   const plot = traces(result);
-  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "axis", "signals", "nets"].includes(k)));
+  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "axis", "frequency", "signals", "nets"].includes(k)));
   const failed = data.validation.checks.filter((c) => !c.passed).length;
   return (
     <article aria-label="Result" className="rounded-panel border border-edge bg-paper">
       <div className="space-y-6 p-4 sm:p-5">
-        {plot && (data.tool === "analyze_data" ? <FitPlot x={plot.time} traces={plot.traces} /> : <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />)}
+        {plot && (data.tool === "simulate_logic" ? <Timing title="Timing diagram" traces={plot.traces} /> : data.tool === "analyze_data" ? <FitPlot x={plot.time} traces={plot.traces} /> : <Waveforms log={plot.axis === "Hz"} time={plot.time} unit={plot.axis} traces={plot.traces} />)}
         <dl className="divide-y divide-line">
           {rows.map(([key, value], i) => (
             <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_minmax(0,1fr)]"}>

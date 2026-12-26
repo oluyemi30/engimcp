@@ -64,6 +64,7 @@
     "calculate_pressure_vessel",
     "calculate_rc_circuit",
     "analyze_logic",
+    "simulate_logic",
     "calculate_solar_system",
     "calculate_cable",
     "calculate_ac_power",

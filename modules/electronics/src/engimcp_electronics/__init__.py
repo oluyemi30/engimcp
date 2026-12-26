@@ -20,7 +20,7 @@ from engimcp_sdk import (
 
 from . import circuits as c
 from . import formulas as f
-from . import logic
+from . import logic, sequential
 
 CONVENTIONS = """# EngiMCP electronics conventions
 
@@ -69,8 +69,9 @@ TOOLS = (
              "Solve every node voltage and branch current of a DC circuit of resistors and "
              "sources with Kirchhoff's laws.", c.AnalyzeInput, c.AnalyzeResult, c.analyze_circuit),
     ToolSpec("simulate_circuit", "Simulate with ngspice",
-             "Run a real ngspice operating-point or transient simulation of a circuit of "
-             "resistors, capacitors, inductors, LEDs and sources.",
+             "Run a real ngspice simulation of a circuit: its resting voltages, its behaviour over "
+             "time, or its response over frequency. Takes resistors, capacitors, inductors, "
+             "diodes, LEDs, transistors, op-amps and sources.",
              c.SimulateInput, c.SimulateResult, c.simulate_circuit,
              permissions=frozenset({Permission.COMPUTE, Permission.ENGINE_RUN}),
              timeout_seconds=30,
@@ -80,6 +81,10 @@ TOOLS = (
              logic.LogicInput, logic.LogicResult, logic.analyze_logic,
              limitations=("Combinational logic only: no flip-flops, clocks or gate delays.",
                           "At most 8 inputs.")),
+    ToolSpec("simulate_logic", "Flip-flops and counters",
+             "Step a clocked circuit of gates and D, T or JK flip-flops, and get its timing "
+             "diagram.", sequential.SequentialInput, sequential.SequentialResult,
+             sequential.simulate_logic),
 )
 
 
@@ -88,7 +93,7 @@ class ElectronicsModule(EngineeringModule):
         id="engimcp.electronics",
         name="Electronics",
         description="Ohm's law, power, dividers, LED resistors, RC circuits, DC circuit analysis, "
-                    "ngspice simulation and logic gates.",
+                    "ngspice simulation, logic gates and flip-flops.",
         version="0.3.0",
         discipline=Discipline.ELECTRONICS,
         permissions=(Permission.COMPUTE, Permission.ENGINE_RUN),
@@ -98,6 +103,7 @@ class ElectronicsModule(EngineeringModule):
         validation="Calculations check Kirchhoff's laws or an equivalent formula. The ngspice "
                    "tests compare simulations with closed-form results.",
         test_suites=("tests/unit/test_electronics.py", "tests/unit/test_logic.py",
+                     "tests/unit/test_sequential.py",
                      "tests/integration/test_ngspice.py"),
         limitations=("Ideal components: no tolerance, parasitics or thermal effects.",),
     )

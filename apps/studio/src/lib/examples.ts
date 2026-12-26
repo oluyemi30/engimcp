@@ -24,6 +24,8 @@ export const EXAMPLES: Record<string, Record<string, unknown>> = {
   calculate_block_wall: { length: "10 m", height: "3 m", openings_area: "3.6 m^2" },
   analyze_function: { expression: "x**3 - 3*x", lower: -3, upper: 3 },
   analyze_data: { x: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], y: [0.1, 2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.9, 16.1, 17.8], x_name: "Voltage", y_name: "Current", theory: "2*x" },
+  simulate_logic: { steps: 16, inputs: { CLK: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], ON: [1] }, cells: [{ id: "Q0", type: "TFF", inputs: ["ON", "CLK"] }, { id: "N0", type: "NOT", inputs: ["Q0"] }, { id: "Q1", type: "TFF", inputs: ["ON", "N0"] }], outputs: ["CLK", "Q0", "Q1"] },
+  generate_floor_plan: { name: "studio-flat", rooms: [{ name: "Living room", x: 0, y: 0, width: "5 m", depth: "4 m" }, { name: "Bathroom", x: "5 m", y: 0, width: "2.4 m", depth: "4 m" }], openings: [{ type: "door", room: "Living room", wall: "south", offset: "2 m", width: "900 mm" }, { type: "door", room: "Living room", wall: "east", offset: "1.5 m", width: "800 mm" }, { type: "window", room: "Bathroom", wall: "north", offset: "0.8 m", width: "600 mm" }] },
   convert_units: { value: 100, from_unit: "psi", to_unit: "kPa" },
   calculate_expression: { expression: "sqrt(a**2 + b**2)", variables: { a: 3, b: 4 } },
   calculate_symbolic: { operation: "integrate", expression: "x**2 * sin(x)" },

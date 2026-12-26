@@ -58,7 +58,7 @@ def test_a_real_remote_server_answers(client: TestClient, hosted: str) -> None:
     row = add(client, listing=custom({"type": "http", "url": f"{hosted}/mcp"}))
     result = client.post(f"/api/hub/connections/{row['id']}/check", json={}).json()
     assert result["reachable"], result
-    assert "analyze_beam" in result["tools"] and len(result["tools"]) == 49
+    assert "analyze_beam" in result["tools"] and len(result["tools"]) == 50
     [kept] = client.get("/api/hub/connections").json()
     assert kept["check"]["reachable"] and kept["checked_at"]
 

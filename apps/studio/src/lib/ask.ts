@@ -15,9 +15,10 @@ export interface Answer {
 const ALSO: Record<string, string> = {
   analyze_beam: "beam girder joist cantilever lintel bending shear deflection", analyze_frame: "truss frame bridge roof", calculate_section_properties: "section inertia i-beam", calculate_column_buckling: "column strut buckling",
   calculate_concrete_beam: "reinforced reinforcement rebar", calculate_bearing_capacity: "foundation footing soil bearing", calculate_open_channel: "channel drain gutter canal drainage", calculate_concrete_quantities: "concrete slab cement sand gravel bags casting boq", calculate_block_wall: "blocks bricks wall blockwork masonry",
+  simulate_logic: "flip flop flops flipflop flip-flop flip-flops counter counters sequential register shift clock timing", generate_floor_plan: "floor plan plans house room rooms layout building bungalow flat architecture elevation",
   calculate_solar_system: "solar panel panels battery batteries inverter backup", calculate_cable: "cable wire wiring drop", calculate_ac_power: "three-phase kva power factor capacitor correction", calculate_transformer: "transformer kva",
   calculate_resistor_value: "led resistor", calculate_ohms_law: "ohm", calculate_voltage_divider: "divider", calculate_resistor_network: "parallel series resistors", calculate_capacitor: "capacitor", calculate_rc_circuit: "rc filter time constant cutoff",
-  analyze_circuit: "circuit node nodal kirchhoff", simulate_circuit: "simulate circuit spice transient transistor rectifier", analyze_logic: "logic gate gates truth table boolean and or not nand nor xor xnor adder",
+  analyze_circuit: "circuit node nodal kirchhoff", simulate_circuit: "simulate circuit spice transient transistor rectifier diode amplifier op-amp opamp inductor filter bode frequency", analyze_logic: "logic gate gates truth table boolean and or not nand nor xor xnor adder",
   calculate_shaft: "shaft axle torque", calculate_fatigue: "fatigue", calculate_helical_spring: "spring", calculate_gear_pair: "gear gears gearbox", calculate_bolt: "bolt torque tighten", calculate_pressure_vessel: "vessel boiler cylinder tank pressure", analyze_vibration: "vibration resonance mass", calculate_stress_state: "stress von mises principal",
   calculate_pipe_flow: "pipe pump water pressure head", calculate_wall_heat_loss: "insulation heat u-value", calculate_heat_exchanger: "exchanger", calculate_compressible_flow: "mach nozzle shock supersonic", calculate_reactor: "reactor conversion",
   analyze_control_system: "control pid transfer stability feedback", calculate_arm_position: "robot arm robotic forward kinematics", calculate_arm_angles: "robot arm robotic inverse kinematics reach", generate_part: "part bracket plate stl print 3d cad",
@@ -26,11 +27,11 @@ const ALSO: Record<string, string> = {
 };
 const CANNOT: [RegExp, string, string, string][] = [
   [/\b(photo|picture|image|scan|this (engineering )?(diagram|drawing|schematic))\b/i, "Studio cannot look at pictures. That needs an AI. Connect EngiMCP to an AI app that can see images, and it will use these tools on what it reads.", "/connect", "Connect an AI app"],
-  [/\b(floor ?plan|house plan|building (layout|plan)|room layout|elevation)\b/i, "EngiMCP cannot draw floor plans yet. It can work out materials, beams, heat loss and solar for the building.", "/fields/architecture", "See the building tools"],
   [/\b(pcb|circuit board)\b/i, "EngiMCP does not lay out circuit boards. It can make the schematic and hand it to KiCad, where the board is drawn.", "/tools/generate_openbench_schematic", "Make a schematic"],
   [/\b(finite element|fea|cfd|openfoam)\b/i, "EngiMCP has no finite element or flow solver yet. It covers beams, frames, shafts, vessels and pipes with formulas.", "/tools", "See the tools"],
-  [/\b(flip[- ]?flops?|counters?|sequential|latch(es)?|registers?)\b/i, "The logic board has no memory circuits yet. It covers gates, adders and selectors.", "/logic", "Open the logic board"],
 ];
+/** Screens that do the same work by drawing. */
+const BOARDS: Record<string, [string, string]> = { analyze_logic: ["/logic", "Open the logic board"], simulate_logic: ["/logic", "Open the logic board"], simulate_circuit: ["/circuit", "Draw the circuit"], generate_floor_plan: ["/plan", "Draw the floor plan"], calculate_gear_pair: ["/lab/gears", "Watch the gears"], calculate_arm_position: ["/lab/arm", "Move the arm"], calculate_arm_angles: ["/lab/arm", "Move the arm"], analyze_control_system: ["/lab/pid", "Try the controller"], analyze_vibration: ["/lab/spring", "Watch it swing"] };
 const LEARN = /\b(teach|explain|learn|understand|what (is|are|does)|how (does|do)|why|lesson|define|meaning|from scratch)\b/i;
 const STOP = new Set("a an the of for to and or not in on with is are my me i help please design calculate analyse analyze simulate find get give work out basic simple how much many what does do using from by that this it can you need want required requirements engineering project".split(" "));
 
@@ -103,7 +104,7 @@ export function ask(question: string, tools: Tool[]): Answer {
   };
   if (!best) return answer;
   if (best.name === "analyze_beam") answer.board = ["/beam", "Draw the beam"];
-  if (best.name === "analyze_logic") answer.board = ["/logic", "Open the logic board"];
+  answer.board ??= BOARDS[best.name];
   const found = quantities(text), fields = fieldsOf(best.input_schema);
   const known = best.name === "analyze_beam" ? beam(text, found) : null;
   if (known) Object.assign(answer, known);

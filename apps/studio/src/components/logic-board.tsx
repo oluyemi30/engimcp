@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { runTool } from "@/lib/actions";
-import { behind, type Bit, BOARDS, type Board, GATES, type Part, pins, solve, table, toGates } from "@/lib/logic";
+import { type Bit, BOARDS, type Board, FLIP_FLOPS, GATES, isFlipFlop, isInput, loops, type Part, pins, solve, table, toCells, toGates, turn } from "@/lib/logic";
 import type { ToolResult } from "@/lib/types";
+import { type Trace } from "./waveforms";
+import { Timing } from "./timing";
 import { Working } from "./working";
 
 const W = 900, H = 480;
@@ -16,7 +18,7 @@ const SHAPE: Record<string, string> = {
 };
 const BODY: Record<string, string> = { NAND: "AND", NOR: "OR", XOR: "OR", XNOR: "OR" };
 const FLIPS = new Set(["NAND", "NOR", "XNOR", "NOT"]);
-const pinAt = (p: Part, i: number): [number, number] => [p.x - 32, p.y + (pins(p.kind) === 1 ? 0 : i ? 10 : -10)];
+const pinAt = (p: Part, i: number): [number, number] => [p.x - 32, p.y + (pins(p.kind) === 1 ? 0 : pins(p.kind) === 3 ? (i - 1) * 16 : isFlipFlop(p.kind) ? (i ? 16 : -16) : i ? 10 : -10)];
 const outAt = (p: Part): [number, number] => [p.x + 32, p.y];
 const colour = (bit: Bit) => (bit === undefined ? "var(--color-edge)" : bit ? "var(--color-orange)" : "var(--color-ink)");
 const say = (bit: Bit) => (bit === undefined ? "not connected" : bit ? "on" : "off");
@@ -26,6 +28,15 @@ const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(
 function Symbol({ kind, bit, bare }: { kind: Part["kind"]; bit: Bit; bare?: boolean }) {
   if (kind === "SWITCH") return <><rect x={8} y={8} width={48} height={32} rx={16} fill={bit ? "var(--color-orange)" : "var(--color-concrete)"} stroke="var(--color-ink)" strokeWidth={2} /><circle cx={bit ? 40 : 24} cy={24} r={11} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth={2} /></>;
   if (kind === "LIGHT") return <><circle cx={26} cy={24} r={26} fill={bit ? "var(--color-orange)" : "none"} opacity={0.25} /><circle cx={26} cy={24} r={17} fill={bit ? "var(--color-orange)" : "var(--color-paper)"} stroke="var(--color-ink)" strokeWidth={2} /><path d="M14 12l24 24M38 12L14 36" stroke="var(--color-ink)" strokeWidth={1.5} /></>;
+  if (kind === "CLOCK") return <><rect x={8} y={6} width={48} height={36} rx={4} fill={bit ? "var(--color-orange)" : "var(--color-paper)"} stroke="var(--color-ink)" strokeWidth={2} /><path d="M15 31v-14h11v14h11v-14h11v14" fill="none" stroke="var(--color-ink)" strokeWidth={2} /></>;
+  if (isFlipFlop(kind)) {
+    const names = kind === "JKFF" ? ["J", "K", ""] : [kind[0]!, ""], at = (i: number) => (kind === "JKFF" ? 8 + i * 16 : i ? 40 : 8);
+    return (
+      <g stroke="var(--color-ink)" strokeWidth={2} strokeLinejoin="round">
+        <path d={names.map((_, i) => `M0 ${at(i)}h12`).join("") + "M52 24h12"} fill="none" /><rect x={12} y={-4} width={40} height={56} fill={bit ? "var(--color-orange)" : "var(--color-paper)"} fillOpacity={bit ? 0.35 : 1} /><path d="M12 34l9 6-9 6" fill="none" />
+        <g fill="var(--color-ink)" stroke="none" fontSize={12} fontWeight={600}>{names.map((n, i) => <text key={i} x={16} y={at(i) + 4}>{n}</text>)}<text x={39} y={28}>Q</text></g>
+      </g>);
+  }
   const two = pins(kind) === 2;
   return (
     <g fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth={2} strokeLinejoin="round">
@@ -48,29 +59,38 @@ export function LogicBoard({ projectId }: { projectId: string }) {
   const [note, setNote] = useState("");
   const [answer, setAnswer] = useState<ToolResult | null>(null);
   const [busy, start] = useTransition();
+  const [running, setRunning] = useState(false), [pace, setPace] = useState(500), [past, setPast] = useState<Record<string, Bit>[]>([]), [run, setRun] = useState<Trace[] | null>(null);
   const svg = useRef<SVGSVGElement>(null), held = useRef<{ id: string; dx: number; dy: number } | null>(null), dragged = useRef(false);
 
-  useEffect(() => { kept = board; }, [board]);
+  const now = useRef(board);
+  useEffect(() => { kept = board; now.current = board; }, [board]);
+  const clocked = board.parts.some((p) => isFlipFlop(p.kind)), clocks = board.parts.filter((p) => p.kind === "CLOCK");
+  /** Every change of a switch or the clock goes through here, so the flip-flops and the diagram see it. */
+  const set = (levels: Record<string, boolean>) => { const next = turn(now.current, levels); now.current = next; setBoard(next); setPast((all) => [...all, solve(next)].slice(-32)); };
+  const tick = () => { const all = now.current.parts.filter((p) => p.kind === "CLOCK"), up = !all[0]?.on; if (all.length) set(Object.fromEntries(all.map((c) => [c.id, up]))); };
+  const latest = useRef(tick);
+  useEffect(() => { latest.current = tick; });
+  useEffect(() => { if (!running) return; const id = setInterval(() => latest.current(), pace); return () => clearInterval(id); }, [running, pace]);
 
   const live = useMemo(() => solve(board), [board]), rows = useMemo(() => table(board), [board]);
   const byId = Object.fromEntries(board.parts.map((p) => [p.id, p])) as Record<string, Part>;
   const pick = chosen ? byId[chosen] : undefined;
-  const title = (p: Part) => (p.kind === "SWITCH" ? `Switch ${p.id}` : p.kind === "LIGHT" ? `Light ${p.id}` : `${p.kind} gate ${p.id}`);
+  const title = (p: Part) => (p.kind === "SWITCH" ? `Switch ${p.id}` : p.kind === "CLOCK" ? `Clock ${p.id}` : isFlipFlop(p.kind) ? `${p.kind.replace("FF", "")} flip-flop ${p.id}` : p.kind === "LIGHT" ? `Light ${p.id}` : `${p.kind} gate ${p.id}`);
 
   /** A change to the wiring makes the simplified form out of date. */
-  const rewire = (next: Board, words = "") => { setBoard(next); setAnswer(null); setNote(words); };
-  const load = (next: Board) => { setChosen(null); setFrom(null); rewire(next); };
+  const rewire = (next: Board, words = "") => { setBoard(next); setAnswer(null); setRun(null); setPast([]); setNote(words); };
+  const load = (next: Board) => { setRunning(false); setChosen(null); setFrom(null); rewire(next); };
   const move = (id: string, x: number, y: number) => setBoard((b) => ({ ...b, parts: b.parts.map((p) => (p.id === id ? { ...p, x: clamp(x, 40, W - 40), y: clamp(y, 40, H - 40) } : p)) }));
-  const flip = (id: string) => setBoard((b) => ({ ...b, parts: b.parts.map((p) => (p.id === id ? { ...p, on: !p.on } : p)) }));
+  const flip = (id: string) => set({ [id]: !byId[id]?.on });
 
   function add(kind: Part["kind"]) {
     if (board.parts.length >= 60) return setNote("The board is full at 60 parts.");
-    const names = kind === "SWITCH" ? [..."ABCDEFGH"] : Array.from({ length: 70 }, (_, i) => `${kind === "LIGHT" ? "L" : "G"}${i + 1}`);
+    const names = kind === "SWITCH" ? [..."ABCDEFGH"] : kind === "CLOCK" ? ["CLK"] : isFlipFlop(kind) ? Array.from({ length: 30 }, (_, i) => `F${i + 1}`) : Array.from({ length: 70 }, (_, i) => `${kind === "LIGHT" ? "L" : "G"}${i + 1}`);
     const id = names.find((n) => !byId[n]);
-    if (!id) return setNote("A board can have 8 switches at most.");
-    const x = kind === "SWITCH" ? 80 : kind === "LIGHT" ? 820 : 450;
+    if (!id) return setNote(kind === "CLOCK" ? "One clock is enough: connect it to every flip-flop." : "A board can have 8 switches at most.");
+    const x = isInput(kind) ? 80 : kind === "LIGHT" ? 820 : 450;
     const y = Array.from({ length: 11 }, (_, i) => 60 + i * 40).find((v) => !board.parts.some((p) => Math.abs(p.x - x) < 70 && Math.abs(p.y - v) < 50)) ?? 240;
-    rewire({ ...board, parts: [...board.parts, { id, kind, x, y }] }, `${kind === "SWITCH" ? "Switch" : kind === "LIGHT" ? "Light" : kind + " gate"} ${id} is on the board.`);
+    rewire({ ...board, parts: [...board.parts, { id, kind, x, y }] }, `${id} is on the board.`);
     setChosen(id);
   }
   function remove(id: string) {
@@ -84,7 +104,7 @@ export function LogicBoard({ projectId }: { projectId: string }) {
       return rewire({ ...board, wires }, "The wire was removed.");
     }
     setFrom(null); setTip(null);
-    if (behind(board, by).has(to)) return setNote("That wire would make a loop. Circuits with memory are not supported yet.");
+    if (loops(board, by, to)) return setNote("That wire would feed a gate from itself. Put a flip-flop in the loop.");
     rewire({ ...board, wires: { ...board.wires, [`${to}.${pin}`]: by } }, `${by} is connected to ${to}.`);
   }
   function rename(id: string, name: string) {
@@ -107,6 +127,14 @@ export function LogicBoard({ projectId }: { projectId: string }) {
     if (reply.data.error) return setNote(reply.data.error.message);
     setAnswer(reply.data);
   });
+  const record = () => start(async () => {
+    setRunning(false);
+    const reply = await runTool("simulate_logic", toCells(board, 32), projectId).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
+    if (!reply.ok) return setNote(reply.message);
+    if (reply.data.error) return setNote(reply.data.error.message);
+    setRun((reply.data.result?.signals ?? []) as Trace[]);
+  });
+  const watched = board.parts.filter((p) => (isInput(p.kind) || p.kind === "LIGHT") && live[p.id] !== undefined);
   const outputs = (answer?.result?.outputs ?? []) as { name: string; simplified: string; exclusive_or: string | null }[];
 
   return (
@@ -117,7 +145,7 @@ export function LogicBoard({ projectId }: { projectId: string }) {
           <button type="button" className="button" onClick={() => load({ parts: [], wires: {} })}>Clear the board</button>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Add a part">
-          {(["SWITCH", ...GATES, "LIGHT"] as const).map((k) => <button key={k} type="button" className="button gap-2 pl-2" aria-label={`Add ${k === "SWITCH" ? "a switch" : k === "LIGHT" ? "a light" : `${/^[AONX]/.test(k) && k !== "NOT" && k !== "NOR" && k !== "NAND" ? "an" : "a"} ${k} gate`}`} onClick={() => add(k)}><svg viewBox="-2 0 68 48" aria-hidden="true" className="h-7 w-10"><Symbol kind={k} bit={0} bare /></svg>{k === "SWITCH" ? "Switch" : k === "LIGHT" ? "Light" : k}</button>)}
+          {(["SWITCH", "CLOCK", ...GATES, ...FLIP_FLOPS, "LIGHT"] as const).map((k) => <button key={k} type="button" className="button gap-2 pl-2" aria-label={`Add ${k === "SWITCH" ? "a switch" : k === "CLOCK" ? "a clock" : isFlipFlop(k) ? `a ${k.replace("FF", "")} flip-flop` : k === "LIGHT" ? "a light" : `${/^[AONX]/.test(k) && k !== "NOT" && k !== "NOR" && k !== "NAND" ? "an" : "a"} ${k} gate`}`} onClick={() => add(k)}><svg viewBox="-2 0 68 48" aria-hidden="true" className="h-7 w-10"><Symbol kind={k} bit={0} bare /></svg>{k === "SWITCH" ? "Switch" : k === "CLOCK" ? "Clock" : isFlipFlop(k) ? `${k.replace("FF", "")} flip-flop` : k === "LIGHT" ? "Light" : k}</button>)}
         </div>
       </div>
       <div className="overflow-x-auto rounded-panel border border-line">
@@ -132,18 +160,18 @@ export function LogicBoard({ projectId }: { projectId: string }) {
           </g>
           {board.parts.map((p) => (
             <g key={p.id}>
-              <g transform={`translate(${p.x - 32} ${p.y - 24})`} tabIndex={0} role="button" aria-label={`${title(p)}, ${say(live[p.id])}`} aria-pressed={p.kind === "SWITCH" ? !!p.on : undefined} className="cursor-grab touch-none"
+              <g transform={`translate(${p.x - 32} ${p.y - 24})`} tabIndex={0} role="button" aria-label={`${title(p)}, ${say(live[p.id])}`} aria-pressed={isInput(p.kind) ? !!p.on : undefined} className="cursor-grab touch-none"
                 onPointerDown={(e) => { const [x, y] = spot(e); held.current = { id: p.id, dx: x - p.x, dy: y - p.y }; dragged.current = false; setChosen(p.id); setFrom(null); }}
-                onClick={() => { if (p.kind === "SWITCH" && !dragged.current) flip(p.id); }}
+                onClick={() => { if (isInput(p.kind) && !dragged.current) flip(p.id); }}
                 onFocus={() => setChosen(p.id)}
                 onKeyDown={(e) => {
                   const by = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
-                  if (by) { e.preventDefault(); move(p.id, p.x + by[0]!, p.y + by[1]!); } else if (e.key === "Delete" || e.key === "Backspace") remove(p.id); else if (p.kind === "SWITCH") press(() => flip(p.id))(e);
+                  if (by) { e.preventDefault(); move(p.id, p.x + by[0]!, p.y + by[1]!); } else if (e.key === "Delete" || e.key === "Backspace") remove(p.id); else if (isInput(p.kind)) press(() => flip(p.id))(e);
                 }}>
                 <rect x={0} y={-2} width={64} height={52} rx={6} fill="transparent" stroke={chosen === p.id ? "var(--color-blue)" : "none"} strokeWidth={2} strokeDasharray="4 4" />
                 <Symbol kind={p.kind} bit={live[p.id]} />
               </g>
-              {(p.kind === "SWITCH" || p.kind === "LIGHT") && <text x={p.kind === "LIGHT" ? p.x - 6 : p.x} y={p.y + 42} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--color-ink)" pointerEvents="none">{p.id}</text>}
+              {(isInput(p.kind) || p.kind === "LIGHT" || isFlipFlop(p.kind)) && <text x={p.kind === "LIGHT" ? p.x - 6 : p.x} y={p.y + (isFlipFlop(p.kind) ? 46 : 42)} textAnchor="middle" fontSize={16} fontWeight={600} fill="var(--color-ink)" pointerEvents="none">{p.id}</text>}
               {Array.from({ length: pins(p.kind) }, (_, i) => { const [x, y] = pinAt(p, i), by = board.wires[`${p.id}.${i}`]; return (
                 <g key={i} data-pin={`${p.id}.${i}`} tabIndex={0} role="button" className="cursor-pointer" aria-label={`Input ${pins(p.kind) === 1 ? "" : `${i + 1} `}of ${p.id}, ${by ? `connected to ${by}` : "free"}`} onClick={() => join(p.id, i)} onKeyDown={press(() => join(p.id, i))}>
                   <circle data-pin={`${p.id}.${i}`} cx={x - 3} cy={y} r={10} fill="transparent" /><circle data-pin={`${p.id}.${i}`} cx={x} cy={y} r={5} fill={by ? colour(live[by]) : "var(--color-paper)"} stroke={from ? "var(--color-blue)" : "var(--color-ink)"} strokeWidth={from ? 3 : 2} />
@@ -158,14 +186,27 @@ export function LogicBoard({ projectId }: { projectId: string }) {
       </div>
       <div className="flex min-h-11 flex-wrap items-center gap-3">
         <p role="status" className="max-w-prose flex-1 basis-72">{note || "Press a switch to turn it on. Drag from the right side of a part to an input to connect them. Press a connected input to take its wire off."}</p>
-        {pick && (pick.kind === "SWITCH" || pick.kind === "LIGHT") && (
+        {pick && (isInput(pick.kind) || pick.kind === "LIGHT") && (
           <form key={pick.id} className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const name = String(new FormData(e.currentTarget).get("name")).trim(); if (name !== pick.id) rename(pick.id, name); }}>
             <label htmlFor="part-name">Name</label><input id="part-name" name="name" defaultValue={pick.id} maxLength={12} className="field w-28" /><button className="button">Rename</button>
           </form>
         )}
         {pick && <button type="button" className="button" onClick={() => remove(pick.id)}>Remove {pick.id}</button>}
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      {(clocked || clocks.length > 0) && (
+        <section className="panel space-y-4">
+          <h2>Timing</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="button button-primary" disabled={!clocks.length} aria-pressed={running} onClick={() => setRunning(!running)}>{running ? "Stop the clock" : "Run the clock"}</button>
+            <button type="button" className="button" disabled={!clocks.length || running} onClick={tick}>One step</button>
+            <label className="flex items-center gap-2">Speed<select className="field w-32" value={pace} onChange={(e) => setPace(Number(e.target.value))}><option value={1000}>Slow</option><option value={500}>Medium</option><option value={150}>Fast</option></select></label>
+            <button type="button" className="button" onClick={() => rewire({ ...board, parts: board.parts.map((p) => (isFlipFlop(p.kind) || p.kind === "CLOCK" ? { ...p, on: false } : p)) }, "Every flip-flop holds 0.")}>Reset</button>
+            <button type="button" className="button" disabled={!clocked || !clocks.length || busy} onClick={record}>{busy ? "Recording" : "Record 16 pulses"}</button>
+          </div>
+          {past.length > 1 ? <Timing title="On the board" traces={watched.map((p) => ({ name: p.id, unit: "", samples: past.map((h) => h[p.id] ?? 0) }))} /> : <p className="text-soft">{clocks.length ? "Run the clock, or step it, to draw the diagram." : "Add a clock and connect it to the clock input of each flip-flop: the lowest one, with the small triangle."}</p>}
+          {run && <Timing title="Recorded by the simulator, from this state" traces={run} />}
+        </section>)}
+      {!clocked && <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="panel space-y-3">
           <h2>Truth table</h2>
           {rows ? (
@@ -191,7 +232,7 @@ export function LogicBoard({ projectId }: { projectId: string }) {
             <Working key={answer.execution_id} steps={answer.working ?? []} start />
           </>}
         </section>
-      </div>
+      </div>}
       <p className="max-w-prose text-soft">This is ideal logic. Real chips take time to switch and have voltage limits, which this board does not show. <Link href="/tools/analyze_logic" className="text-blue underline">Type an expression instead</Link></p>
     </div>
   );

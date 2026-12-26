@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const GROUPS: [string, [string, string][]][] = [
-  ["Engineering", [["/", "Dashboard"], ["/ask", "Ask"], ["/workflows", "Workflows"], ["/tools", "Tools"], ["/beam", "Draw a beam"], ["/logic", "Logic gates"], ["/firmware", "Firmware"], ["/projects", "Projects"], ["/executions", "Executions"]]],
+  ["Engineering", [["/", "Dashboard"], ["/ask", "Ask"], ["/workflows", "Workflows"], ["/tools", "Tools"], ["/projects", "Projects"], ["/executions", "Executions"]]],
+  ["Design and simulate", [["/lab", "Simulations"], ["/circuit", "Circuits"], ["/logic", "Logic gates"], ["/beam", "Draw a beam"], ["/plan", "Floor plan"], ["/firmware", "Firmware"]]],
   ["Learn", [["/learn", "Lessons"], ["/formulas", "Formulas"], ["/learn/worksheet", "Worksheets"], ["/accuracy", "Accuracy"]]],
   ["Connect", [["/hub", "MCP Hub"], ["/hub/connections", "My connections"], ["/connect", "Connect AI"]]],
   ["Set up", [["/modules", "Modules"]]],
