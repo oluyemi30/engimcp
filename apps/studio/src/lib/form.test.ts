@@ -37,3 +37,10 @@ describe("quantity", () => {
     expect(quantity(value, unit)).toBe(text);
   });
 });
+
+it("reads a column pasted from a spreadsheet", () => {
+  const fields = fieldsOf({ properties: { x: { type: "array", items: { type: "number" } } }, required: ["x"] });
+  expect(toArguments(fields, { x: "1\n2.5\n-3e2" })).toEqual({ arguments: { x: [1, 2.5, -300] } });
+  expect(toArguments(fields, { x: "[1, 2]" })).toEqual({ arguments: { x: [1, 2] } });
+  expect(toArguments(fields, { x: "1, two" })).toEqual({ errors: { x: '"two" is not a number' } });
+});

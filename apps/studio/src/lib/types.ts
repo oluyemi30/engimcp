@@ -22,6 +22,7 @@ export interface ToolResult {
 
 export interface Schema {
   type?: string;
+  items?: Schema;
   title?: string;
   description?: string;
   default?: unknown;

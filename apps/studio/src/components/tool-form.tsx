@@ -13,7 +13,7 @@ const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "
 /** "newton / metre**2" reads as "newton / metre²". */
 const unitName = (unit: string) => UNITS[unit] ?? unit.replace("delta_degC", "°C").replaceAll("**2", "²").replaceAll("**3", "³").replaceAll("**4", "⁴").replaceAll(" * ", " ");
 
-const typed = (values: Record<string, unknown>) => Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)]));
+const typed = (values: Record<string, unknown>) => Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Array.isArray(v) && v.every((n) => typeof n === "number") ? v.join(", ") : typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)]));
 
 export function ToolForm({ tool, projects, example, projectId, workflow, fill }: { tool: Tool; projects: Project[]; workflow?: string; fill?: Record<string, unknown>; example?: Record<string, unknown>; projectId?: string }) {
   const router = useRouter();
@@ -72,13 +72,13 @@ export function ToolForm({ tool, projects, example, projectId, workflow, fill }:
                   {!field.initial && <option value="">Choose one</option>}
                   {(field.choices ?? ["true", "false"]).map((c) => <option key={c} value={c}>{c.replaceAll("_", " ")}</option>)}
                 </select>
-              ) : field.kind === "json" ? (
-                <textarea {...shared} rows={10} spellCheck={false} />
+              ) : field.kind === "json" || field.kind === "numbers" ? (
+                <textarea {...shared} rows={field.kind === "numbers" ? 4 : 10} spellCheck={false} />
               ) : (
                 <input {...shared} type="text" autoComplete="off" spellCheck={false} placeholder={field.placeholder} />
               )}
               <p id={`${id}-help`} className={error ? "mt-1 text-red" : "mt-1 text-soft"}>
-                {error ?? [field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${unitName(field.unit)}.`].filter(Boolean).join(" ")}
+                {error ?? [field.kind === "numbers" && "Numbers with commas or spaces, or a column pasted from a spreadsheet.", field.help && `${field.help.replace(/\.$/, "")}.`, field.unit && `Without a unit, the number is in ${unitName(field.unit)}.`].filter(Boolean).join(" ")}
               </p>
             </div>
           );

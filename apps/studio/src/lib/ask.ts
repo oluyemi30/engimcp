@@ -43,7 +43,7 @@ const QUANTITY = /(-?\d[\d,]*(?:\.\d+)?)\s*(k?n\/m\b|k?n[·* ]m\b|l\/s|m(?:³|\^
 const TIDY: Record<string, string> = { volts: "V", volt: "V", amps: "A", amp: "A", amperes: "A", ampere: "A", ohms: "ohm", watts: "W", watt: "W", metres: "m", metre: "m", meters: "m", meter: "m", newtons: "N", newton: "N", feet: "ft", inches: "inch", seconds: "s", minutes: "min", "°c": "degC", celsius: "degC" };
 
 interface Found { text: string; unit: string; words: string[]; index: number }
-const wordsOf = (text: string) => text.toLowerCase().replace(/[’']/g, "").match(/[a-z][a-z0-9-]*/g) ?? [];
+const wordsOf = (text: string): string[] => text.toLowerCase().replace(/[’']/g, "").match(/[a-z][a-z0-9-]*/g) ?? [];
 
 export function quantities(text: string): Found[] {
   return [...text.matchAll(QUANTITY)].flatMap((m) => {

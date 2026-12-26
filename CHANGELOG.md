@@ -1,5 +1,20 @@
 # Changelog
 
+## Not released yet
+
+### Added
+
+- Working on 34 tools: each formula, the numbers put in, and the value. The tests do every sum again.
+- Logic gates: truth tables and the shortest form of an expression or a circuit, and a board in Studio.
+- Draw a beam in Studio: drag supports and loads, then solve.
+- Electrical power: solar and battery systems, cables, AC power and transformers.
+- Materials for concrete and block walls. Costs use only the prices that you type in, in naira by default.
+- Function plots, and curve fits for laboratory data with unusual points and a comparison with theory.
+- Ask, a box that finds the tool, lesson or idea behind a plain question with fixed rules.
+- Ten lessons, practice problems, worksheets with a marking scheme, and 36 formulas in plain words.
+- A start page for each kind of work, and an accuracy page with 24 comparisons with published answers.
+- A column from a spreadsheet can be pasted into a list of numbers.
+
 ## Desktop app 0.3.1, December 2026
 
 - The desktop app has the light design of the website. The dashboard opens on a drawing that is built into a

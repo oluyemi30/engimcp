@@ -38,3 +38,24 @@ export function Waveforms({ time, traces, unit = "s" }: { time: number[]; traces
     </div>
   );
 }
+
+/** Measurements as points, with the fitted curve and the theory on the same scale. */
+export function FitPlot({ x, traces }: { x: number[]; traces: Trace[] }) {
+  const [points, ...curves] = traces, all = traces.flatMap((t) => t.samples), left = x[0] ?? 0, right = x.at(-1) ?? 1, low = Math.min(...all), high = Math.max(...all);
+  if (!points) return null;
+  const px = (v: number) => 12 + ((v - left) / (right - left || 1)) * (W - 24), py = (v: number) => 268 - ((v - low) / (high - low || 1)) * 256;
+  const looks = [["var(--color-blue)", undefined], ["var(--color-green)", "7 5"]] as const;
+  return (
+    <figure>
+      <figcaption className="mb-2 flex flex-wrap gap-x-5 gap-y-1">
+        <span className="flex items-center gap-2"><svg width={12} height={12} aria-hidden="true"><circle cx={6} cy={6} r={4.5} fill="var(--color-orange)" stroke="var(--color-ink)" /></svg>{points.name}</span>
+        {curves.map((c, i) => <span key={c.name} className="flex items-center gap-2"><svg width={26} height={8} aria-hidden="true"><path d="M0 4h26" stroke={looks[i]?.[0]} strokeWidth={3} strokeDasharray={looks[i]?.[1]} /></svg>{c.name}</span>)}
+      </figcaption>
+      <svg viewBox={`0 0 ${W} 280`} role="img" className="w-full rounded-panel bg-day" aria-label={`${points.name}: ${x.length} points from ${quantity(left)} to ${quantity(right)}, between ${quantity(low)} and ${quantity(high)}, with ${curves.map((c) => c.name.toLowerCase()).join(" and ")}`}>
+        {curves.map((c, i) => <polyline key={c.name} points={c.samples.map((v, j) => `${px(x[j]!).toFixed(1)},${py(v).toFixed(1)}`).join(" ")} fill="none" stroke={looks[i]?.[0]} strokeWidth={2.5} strokeDasharray={looks[i]?.[1]} />)}
+        {points.samples.map((v, i) => <circle key={i} cx={px(x[i]!)} cy={py(v)} r={x.length > 200 ? 2 : 4.5} fill="var(--color-orange)" stroke="var(--color-ink)" />)}
+      </svg>
+      <div className="number mt-1 flex justify-between text-soft"><span>{quantity(left)}</span><span>{quantity(low)} to {quantity(high)} up the side</span><span>{quantity(right)}</span></div>
+    </figure>
+  );
+}

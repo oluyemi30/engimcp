@@ -23,7 +23,7 @@ const say = (bit: Bit) => (bit === undefined ? "not connected" : bit ? "on" : "o
 const press = (act: () => void) => (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); act(); } };
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, Math.round(v / 10) * 10));
 
-function Symbol({ kind, bit }: { kind: Part["kind"]; bit: Bit }) {
+function Symbol({ kind, bit, bare }: { kind: Part["kind"]; bit: Bit; bare?: boolean }) {
   if (kind === "SWITCH") return <><rect x={8} y={8} width={48} height={32} rx={16} fill={bit ? "var(--color-orange)" : "var(--color-concrete)"} stroke="var(--color-ink)" strokeWidth={2} /><circle cx={bit ? 40 : 24} cy={24} r={11} fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth={2} /></>;
   if (kind === "LIGHT") return <><circle cx={26} cy={24} r={26} fill={bit ? "var(--color-orange)" : "none"} opacity={0.25} /><circle cx={26} cy={24} r={17} fill={bit ? "var(--color-orange)" : "var(--color-paper)"} stroke="var(--color-ink)" strokeWidth={2} /><path d="M14 12l24 24M38 12L14 36" stroke="var(--color-ink)" strokeWidth={1.5} /></>;
   const two = pins(kind) === 2;
@@ -33,7 +33,7 @@ function Symbol({ kind, bit }: { kind: Part["kind"]; bit: Bit }) {
       <path d={SHAPE[BODY[kind] ?? kind]} />
       {/^X/.test(kind) && <path d="M2 4c8 12 8 28 0 40" fill="none" />}
       {FLIPS.has(kind) && <circle cx={55} cy={24} r={4} />}
-      <text x={kind === "NOT" ? 24 : 29} y={28} textAnchor="middle" fill="var(--color-ink)" stroke="none" fontSize={11} fontWeight={600}>{kind}</text>
+      {!bare && <text x={kind === "NOT" ? 24 : 29} y={28} textAnchor="middle" fill="var(--color-ink)" stroke="none" fontSize={11} fontWeight={600}>{kind}</text>}
     </g>
   );
 }
@@ -117,7 +117,7 @@ export function LogicBoard({ projectId }: { projectId: string }) {
           <button type="button" className="button" onClick={() => load({ parts: [], wires: {} })}>Clear the board</button>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Add a part">
-          {(["SWITCH", ...GATES, "LIGHT"] as const).map((k) => <button key={k} type="button" className="button gap-2 pl-2" aria-label={`Add ${k === "SWITCH" ? "a switch" : k === "LIGHT" ? "a light" : `${/^[AONX]/.test(k) && k !== "NOT" && k !== "NOR" && k !== "NAND" ? "an" : "a"} ${k} gate`}`} onClick={() => add(k)}><svg viewBox="-2 0 68 48" aria-hidden="true" className="h-7 w-10"><Symbol kind={k} bit={0} /></svg>{k === "SWITCH" ? "Switch" : k === "LIGHT" ? "Light" : ""}</button>)}
+          {(["SWITCH", ...GATES, "LIGHT"] as const).map((k) => <button key={k} type="button" className="button gap-2 pl-2" aria-label={`Add ${k === "SWITCH" ? "a switch" : k === "LIGHT" ? "a light" : `${/^[AONX]/.test(k) && k !== "NOT" && k !== "NOR" && k !== "NAND" ? "an" : "a"} ${k} gate`}`} onClick={() => add(k)}><svg viewBox="-2 0 68 48" aria-hidden="true" className="h-7 w-10"><Symbol kind={k} bit={0} bare /></svg>{k === "SWITCH" ? "Switch" : k === "LIGHT" ? "Light" : k}</button>)}
         </div>
       </div>
       <div className="overflow-x-auto rounded-panel border border-line">

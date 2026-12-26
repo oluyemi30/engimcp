@@ -51,7 +51,7 @@ export const LESSONS: Lesson[] = [
       { ask: "The shop has no exact match. Should you take the next value up or down?", options: ["Up", "Down"], right: 0, why: "More resistance means less current, so the LED stays safe." }] },
   { id: "transistor", field: "Electronics", title: "How a transistor works as a switch",
     idea: ["A transistor has three legs: base, collector and emitter. A small current into the base lets a much larger current flow from collector to emitter. The ratio is the gain, about 100 here.", "The base needs about 0.7 V before anything happens. Push in more base current and the collector current grows, until the lamp takes all the supply voltage. Then the transistor is fully on, or saturated, and more base current changes nothing."],
-    sliders: [s("V", "Input voltage", "V", 0, 5, 0.1, 1.5), s("R", "Base resistor", "kΩ", 1, 50, 1, 10)],
+    sliders: [s("V", "Input voltage", "V", 0, 5, 0.1, 1.5), s("R", "Base resistor", "kΩ", 1, 50, 1, 4)],
     outputs: [{ label: "Current through the lamp", unit: "A", rule: "the smaller of 100 × Ib and (12 − 0.2) / 240", of: (v) => Math.min(100 * Math.max(0, (n(v, "V") - 0.7) / (n(v, "R") * 1000)), 11.8 / 240) }, { label: "Current into the base", unit: "A", rule: "Ib = (V − 0.7) / R, or 0 below 0.7 V", of: (v) => Math.max(0, (n(v, "V") - 0.7) / (n(v, "R") * 1000)) }],
     curve: { along: "V", output: 0 }, notice: "The lamp is 240 Ω on 12 V. Raise the input from zero: nothing until 0.7 V, then a slope, then flat. On the flat part it is a switch, and on the slope it is an amplifier.",
     questions: [

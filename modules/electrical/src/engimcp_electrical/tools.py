@@ -157,7 +157,7 @@ def calculate_solar_system(data: SolarInput, ctx: ToolContext) -> ToolOutput:
         working=working, provenance=CALCULATED)
 
 
-# Resistivity at 20 degC in ohm mm^2 / m (IEC 60228 conductors), and its rise for each degree.
+# Resistivity at 20 degC in ohm mm^2 / m (IEC 60028 and IEC 60889), and its rise per degree.
 METALS = {"copper": (0.017241, 0.00393), "aluminium": (0.028264, 0.00403)}
 SIZES = (1.0, 1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0, 95.0, 120.0)
 

@@ -11,7 +11,7 @@ export function Working({ steps, start = false }: { steps: Step[]; start?: boole
     <section>
       <button type="button" className="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? "Hide the working" : "Show the working"}</button>
       <div id={id} className={open ? "" : "hidden print:block"}>
-        <p className="mt-3 text-soft">Numbers are in basic units, such as metres, newtons and pascals.</p>
+        {steps.some((s) => s.formula && s.value !== null && s.unit) && <p className="mt-3 text-soft">Numbers are in basic units, such as metres, newtons and pascals.</p>}
         <ol className="mt-3 border-l-2 border-line">
           {steps.map((s, i) => (
             <li key={i} className="keep space-y-1 py-3 pl-4 [overflow-wrap:anywhere]">

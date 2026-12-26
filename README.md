@@ -12,18 +12,27 @@ engineering software, calculations, simulations and hardware through a modular M
 
 | Module | Tools | Needs |
 | --- | --- | --- |
-| Civil and structural | Beams, plane frames and trusses, sections, columns, concrete beams, footings, open channels | Nothing extra |
+| Civil and structural | Beams, plane frames and trusses, sections, columns, concrete beams, footings, open channels, materials for concrete and block walls | Nothing extra |
+| Electrical power | Solar and battery systems, cable size and voltage drop, AC power and power factor, transformers | Nothing extra |
 | Mechanical | Stress, shafts, fatigue, springs, gears, bolts, pressure vessels, vibration | Nothing extra |
 | Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
 | Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
 | Part design | Plates, flanges, brackets and gears as STL and DXF files | Nothing extra. Not on the hosted server |
 | Embedded systems | Inspect, check and compile firmware projects, list connected devices. It does not flash boards | [PlatformIO](https://platformio.org). Compiling is tested with an Arduino Uno project. Not on the hosted server |
-| Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices | Nothing extra |
-| Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
+| Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices, function plots, curve fits for laboratory data | Nothing extra |
+| Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, logic gates and truth tables, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
 | OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
 
 In Studio, workflows run several tools in order and give a report that you can print or save as a PDF:
 a reinforced concrete beam, a motor shaft and an LED circuit.
+
+Most calculations show their working: each formula, the numbers put in, and what comes out. Studio also has:
+
+- an Ask box that finds the right tool from a plain question and fills in the values. It uses fixed rules, not
+  an AI, so it needs no key and costs nothing
+- a logic gate board, and a beam that you draw and drag
+- short lessons with sliders and practice problems, a formula library, and worksheets with a marking scheme
+- an accuracy page that compares the tools with published answers
 
 You can use the tools from any MCP client, from the command line, or in EngiMCP Studio, a web
 workspace that runs on your computer.
@@ -45,7 +54,7 @@ warning: the release page says what to do.
 
 ## Add it to Claude
 
-The hosted server has 39 calculation tools, ngspice included. There is no account.
+The hosted server has 48 calculation tools, ngspice included. There is no account.
 
 1. In Claude, open [Customize > Connectors](https://claude.ai/customize/connectors) and choose
    **Add custom connector**.

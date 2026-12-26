@@ -2,7 +2,7 @@ import { quantity, when, words } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
 import { PartView } from "./part-view";
 import { Working } from "./working";
-import { type Trace, Waveforms } from "./waveforms";
+import { FitPlot, type Trace, Waveforms } from "./waveforms";
 
 const isNumber = (v: unknown): v is number => typeof v === "number";
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -98,7 +98,7 @@ export function ResultSheet({ data, date, working }: { data: ToolResult; date?: 
   return (
     <article aria-label="Result" className="rounded-panel border border-edge bg-paper">
       <div className="space-y-6 p-4 sm:p-5">
-        {plot && <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />}
+        {plot && (data.tool === "analyze_data" ? <FitPlot x={plot.time} traces={plot.traces} /> : <Waveforms time={plot.time} unit={plot.axis} traces={plot.traces} />)}
         <dl className="divide-y divide-line">
           {rows.map(([key, value], i) => (
             <div key={key} className={i === 0 && isNumber(value) ? "pb-4" : "grid gap-x-6 py-2 sm:grid-cols-[16rem_minmax(0,1fr)]"}>

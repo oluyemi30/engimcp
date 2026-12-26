@@ -10,6 +10,7 @@ const CODES: [string, string, string, string][] = [
   ["calculate_concrete_beam", "Concrete beam in bending", "ACI 318-19", "Shear, deflection, cracks, bar spacing and anchorage"],
   ["calculate_column_buckling", "Steel column", "AISC 360, equations E3-2 to E3-4, without the resistance factor", "Local and torsional buckling, and load off the centre"],
   ["calculate_bolt", "Bolt torque and preload", "Proof strengths and stress areas from ISO 898-1", "Shear, fatigue and the stiffness of the joint"],
+  ["calculate_cable", "Cable size", "Resistivity from IEC 60028 for copper and IEC 60889 for aluminium. Not a wiring code", "Current rating, short circuits and protection"],
   ["calculate_bearing_capacity", "Footing", "General equation with Vesić factors, not a design code", "Settlement, groundwater and sloping loads"],
   ["calculate_gear_pair", "Spur gears", "Standard gear geometry, not AGMA 2001 or ISO 6336", "Bending and surface strength of the teeth"],
   ["calculate_pressure_vessel", "Pressure vessel", "Lamé equations, not ASME VIII or EN 13445", "Ends, nozzles, welds and corrosion"],

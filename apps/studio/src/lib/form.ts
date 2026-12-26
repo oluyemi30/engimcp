@@ -1,7 +1,7 @@
 import { words } from "./format";
 import type { Schema } from "./types";
 
-export type FieldKind = "quantity" | "number" | "integer" | "text" | "choice" | "boolean" | "json";
+export type FieldKind = "quantity" | "number" | "integer" | "text" | "choice" | "boolean" | "numbers" | "json";
 
 export interface Field {
   name: string;
@@ -20,6 +20,7 @@ export interface Field {
 function kindOf(schema: Schema): FieldKind {
   if (schema["x-unit"]) return "quantity";
   if (schema.enum) return "choice";
+  if (schema.type === "array" && schema.items?.type === "number") return "numbers";
   switch (schema.type) {
     case "number": return "number";
     case "integer": return "integer";
@@ -64,7 +65,11 @@ export function toArguments(fields: Field[], values: Record<string, string>):
       if (field.required) errors[field.name] = `${field.label} is needed`;
       continue;
     }
-    if (field.kind === "json") {
+    if (field.kind === "numbers") { // a column pasted from a spreadsheet works as well as a list
+      const parts = raw.replace(/^\[|\]$/g, "").split(/[\s,;]+/).filter(Boolean), list = parts.map(Number);
+      if (list.every(Number.isFinite)) out[field.name] = list;
+      else errors[field.name] = `"${parts[list.findIndex((v) => !Number.isFinite(v))]?.slice(0, 20)}" is not a number`;
+    } else if (field.kind === "json") {
       try {
         out[field.name] = JSON.parse(raw);
       } catch {
