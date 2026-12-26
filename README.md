@@ -5,7 +5,7 @@
 EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
 engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
 
-**Version 0.3.0 is an early release.** Everything listed under
+**This is an early release.** Everything listed under
 "What works" is covered by automated tests. Everything else is on the [roadmap](docs/roadmap.md).
 
 ## What works

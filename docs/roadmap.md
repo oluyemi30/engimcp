@@ -9,7 +9,7 @@ the hosted server, and a desktop app for Windows.
 Done in 0.3: firmware projects with PlatformIO, the MCP Hub, and the first
 workflows with printable reports.
 
-Done and not released yet: logic gates, flip-flops, the circuit board, floor plans, moving simulations, step-by-step working, drawing a beam, electrical power, building
+Done in desktop app 0.4: logic gates, flip-flops, the circuit board, floor plans, moving simulations, step-by-step working, drawing a beam, electrical power, building
 materials, laboratory data, the Ask box, lessons and worksheets. The state of every area is in the
 [assessment](assessment.md).
 
