@@ -9,14 +9,14 @@ the hosted server, and a desktop app for Windows.
 Done in 0.3: firmware projects with PlatformIO, the MCP Hub, and the first
 workflows with printable reports.
 
-Done and not released yet: logic gates, step-by-step working, drawing a beam, electrical power, building
+Done and not released yet: logic gates, flip-flops, the circuit board, floor plans, moving simulations, step-by-step working, drawing a beam, electrical power, building
 materials, laboratory data, the Ask box, lessons and worksheets. The state of every area is in the
 [assessment](assessment.md).
 
 Next, in this order:
 
-0. **Learning and simulation**: flip-flops, counters and timing on the logic board, a circuit board to draw
-   on, live gears and robot arms, and saved boards in projects.
+0. **Learning and simulation**: saved boards in projects, several floors and roofs in floor plans, and
+   more moving simulations.
 1. **Workflows**: more of them, use from AI clients, and a register of which clause and edition each
    tool follows.
 2. **Design**: any shape with build123d, and STEP files.

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { runTool } from "@/lib/actions";
 import { ARROWS, press, spot } from "@/lib/board";
-import { type Circuit, type CircuitKind, type CircuitPart, CIRCUITS, ends, type Mode, nodes, pinOf, place, SPECS, toComponents, watched } from "@/lib/circuit";
+import { type Circuit, type CircuitKind, type CircuitPart, CIRCUITS, ends, type Mode, nodes, pinOf, place, route, SPECS, toComponents, watched } from "@/lib/circuit";
 import { quantity } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
 import { ResultSheet } from "./result-sheet";
@@ -17,10 +17,6 @@ const LINES: Record<CircuitKind, string> = {
   npn: "M-40 0h30M-10-18v36M-10-8L20-24V-40M-10 8L20 24V40M12 14l8 10-13-2", pnp: "M-40 0h30M-10-18v36M-10-8L20-24V-40M-10 8L20 24V40M1-20l-8 10 13-2",
   op_amp: "M-40-20h12M-40 20h12M-28-36v72L30 0zM30 0h10M-22-20h9M-22 20h9M-17.500 15.500v9", ground: "M0-20V0M-16 0h32M-10 6h20M-4 12h8", probe: "M0 20V6M0 6a9 9 0 1 1 .1 0", joint: "",
 };
-const wire = ([ax, ay]: [number, number], [bx, by]: [number, number], down: boolean) => (ax === bx || ay === by ? `M${ax} ${ay}L${bx} ${by}` : down ? `M${ax} ${ay}V${by}H${bx}` : `M${ax} ${ay}H${bx}V${by}`);
-/** A wire leaves an upright pin upwards or downwards, and a flat one sideways. */
-const upright = (c: Circuit, pin: string) => { const p = c.parts.find((x) => pin.startsWith(`${x.id}.`)), at = p && place(c, pin); return Boolean(p && at && at[0] === p.x && p.kind !== "joint"); };
-
 export function CircuitBoard({ projectId }: { projectId: string }) {
   const first = CIRCUITS[0]!;
   const [circuit, setCircuit] = useState<Circuit>(() => kept?.circuit ?? first.circuit), [mode, setMode] = useState<Mode>(kept?.mode ?? first.mode), [stop, setStop] = useState(kept?.stop ?? "5 ms");
@@ -87,11 +83,11 @@ export function CircuitBoard({ projectId }: { projectId: string }) {
           onPointerDown={(e) => { if (e.target === svg.current) { setChosen(null); setFrom(null); setCut(null); } }}
           onPointerMove={(e) => { const [x, y] = spot(svg.current!, e), h = held.current; if (h) move(h.id, x - h.dx, y - h.dy); else if (from && e.buttons) setTip([x, y]); }}
           onPointerUp={drop} onPointerCancel={() => { held.current = null; setTip(null); }} onKeyDown={(e) => { if (e.key === "Escape") { setFrom(null); setTip(null); say(""); } }}>
-          {circuit.wires.map(([a, b], i) => { const p = place(circuit, a), q = place(circuit, b); if (!p || !q) return null; const d = wire(p, q, upright(circuit, a)); return (
+          {circuit.wires.map(([a, b], i) => { const p = place(circuit, a), q = place(circuit, b); if (!p || !q) return null; const d = route(circuit, a, q, b); return (
             <g key={`${a}-${b}`} tabIndex={0} role="button" className="cursor-pointer" aria-label={`Wire from ${a.replace(/\.(\d)$/, " pin $1")} to ${b.replace(/\.(\d)$/, " pin $1")}`} aria-pressed={cut === i} onClick={() => { setCut(i); setChosen(null); }} onKeyDown={(e) => { if (e.key === "Delete" || e.key === "Backspace") unwire(i); else press(() => { setCut(i); setChosen(null); })(e); }}>
               <path d={d} fill="none" stroke="transparent" strokeWidth={14} /><path d={d} fill="none" stroke={cut === i ? "var(--color-blue)" : "var(--color-ink)"} strokeWidth={cut === i ? 4 : 2.5} strokeLinejoin="round" />
             </g>); })}
-          {from && tip && place(circuit, from) && <path d={wire(place(circuit, from)!, tip, upright(circuit, from))} fill="none" stroke="var(--color-blue)" strokeWidth={3} strokeDasharray="6 5" pointerEvents="none" />}
+          {from && tip && place(circuit, from) && <path d={route(circuit, from, tip)} fill="none" stroke="var(--color-blue)" strokeWidth={3} strokeDasharray="6 5" pointerEvents="none" />}
           {circuit.parts.map((p) => {
             const spec = SPECS[p.kind], main = spec.fields[0], label = p.kind === "ground" || p.kind === "joint" ? "" : p.kind === "probe" ? p.values.name || p.id : p.kind === "op_amp" || p.kind === "npn" || p.kind === "pnp" ? p.id : `${p.id} ${(p.values[main![0]] || main![2]).replace("ohm", "Ω").replace(/^(.*) uF$/, "$1 µF")}`;
             const sideways = (p.turn % 2 === 1) !== (p.kind === "dc" || p.kind === "sine" || p.kind === "square");
@@ -106,7 +102,7 @@ export function CircuitBoard({ projectId }: { projectId: string }) {
                     {p.kind === "joint" && <circle r={5} fill="var(--color-ink)" />}
                   </g>
                 </g>
-                {label && <text x={sideways ? p.x + 30 : p.x} y={p.kind === "probe" ? p.y - 18 : sideways ? p.y + 5 : p.y + (p.kind === "op_amp" || p.kind === "npn" || p.kind === "pnp" ? 58 : 32)} textAnchor={sideways ? "start" : "middle"} fontWeight={600} fill={p.kind === "probe" ? "var(--color-blue)" : "var(--color-ink)"} pointerEvents="none" style={{ paintOrder: "stroke" }} stroke="var(--color-day)" strokeWidth={4}>{label}</text>}
+                {label && <text x={sideways ? p.x + (p.kind === "led" ? 40 : 30) : p.x} y={p.kind === "probe" ? p.y - 18 : sideways ? p.y + 5 : p.y + (p.kind === "op_amp" || p.kind === "npn" || p.kind === "pnp" ? 58 : 32)} textAnchor={sideways ? "start" : "middle"} fontWeight={600} fill={p.kind === "probe" ? "var(--color-blue)" : "var(--color-ink)"} pointerEvents="none" style={{ paintOrder: "stroke" }} stroke="var(--color-day)" strokeWidth={4}>{label}</text>}
               </g>);
           })}
           {circuit.parts.flatMap((p) => ends(p).map(([x, y], i) => { const pin = pinOf(p.id, i); return (

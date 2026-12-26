@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CIRCUITS, nodes, toComponents } from "./circuit";
+import { CIRCUITS, nodes, place, route, toComponents } from "./circuit";
 import { path, pidStep, reach, rk4, SIMS, springNumbers, springStep, type State } from "./lab";
 import { BOARDS, loops, solve, toCells, turn } from "./logic";
 import { clashes, moveTo, PLANS, toArguments } from "./plan";
@@ -65,4 +65,16 @@ it("snaps rooms together and sees overlaps", () => {
   expect(clashes({ ...plan, rooms: plan.rooms.map((r) => (r.id === 2 ? { ...r, x: 4 } : r)) })).toEqual(new Set([1, 2]));
   expect(toArguments(plan, "My house!").name).toBe("My-house");
   expect(SIMS.every((s) => s.controls.length)).toBe(true);
+});
+
+it("never routes a wire of an example back through a part it starts or ends on", () => {
+  for (const { name, circuit } of CIRCUITS) for (const [a, b] of circuit.wires) {
+    const d = route(circuit, a, place(circuit, b)!, b), points: [number, number][] = [];
+    for (const [, c, x, y] of d.matchAll(/([MLHV])(-?\d+)(?: (-?\d+))?/g)) { const last = points.at(-1) ?? [0, 0]; points.push(c === "H" ? [Number(x), last[1]] : c === "V" ? [last[0], Number(x)] : [Number(x), Number(y)]); }
+    for (const pin of [a, b]) {
+      const part = circuit.parts.find((p) => pin.startsWith(`${p.id}.`))!;
+      const hit = points.slice(1).some((p, i) => { const q = points[i]!; for (let k = 0; k <= 40; k++) if (Math.hypot(q[0] + ((p[0] - q[0]) * k) / 40 - part.x, q[1] + ((p[1] - q[1]) * k) / 40 - part.y) < 8) return part.kind !== "ground" && part.kind !== "joint"; return false; });
+      expect(hit, `${name}: ${a} to ${b} crosses ${part.id}`).toBe(false);
+    }
+  }
 });

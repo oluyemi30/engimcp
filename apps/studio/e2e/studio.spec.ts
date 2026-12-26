@@ -56,7 +56,7 @@ test("a real ngspice transient is plotted", async ({ page }) => {
 
 test("every example gives a result with no failed check", async ({ page }) => {
   test.setTimeout(180_000);
-  const skip = /openbench|generate_part/;
+  const skip = /openbench|generate_part|generate_floor_plan/;
   for (const tool of Object.keys(EXAMPLES).filter((t) => !skip.test(t))) {
     await page.goto(`/tools/${tool}`);
     await page.getByRole("button", { name: "Fill in an example" }).click();

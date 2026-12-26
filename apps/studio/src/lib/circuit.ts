@@ -28,6 +28,17 @@ export const ends = (p: CircuitPart): Point[] => SPECS[p.kind].ends.map((e) => {
 export const pinOf = (part: string, i: number) => `${part}.${i}`;
 export const place = (c: Circuit, pin: string): Point | undefined => { const dot = pin.lastIndexOf("."), p = c.parts.find((x) => x.id === pin.slice(0, dot)); return p && ends(p)[Number(pin.slice(dot + 1))]; };
 
+/** The way out of a part at this pin, or nothing for a joint. */
+function away(c: Circuit, pin: string): Point { const p = c.parts.find((x) => pin.startsWith(`${x.id}.`)), at = place(c, pin); return p && at ? (Math.abs(at[1] - p.y) > Math.abs(at[0] - p.x) || (p.kind === "npn" || p.kind === "pnp") && at[0] !== p.x && at[1] !== p.y ? [0, Math.sign(at[1] - p.y)] : [Math.sign(at[0] - p.x), 0]) : [0, 0]; }
+/** One bend at most, on the side where the wire does not run back through its own part. */
+export function route(c: Circuit, from: string, [bx, by]: Point, to?: string): string {
+  const [ax, ay] = place(c, from)!, out = away(c, from), end: Point = to ? away(c, to) : [0, 0];
+  if (ax === bx || ay === by) return `M${ax} ${ay}L${bx} ${by}`;
+  const cost = (way: Point, go: Point) => { const along = way[0] * go[0] + way[1] * go[1]; return along < 0 ? 10 : along > 0 ? 0 : 1; };
+  const x = Math.sign(bx - ax), y = Math.sign(by - ay);
+  return cost(out, [0, y]) + cost(end, [-x, 0]) <= cost(out, [x, 0]) + cost(end, [0, -y]) ? `M${ax} ${ay}V${by}H${bx}` : `M${ax} ${ay}H${bx}V${by}`;
+}
+
 /** The node that each pin belongs to: 0 for ground, the probe's name, or a number of its own. */
 export function nodes(c: Circuit): Record<string, string> {
   const up = new Map<string, string>(), top = (a: string): string => { const b = up.get(a) ?? a; return b === a ? a : top(b); };
@@ -78,7 +89,7 @@ export const CIRCUITS: { name: string; about: string; mode: Mode; stop?: string;
     parts: [part("V1", "sine", 140, 240, 0, { amplitude: "12 V", frequency: "50 Hz" }), part("D1", "diode", 300, 140), part("C1", "capacitor", 440, 240, 1, { capacitance: "100 uF" }), part("R1", "resistor", 600, 240, 1), part("GND1", "ground", 360, 380), part("P1", "probe", 600, 100, 0, { name: "out" }), part("P2", "probe", 140, 100, 0, { name: "in" })],
     wires: [["V1.0", "D1.0"], ["D1.1", "C1.0"], ["C1.0", "R1.0"], ["C1.1", "GND1.0"], ["R1.1", "GND1.0"], ["V1.1", "GND1.0"], ["P1.0", "R1.0"], ["P2.0", "V1.0"]] } },
   { name: "Transistor switch", about: "A small square wave at the base turns a much larger current on and off.", mode: "transient", stop: "4 ms", circuit: {
-    parts: [part("V1", "square", 120, 300), part("R1", "resistor", 260, 220, 0, { resistance: "4.7 kohm" }), part("Q1", "npn", 420, 220), part("R2", "resistor", 440, 100, 1, { resistance: "240 ohm" }), part("V2", "dc", 660, 220, 0, { voltage: "12 V" }), part("GND1", "ground", 440, 400), part("P1", "probe", 560, 140, 0, { name: "collector" }), part("P2", "probe", 120, 180, 0, { name: "in" })],
+    parts: [part("V1", "square", 120, 300), part("R1", "resistor", 260, 220, 0, { resistance: "4.7 kohm" }), part("Q1", "npn", 420, 220), part("R2", "resistor", 440, 100, 1, { resistance: "240 ohm" }), part("V2", "dc", 660, 240, 0, { voltage: "12 V" }), part("GND1", "ground", 440, 400), part("P1", "probe", 560, 140, 0, { name: "collector" }), part("P2", "probe", 120, 180, 0, { name: "in" })],
     wires: [["V1.0", "R1.0"], ["R1.1", "Q1.1"], ["Q1.0", "R2.1"], ["R2.0", "V2.0"], ["Q1.2", "GND1.0"], ["V1.1", "GND1.0"], ["V2.1", "GND1.0"], ["P1.0", "Q1.0"], ["P2.0", "V1.0"]] } },
   { name: "Op-amp amplifier", about: "The output is ten times the input, upside down: the gain is −R2 / R1.", mode: "transient", stop: "3 ms", circuit: {
     parts: [part("V1", "sine", 120, 300, 0, { amplitude: "0.5 V" }), part("R1", "resistor", 260, 200), part("U1", "op_amp", 460, 220), part("R2", "resistor", 460, 100, 0, { resistance: "10 kohm" }), part("GND1", "ground", 380, 400), part("P1", "probe", 620, 160, 0, { name: "out" }), part("P2", "probe", 120, 180, 0, { name: "in" })],

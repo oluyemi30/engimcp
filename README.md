@@ -17,10 +17,10 @@ engineering software, calculations, simulations and hardware through a modular M
 | Mechanical | Stress, shafts, fatigue, springs, gears, bolts, pressure vessels, vibration | Nothing extra |
 | Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
 | Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
-| Part design | Plates, flanges, brackets and gears as STL and DXF files | Nothing extra. Not on the hosted server |
+| Parts and floor plans | Plates, flanges, brackets and gears as STL and DXF files, and preliminary floor plans with elevations and a 3D model | Nothing extra. Not on the hosted server |
 | Embedded systems | Inspect, check and compile firmware projects, list connected devices. It does not flash boards | [PlatformIO](https://platformio.org). Compiling is tested with an Arduino Uno project. Not on the hosted server |
 | Mathematics | Unit conversion, expressions, symbolic algebra and calculus, equations, roots, integrals, matrices, function plots, curve fits for laboratory data | Nothing extra |
-| Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, logic gates and truth tables, simulation | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
+| Electronics | Ohm's law, power, dividers, LED resistors, resistor networks, capacitors, RC circuits, DC circuit analysis, logic gates, flip-flops and counters, simulation of diodes, transistors and op-amps over time and frequency | [ngspice](https://ngspice.sourceforge.io/download.html), for simulation only |
 | OpenBench | Schematic generation, rule checks, simulation, KiCad export | An [OpenBench](https://github.com/shuvamk/openbench) checkout, and ngspice for simulation |
 
 In Studio, workflows run several tools in order and give a report that you can print or save as a PDF:
@@ -30,7 +30,8 @@ Most calculations show their working: each formula, the numbers put in, and what
 
 - an Ask box that finds the right tool from a plain question and fills in the values. It uses fixed rules, not
   an AI, so it needs no key and costs nothing
-- a logic gate board, and a beam that you draw and drag
+- boards for circuits, logic gates and flip-flops, beams and floor plans: draw, drag and run
+- moving simulations of gears, a robot arm, a PID controller, a spring and a thrown ball
 - short lessons with sliders and practice problems, a formula library, and worksheets with a marking scheme
 - an accuracy page that compares the tools with published answers
 
@@ -54,7 +55,7 @@ warning: the release page says what to do.
 
 ## Add it to Claude
 
-The hosted server has 48 calculation tools, ngspice included. There is no account.
+The hosted server has 49 calculation tools, ngspice included. There is no account.
 
 1. In Claude, open [Customize > Connectors](https://claude.ai/customize/connectors) and choose
    **Add custom connector**.

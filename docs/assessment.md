@@ -7,8 +7,9 @@ tests cover it. A page alone does not count.
 
 | Area | What there is |
 | --- | --- |
-| Calculations | 48 tools for civil, mechanical, electrical, electronics, fluids, heat, chemical, control, robotics, aerospace and mathematics, with units, assumptions, warnings and checks. Most show their working |
-| Simulation | ngspice circuits, logic gates, beams and frames, vibration, control loops |
+| Calculations | 49 tools for civil, mechanical, electrical, electronics, fluids, heat, chemical, control, robotics, aerospace and mathematics, with units, assumptions, warnings and checks. Most show their working |
+| Simulation | Circuits on a drawing board with ngspice, logic gates, flip-flops and counters, beams and frames, control loops, and moving gears, robot arm, PID, spring and thrown ball. Each says that it is ideal |
+| Floor plans | Rectangular rooms on one floor, with doors and windows: DXF plan, four elevations, a 3D model without a roof, and areas |
 | Finding the right tool | Ask, with fixed rules. In an AI app, the AI chooses the tools |
 | Learning | Lessons with sliders, quizzes, practice with hints, worksheets with a marking scheme, formulas in plain words |
 | Measurements | Curve fits, unusual points, comparison with theory |
@@ -22,8 +23,8 @@ tests cover it. A page alone does not count.
 | --- | --- |
 | Projects | They keep results and files. They have no notes, status, versions or saved boards |
 | Workflows | Three: a concrete beam, a motor shaft and an LED circuit |
-| Digital logic | No flip-flops, counters or timing |
-| Analogue circuits | Simulated from a list of parts. There is no drawing board, AC sweep, or transistor and op-amp parts |
+| Floor plans | One floor. No stairs, roof, sloping walls, furniture or structure |
+| Circuits | No MOSFETs or real part models, and a drawing cannot be saved in a project |
 | Teaching | No lecture notes or lesson plans, and progress is not kept |
 | Nigerian use | Naira, 50 Hz, 230 and 415 V, and 450 by 225 mm blocks. No price feed and no Nigerian code, because no traceable source is connected |
 | Standards | Four tools use values from a standard. The accuracy page says which |
@@ -34,7 +35,6 @@ tests cover it. A page alone does not count.
 | --- | --- |
 | Reading photos, drawings and diagrams | It needs an AI model that can see. It works today only through an AI app that is connected to EngiMCP |
 | An assistant inside Studio | Left out on purpose for now. A free model on the person's own computer is the plan |
-| Floor plans, elevations and 3D buildings | Not started |
 | Finite elements, flow and robot simulation | CalculiX, OpenFOAM, Gazebo and MuJoCo are not connected |
 | Circuit boards | KiCad does this. EngiMCP hands it the schematic |
 | Accounts and shared projects | Studio is for one person on one computer, so there is no data of other users to keep apart |

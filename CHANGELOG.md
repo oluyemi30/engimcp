@@ -6,6 +6,12 @@
 
 - Working on 34 tools: each formula, the numbers put in, and the value. The tests do every sum again.
 - Logic gates: truth tables and the shortest form of an expression or a circuit, and a board in Studio.
+- Flip-flops, a clock, counters and shift registers, with a timing diagram.
+- A circuit board in Studio that runs ngspice: steady voltages, over time, or over frequency. The
+  simulator also takes diodes, transistors, op-amps, and sine and square sources.
+- Floor plans: drag rooms, doors and windows, and get a DXF with four elevations, a 3D model, and a
+  schedule of areas and walls.
+- Moving simulations: gears, a robot arm, a PID controller, a mass on a spring and a thrown ball.
 - Draw a beam in Studio: drag supports and loads, then solve.
 - Electrical power: solar and battery systems, cables, AC power and transformers.
 - Materials for concrete and block walls. Costs use only the prices that you type in, in naira by default.

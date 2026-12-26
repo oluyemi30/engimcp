@@ -33,10 +33,10 @@ function wheel(teeth: number, pitch: number) {
   return Array.from({ length: teeth }, (_, i) => ([[root, -0.3], [pitch, -0.25], [out, -0.12], [out, 0.12], [pitch, 0.25], [root, 0.3]] as const).map(([r, a]) => `${(r * Math.cos((i + a) * step)).toFixed(2)} ${(r * Math.sin((i + a) * step)).toFixed(2)}`).join("L")).join("L");
 }
 function Gears({ v, running, again }: ViewProps) {
-  const [angle, setAngle] = useState(0), { ratio } = gears(v), scale = 300 / (v.z1! + v.z2!), r1 = v.z1! * scale, r2 = v.z2! * scale, x1 = 360 - (r2 + r1) / 2 - (r2 - r1) / 2, x2 = x1 + r1 + r2;
+  const [angle, setAngle] = useState(0), { ratio } = gears(v), scale = Math.min(300 / (v.z1! + v.z2!), 170 / Math.max(v.z1!, v.z2!)), r1 = v.z1! * scale, r2 = v.z2! * scale, x1 = 360 - (r2 + r1) / 2 - (r2 - r1) / 2, x2 = x1 + r1 + r2;
   useFrames(running, (dt) => setAngle((a) => a + v.n! * 6 * dt));
   useEffect(() => { setAngle(0); }, [again]); // eslint-disable-line react-hooks/set-state-in-effect
-  const shift = 180 + (v.z2! % 2 === 0 ? 180 / v.z2! : 0), a = useMemo(() => wheel(v.z1!, r1), [v.z1, r1]), b = useMemo(() => wheel(v.z2!, r2), [v.z2, r2]);
+  const shift = 180 + 180 / v.z2!, a = useMemo(() => wheel(v.z1!, r1), [v.z1, r1]), b = useMemo(() => wheel(v.z2!, r2), [v.z2, r2]);
   const gear = (x: number, d: string, turn: number, r: number, fill: string) => <g transform={`translate(${x} 200) rotate(${turn})`}><path d={`M${d}Z`} fill={fill} stroke="var(--color-ink)" strokeWidth={1.5} /><circle r={r * 0.14 + 3} fill="var(--color-day)" stroke="var(--color-ink)" strokeWidth={2} /><path d={`M${r * 0.3} 0H${r * 0.7}`} stroke="var(--color-ink)" strokeWidth={5} strokeLinecap="round" /></g>;
   return <Stage label={`A gear of ${v.z1} teeth turns one of ${v.z2} teeth, ${ratio.toFixed(2)} times slower`}>{gear(x1, a, angle, r1, "var(--color-orange)")}{gear(x2, b, shift - angle / ratio, r2, "var(--color-line)")}</Stage>;
 }
@@ -137,7 +137,7 @@ function facts(id: Sim["id"], v: V): Facts {
     case "gears": { const g = gears(v); return [["Ratio", g.ratio.toFixed(3)], ["Driven gear turns at", `${Number(g.speed.toPrecision(4))} rpm`], ["and pushes with", quantity(g.torque, "N*m")]]; }
     case "arm": { const r = reach(v.a!, v.b!, v.x ?? 300, v.y ?? 250); return r.can ? [["Shoulder", degrees(r.shoulder)], ["Elbow", degrees(r.elbow)], ["Target", `${v.x ?? 300} mm across, ${v.y ?? 250} mm up`]] : [["Target", "Out of reach"]]; }
     case "pid": { const gone = v.Ki! > 0 ? 0 : 100 * (1 - v.Kp! / (2 + v.Kp!)), firm = (3 + v.Kd!) * (2 + v.Kp!) > v.Ki!; return [["Stable", firm ? "Yes" : "No, it swings wider and wider"], ["Final error", firm ? `${gone.toFixed(1)}% of the target` : "It never settles"]]; }
-    case "spring": { const s = springNumbers(v); return [["Natural frequency", quantity(s.natural, "Hz")], ["Damping ratio", s.damping.toFixed(3)], ...(v.F! > 0 ? [["Steady swing", s.swing < 1000 ? quantity(s.swing, "m") : "Without limit"] as [string, string]] : [])]; }
+    case "spring": { const s = springNumbers(v); return [["Natural frequency", `${Number(s.natural.toPrecision(4))} Hz`], ["Damping ratio", s.damping.toFixed(3)], ...(v.F! > 0 ? [["Steady swing", s.swing < 1000 ? quantity(s.swing, "m") : "Without limit"] as [string, string]] : [])]; }
     case "throw": { const p = path(v), end = p.at(-1)!; return [["Lands at", `${end.x.toFixed(2)} m`], ["after", `${end.t.toFixed(2)} s`], ["Highest point", `${Math.max(...p.map((q) => q.y)).toFixed(2)} m`]]; }
   }
 }
