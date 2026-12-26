@@ -24,7 +24,8 @@ async def test_the_accuracy_page_is_true_and_up_to_date() -> None:
 
 def test_the_ask_box_is_tested_against_the_real_tools(platform: Platform) -> None:
     """Refresh the file with scripts/tools_fixture.py."""
-    shown = json.loads((SCRIPT.parents[1] / "apps/studio/src/lib/tools.fixture.json").read_text())
+    file = SCRIPT.parents[1] / "apps/studio/src/lib/tools.fixture.json"
+    shown = json.loads(file.read_text("utf-8"))
     real = json.loads(json.dumps(platform.ready_tools(), default=str))
     assert shown == [{k: t[k] for k in ("name", "title", "description", "input_schema")}
                      for t in real]
