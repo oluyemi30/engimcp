@@ -18,6 +18,7 @@ from engimcp_sdk import (
     ToolOutput,
     ToolSpec,
     agree,
+    step,
 )
 from pydantic import BaseModel, ConfigDict, Field
 from scipy import signal
@@ -267,6 +268,12 @@ def calculate_arm_angles(data: PlanarInput, ctx: ToolContext) -> ToolOutput:
         if abs(math.sin(bend)) < 0.05 else [],
         checks=[Check(name=f"{n}_reaches_the_point", passed=miss(s) <= 1e-7 * (a + b))
                 for n, s in (("elbow_down", down), ("elbow_up", up))],
+        working=[
+            step("Distance to the point", "sqrt(x^2 + y^2)", far, "m", x=data.x, y=data.y),
+            step("Cosine of the elbow angle", "(r^2 - a^2 - b^2) / (2 × a × b)",
+                 (far**2 - a**2 - b**2) / (2 * a * b), "", r=far, a=a, b=b,
+                 meaning="The cosine rule for the triangle of shoulder, elbow and hand. The elbow "
+                         "can bend either way, so there are two answers.")],
         provenance=CALCULATED)
 
 

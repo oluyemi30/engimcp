@@ -16,6 +16,7 @@ from engimcp_sdk import (
     ToolOutput,
     ToolSpec,
     agree,
+    step,
 )
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.optimize import brentq
@@ -98,7 +99,22 @@ def calculate_pipe_flow(data: PipeInput, ctx: ToolContext) -> ToolOutput:
         assumptions=["A full round pipe with steady flow of a liquid, or a gas with a small "
                      "pressure change", "The defaults are water at 20 degC in a steel pipe",
                      "The pressure drop includes the rise"],
-        warnings=warnings, checks=[check], provenance=CALCULATED)
+        warnings=warnings, checks=[check],
+        working=[
+            step("Speed", "Q / (π × D^2 / 4)", speed, "m/s", Q=data.flow_rate, D=d),
+            step("Reynolds number", "ρ × V × D / μ", reynolds, "", ρ=data.density, V=speed, D=d,
+                 μ=data.viscosity, meaning=f"The flow is {regime}."),
+            *([step("Friction factor", "64 / Re", friction, "", Re=reynolds)]
+              if reynolds < 2300 else
+              [step("Friction factor", "(-2 × log10(e / (3.7 × D) + 2.51 / (Re × sqrt(f))))^(-2)",
+                    friction, "", e=data.roughness, D=d, Re=reynolds, f=friction,
+                    meaning="Colebrook: f is on both sides, so it is found by trying values.")]),
+            step("Friction head", "(f × L / D + K) × V^2 / (2 × 9.80665)", lost, "m", f=friction,
+                 L=data.length, D=d, K=data.fittings_loss, V=speed),
+            step("Total head", "h + z", total, "m", h=lost, z=data.rise),
+            step("Pressure drop", "ρ × 9.80665 × H", total * data.density * G, "Pa",
+                 ρ=data.density, H=total)],
+        provenance=CALCULATED)
 
 
 class Layer(BaseModel):
@@ -135,6 +151,7 @@ def calculate_wall_heat_loss(data: WallInput, ctx: ToolContext) -> ToolOutput:
     for part in parts[:-1]:
         now -= flux * part
         temperatures.append(now)
+    names = {f"R{i}": r for i, r in enumerate(parts, 1)}
     return ToolOutput(
         result=WallResult(heat_flow=flux * data.area, u_value=1 / resistance,
                           total_resistance=resistance, surface_temperatures=temperatures),
@@ -147,6 +164,14 @@ def calculate_wall_heat_loss(data: WallInput, ctx: ToolContext) -> ToolOutput:
         checks=[agree("outer_film_carries_the_same_heat", data.outside_coefficient
                       * (temperatures[-1] - data.outside_temperature), flux, scale=max(abs(flux),
                       1e-9 * abs(data.inside_temperature)))],
+        working=[
+            *(step(f"Resistance of layer {i}{f', {n.name}' if n.name else ''}", "L / k",
+                   n.thickness / n.conductivity, "m^2*K/W", L=n.thickness, k=n.conductivity)
+              for i, n in enumerate(data.layers, 1)),
+            step("Total resistance", " + ".join(names), resistance, "m^2*K/W",
+                 meaning="The first and last are the thin films of air on each side.", **names),
+            step("Heat flow", "A × (Ti - To) / R", flux * data.area, "W", A=data.area,
+                 Ti=data.inside_temperature, To=data.outside_temperature, R=resistance)],
         provenance=CALCULATED)
 
 
@@ -198,6 +223,15 @@ def calculate_heat_exchanger(data: ExchangerInput, ctx: ToolContext) -> ToolOutp
                      "factor"],
         warnings=["Fouling lowers U over time. Use a fouled value to size the area."],
         checks=[agree("effectiveness_ntu_method", effect, predicted, tolerance=1e-5)],
+        working=[
+            step("Temperature difference at one end", "Th - Tc", one, "K", Th=data.hot_inlet,
+                 Tc=data.cold_outlet if counter else data.cold_inlet),
+            step("Temperature difference at the other end", "Th - Tc", two, "K",
+                 Th=data.hot_outlet, Tc=data.cold_inlet if counter else data.cold_outlet),
+            *([step("Log mean difference", "(D1 - D2) / ln(D1 / D2)", mean, "K", D1=one, D2=two)]
+              if abs(one / two - 1) >= 1e-6 else []),
+            step("Area", "Q / (U × D)", area, "m^2", Q=data.heat_duty,
+                 U=data.overall_coefficient, D=mean)],
         provenance=CALCULATED)
 
 
@@ -253,7 +287,18 @@ def calculate_compressible_flow(data: GasInput, ctx: ToolContext) -> ToolOutput:
                      "Isentropic ratios are static over stagnation, and area over throat area",
                      "Shock ratios are downstream over upstream"],
         warnings=["Above about Mach 5 real air no longer behaves as a perfect gas."] if m > 5
-        else [], checks=checks, provenance=CALCULATED)
+        else [], checks=checks,
+        working=[
+            step("Stagnation over static temperature", "1 + (γ - 1) / 2 × M^2", total(m), "", γ=k,
+                 M=m),
+            step("Pressure ratio", "t^(-γ / (γ - 1))", pressure, "", t=total(m), γ=k),
+            *([step("Pressure jump across the shock", "1 + 2 × γ / (γ + 1) × (M^2 - 1)",
+                    shock.pressure_ratio, "", γ=k, M=m),
+               step("Mach number after the shock",
+                    "sqrt((1 + (γ - 1) / 2 × M^2) / (γ × M^2 - (γ - 1) / 2))",
+                    shock.downstream_mach, "", γ=k, M=m, meaning="Always below 1.")]
+              if shock else [])],
+        provenance=CALCULATED)
 
 
 class ReactorInput(ToolInput):
@@ -307,6 +352,23 @@ def calculate_reactor(data: ReactorInput, ctx: ToolContext) -> ToolOutput:
         check = agree("moles_in_less_out_equals_reaction", (start - out) / time, rate)
     else:
         check = agree("design_equation", needed(x), time)
+    back = {("stirred_tank", 1): "X / (k × (1 - X))",
+            ("stirred_tank", 2): "X / (k × C0 × (1 - X)^2)",
+            ("other", 1): "-ln(1 - X) / k", ("other", 2): "X / (k × C0 × (1 - X))"}
+    ahead = {("stirred_tank", 1): "k × t / (1 + k × t)",
+             ("stirred_tank", 2): "1 - 2 / (1 + sqrt(1 + 4 × k × C0 × t))",
+             ("other", 1): "1 - exp(-k × t)", ("other", 2): "k × C0 × t / (1 + k × C0 × t)"}
+    kind = ("stirred_tank" if mixed else "other", data.order)
+    rate_values = {"k": data.rate_constant} | ({"C0": start} if data.order == 2 else {})
+    working = [step("Time needed for the conversion", back[kind], time, "s", meaning="",
+                    X=x, **rate_values)
+               if data.conversion is not None else
+               step("Conversion after this time", ahead[kind], x, "", meaning="", t=time,
+                    **rate_values),
+               step("What is left at the outlet", "C0 × (1 - X)", out, "mol/m^3", C0=start, X=x)]
+    if data.flow_rate:
+        working.append(step("Volume", "Q × t", data.flow_rate * time, "m^3", Q=data.flow_rate,
+                            t=time))
     return ToolOutput(
         result=ReactorResult(conversion=x, residence_time=time, outlet_concentration=out,
                              volume=data.flow_rate * time if data.flow_rate else None),
@@ -316,7 +378,9 @@ def calculate_reactor(data: ReactorInput, ctx: ToolContext) -> ToolOutput:
                      "Perfect mixing in a tank, and no mixing along a plug-flow reactor"],
         warnings=["Heat release is not included. An exothermic reaction can run away: have a "
                   "process safety review."],
-        checks=[check], provenance=CALCULATED)
+        checks=[check],
+        working=working,
+        provenance=CALCULATED)
 
 
 TOOLS = (

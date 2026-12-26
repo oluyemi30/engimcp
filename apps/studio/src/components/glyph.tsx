@@ -9,6 +9,7 @@ const PATHS: Record<string, string> = {
   power: "M27 2 14 18h9l-3 12 14-17h-9z",
   ohm: "M12 27h8c-5-3-8-7-8-12a12 11 0 0 1 24 0c0 5-3 9-8 12h8",
   circuit: "M8 6h32v20H8zM8 12v8M4 14h8M6 18h4M20 6l2-3 4 6 2-3M40 12v8",
+  gate: "M14 4h10a12 12 0 0 1 0 24H14zM4 10h10M4 22h10M36 16h9",
   wave: "M2 16c5-18 10-18 15 0s10 18 15 0 9-14 14-6",
   convert: "M6 11h32l-7-7M42 21H10l7 7",
   sum: "M34 7V4H14l11 12-11 12h20v-3",
@@ -52,7 +53,7 @@ const PATHS: Record<string, string> = {
 const TOOL: Record<string, string> = {
   calculate_resistor_value: "led", calculate_ohms_law: "ohm", calculate_electrical_power: "power", calculate_voltage_divider: "divider",
   calculate_resistor_network: "parallel", calculate_capacitor: "capacitor", calculate_rc_circuit: "rc", analyze_circuit: "circuit",
-  simulate_circuit: "wave", convert_units: "convert", calculate_expression: "sum", calculate_symbolic: "integral",
+  simulate_circuit: "wave", analyze_logic: "gate", convert_units: "convert", calculate_expression: "sum", calculate_symbolic: "integral",
   calculate_equation_solution: "equals", calculate_numerical_root: "root", calculate_numerical_integral: "integral", calculate_matrix: "matrix",
   analyze_beam: "beam", analyze_frame: "truss", calculate_section_properties: "section", calculate_column_buckling: "column",
   calculate_concrete_beam: "concrete", calculate_bearing_capacity: "footing", calculate_open_channel: "channel",

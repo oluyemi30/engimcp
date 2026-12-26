@@ -15,6 +15,7 @@ export const EXAMPLES: Record<string, Record<string, unknown>> = {
     { type: "step_voltage_source", id: "V1", positive: "in", negative: "0", voltage: "5 V" },
     { type: "resistor", id: "R1", positive: "in", negative: "out", resistance: "1 kohm" },
     { type: "capacitor", id: "C1", positive: "out", negative: "0", capacitance: "1 uF" }] },
+  analyze_logic: { expression: "A AND (B OR NOT C)" },
   convert_units: { value: 100, from_unit: "psi", to_unit: "kPa" },
   calculate_expression: { expression: "sqrt(a**2 + b**2)", variables: { a: 3, b: 4 } },
   calculate_symbolic: { operation: "integrate", expression: "x**2 * sin(x)" },

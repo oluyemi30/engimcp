@@ -35,6 +35,7 @@ from .results import (
     agree,
 )
 from .units import SI, convert, parse_unit, to_si
+from .working import Step, step
 
 __version__ = "0.3.0"
 
@@ -43,6 +44,7 @@ __all__ = [
     "Discipline", "EngineFailedError", "EngineUnavailableError", "EngineeringError",
     "EngineeringModule", "ExternalRequirement", "InvalidInputError", "ModuleManifest", "Origin",
     "Permission", "PromptSpec", "Provenance", "RequirementStatus", "ResourceSpec",
-    "Series", "Status", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult",
-    "ToolSpec", "Validation", "agree", "convert", "parse_unit", "to_si",
+    "Series", "Status", "Step", "ToolContext", "ToolError", "ToolInput", "ToolOutput", "ToolResult",
+    "ToolSpec", "Validation", "agree", "convert", "parse_unit", "step",
+    "to_si",
 ]

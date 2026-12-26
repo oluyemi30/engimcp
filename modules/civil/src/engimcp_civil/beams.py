@@ -13,10 +13,12 @@ from engimcp_sdk import (
     Origin,
     Provenance,
     Series,
+    Step,
     ToolContext,
     ToolInput,
     ToolOutput,
     agree,
+    step,
 )
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.optimize import brentq
@@ -118,6 +120,49 @@ def _mesh(data: BeamInput) -> np.ndarray:
     return np.append(np.concatenate(fine), data.length)
 
 
+def _working(data: BeamInput, reactions: list[Reaction], down: float, about: float,
+             peak: tuple[float, float]) -> list[Step]:
+    """What a person would write down. Only a statically determinate beam has it all."""
+    loads = {f"F{i}": p.force for i, p in enumerate(data.point_loads, 1)}
+    out: list[Step] = []
+    for i, d in enumerate(data.distributed_loads, 1):
+        last = d.start_value if d.end_value is None else d.end_value
+        loads[f"W{i}"] = (d.start_value + last) * (d.end - d.start) / 2
+        out.append(step(f"Total of distributed load {i}", "(w1 + w2) / 2 × (b - a)",
+                        loads[f"W{i}"], "N", w1=d.start_value, w2=last, b=d.end, a=d.start))
+    if len(loads) > 8:
+        return []
+    if loads:
+        out.append(step("All the load", " + ".join(loads), down, "N", meaning="", **loads))
+    out.append(Step(title="Turning effect of the loads about the left end", formula="",
+                    numbers="each load times its distance from the left end", value=about,
+                    unit="N*m"))
+    if len(reactions) == 2 and all(s.type != "fixed" for s in data.supports):
+        left, right = reactions
+        out += [step("Right support, from the turning effect about the left one",
+                     "(M - W × x1) / (x2 - x1)", right.force, "N", M=about, W=down,
+                     x1=left.position, x2=right.position,
+                     meaning="The beam does not spin, so the turning effects cancel."),
+                step("Left support, from the vertical forces", "W - R2", left.force, "N", W=down,
+                     R2=right.force, meaning="The beam does not move, so up equals down.")]
+    elif len(reactions) == 1:
+        only = reactions[0]
+        out += [step("Force at the fixed end", "W", only.force, "N", W=down),
+                step("Moment at the fixed end", "M - W × x1", only.moment, "N*m", M=about, W=down,
+                     x1=only.position)]
+    else:
+        out.append(Step(
+            title="Support forces", formula="", numbers="from the stiffness matrix of the beam",
+            meaning="There are more supports than the two balance equations can solve, so the "
+                    "bending of the beam decides how they share the load."))
+    out.append(Step(
+        title="Largest bending moment", formula="", value=peak[1], unit="N*m",
+        numbers=f"every force left of x = {peak[0]:.4g} m times its distance to x",
+        meaning="It is at a point where the shear force passes through zero, or at a support or "
+                "a load."))
+    return out
+
+
 def analyze_beam(data: BeamInput, ctx: ToolContext) -> ToolOutput:
     _within(data)
     x = _mesh(data)
@@ -178,12 +223,12 @@ def analyze_beam(data: BeamInput, ctx: ToolContext) -> ToolOutput:
                             - load.start_value * t * t / 2 - slope * t**3 / 3)
         return shear, bending
 
-    step = 1e-9 * span
+    tiny = 1e-9 * span
     cuts: list[float] = []
     for a, b in pairwise(x):
-        cuts += [a + step, b - step]
-        if cut(a + step)[0] * cut(b - step)[0] < 0:
-            cuts.append(float(brentq(lambda p: cut(p)[0], a + step, b - step)))
+        cuts += [a + tiny, b - tiny]
+        if cut(a + tiny)[0] * cut(b - tiny)[0] < 0:
+            cuts.append(float(brentq(lambda p: cut(p)[0], a + tiny, b - tiny)))
     forces = [(c, *cut(c)) for c in sorted(cuts)]
     sag, hog = max(forces, key=lambda c: c[2]), min(forces, key=lambda c: c[2])
 
@@ -205,12 +250,13 @@ def analyze_beam(data: BeamInput, ctx: ToolContext) -> ToolOutput:
     worst = int(np.argmax(np.abs(deflect))) if deflect else 0
     # Two points at each node keep the jumps under point loads and supports sharp.
     twice = [float(p) for p in np.repeat(x, 2)][1:-1]
-    drawn = [cut(p + (step if i % 2 == 0 else -step)) for i, p in enumerate(twice)]
+    drawn = [cut(p + (tiny if i % 2 == 0 else -tiny)) for i, p in enumerate(twice)]
     signals = [Series(name="Shear force", unit="N", samples=[d[0] for d in drawn]),
                Series(name="Bending moment", unit="N*m", samples=[d[1] for d in drawn])]
     if deflect:
         signals.append(Series(name="Deflection", unit="m",
                               samples=[float(v) for v in np.repeat(deflect, 2)][1:-1]))
+    peak = (sag[0], sag[2]) if sag[2] >= -hog[2] else (hog[0], hog[2])
     return ToolOutput(
         result=BeamResult(
             maximum_sagging_moment=max(0.0, sag[2]), maximum_sagging_position=sag[0],
@@ -239,7 +285,7 @@ def analyze_beam(data: BeamInput, ctx: ToolContext) -> ToolOutput:
                       about / span, scale=size),
                 agree("shear_and_moment_close_at_the_far_end",
                       abs(end_shear) + abs(end_moment) / span, 0, scale=size)],
-        provenance=SOLVED)
+        working=_working(data, reactions, down, about, peak), provenance=SOLVED)
 
 
 # --- frames and trusses --------------------------------------------------------------------------

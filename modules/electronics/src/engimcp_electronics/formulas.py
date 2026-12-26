@@ -14,6 +14,7 @@ from engimcp_sdk import (
     ToolContext,
     ToolInput,
     ToolOutput,
+    step,
 )
 from pydantic import BaseModel, Field, model_validator
 
@@ -101,11 +102,19 @@ _OHM_UNITS = {"voltage": "V", "current": "A", "resistance": "ohm", "power": "W"}
 
 def calculate_ohms_law(data: TwoOfThreeInput, ctx: ToolContext) -> ToolOutput:
     out, formula = _solve_ohm(data)
+    given = data.model_dump()
+    ohm = (step("Resistance", "V / I", out.resistance, "ohm", V=out.voltage, I=out.current)
+           if given["resistance"] is None else
+           step("Current", "V / R", out.current, "A", V=out.voltage, R=out.resistance)
+           if given["current"] is None else
+           step("Voltage", "I × R", out.voltage, "V", I=out.current, R=out.resistance))
     return ToolOutput(
         result=out, units=_OHM_UNITS, method=f"Ohm's law: {formula}",
         assumptions=["The resistance is linear and constant", "DC, or RMS values in phase"],
         checks=[Check(name="v_equals_i_times_r",
                       passed=close(out.voltage, out.current * out.resistance))],
+        working=[ohm, step("Power", "V × I", out.power, "W", V=out.voltage, I=out.current,
+                       meaning="This much heat leaves the resistor.")],
         provenance=CALCULATED)
 
 
@@ -123,6 +132,9 @@ def calculate_electrical_power(data: TwoOfThreeInput, ctx: ToolContext) -> ToolO
         result=PowerResult(**out.model_dump()), units=_OHM_UNITS, method="P = V x I",
         assumptions=["A purely resistive load", "DC, or RMS values in phase"],
         checks=[Check(name="equals_i_squared_r", passed=close(out.power, alternative))],
+        working=[step("Power", "V × I", out.power, "W", V=out.voltage, I=out.current),
+                 step("The same power from the current", "I^2 × R", alternative, "W",
+                      I=out.current, R=out.resistance)],
         provenance=CALCULATED)
 
 
@@ -169,6 +181,14 @@ def calculate_voltage_divider(data: DividerInput, ctx: ToolContext) -> ToolOutpu
         warnings=warnings,
         checks=[Check(name="kirchhoff_voltage_law",
                       passed=close(data.input_voltage, current * data.r1 + out))],
+        working=[
+            *([step("R2 and the load in parallel", "R2 × RL / (R2 + RL)", lower, "ohm", R2=data.r2,
+                    RL=data.load_resistance,
+                    meaning="The load gives the current a second way to ground.")]
+              if data.load_resistance is not None else []),
+            step("Current from the source", "Vin / (R1 + R)", current, "A", Vin=data.input_voltage,
+                 R1=data.r1, R=lower),
+            step("Output voltage", "I × R", out, "V", I=current, R=lower)],
         provenance=CALCULATED)
 
 
@@ -233,6 +253,15 @@ def calculate_resistor_value(data: LedResistorInput, ctx: ToolContext) -> ToolOu
                       passed=close(data.supply_voltage, drop + resistance * data.led_current)),
                 Check(name="standard_value_does_not_exceed_target_current",
                       passed=actual <= data.led_current * (1 + 1e-9))],
+        working=[
+            step("Voltage left for the resistor", "Vs - n × Vf", headroom, "V",
+                 Vs=data.supply_voltage, n=data.leds_in_series, Vf=data.led_forward_voltage,
+                 meaning="The LEDs take their forward voltage. The resistor takes the rest."),
+            step("Resistance for the wanted current", "VR / I", resistance, "ohm", VR=headroom,
+                 I=data.led_current),
+            step("Current with the standard value", "VR / R", actual, "A", VR=headroom, R=standard,
+                 meaning="The next standard value up, so the current stays below the target."),
+            step("Heat in the resistor", "VR × I", power, "W", VR=headroom, I=actual)],
         provenance=CALCULATED)
 
 
@@ -257,11 +286,18 @@ def calculate_resistor_network(data: ResistorNetworkInput, ctx: ToolContext) -> 
         out, method = 1 / math.fsum(1 / r for r in values), "1/R = 1/R1 + 1/R2 + ..."
         passed = out <= min(values)
     finite(out)
+    names = {f"R{i}": r for i, r in enumerate(values, 1)}
+    line = (step("Add the resistances", " + ".join(names), out, "ohm", meaning="", **names)
+            if data.connection == "series" else
+            step("Add the inverses, then invert", f"1 / ({' + '.join(f'1/{n}' for n in names)})",
+                 out, "ohm", meaning="Always less than the smallest resistor.", **names))
     return ToolOutput(
         result=ResistanceResult(equivalent_resistance=out),
         units={"equivalent_resistance": "ohm"}, method=method,
         assumptions=["Exact resistor values; tolerance is not included"],
-        checks=[Check(name="within_physical_bounds", passed=passed)], provenance=CALCULATED)
+        checks=[Check(name="within_physical_bounds", passed=passed)],
+        working=[line] if len(values) <= 8 else [],
+        provenance=CALCULATED)
 
 
 class CapacitorInput(ToolInput):
@@ -297,12 +333,23 @@ def calculate_capacitor(data: CapacitorInput, ctx: ToolContext) -> ToolOutput:
         out.reactance = 1 / (2 * math.pi * data.frequency * data.capacitance)
         finite(out.reactance)
         methods.append("Xc = 1 / (2 x pi x f x C)")
+    working = []
+    if out.charge is not None and out.energy is not None and data.voltage is not None:
+        working = [step("Charge", "C × V", out.charge, "C", C=data.capacitance, V=data.voltage),
+                   step("Stored energy", "C × V^2 / 2", out.energy, "J", C=data.capacitance,
+                        V=data.voltage)]
+    if out.reactance is not None and data.frequency is not None:
+        working.append(step("Reactance", "1 / (2 × π × f × C)", out.reactance, "ohm",
+                            f=data.frequency, C=data.capacitance,
+                            meaning="It falls as the frequency rises."))
     return ToolOutput(
         result=out, units={"charge": "C", "energy": "J", "reactance": "ohm"},
         method="; ".join(methods),
         assumptions=["An ideal capacitor: no ESR, leakage or voltage dependence"], checks=checks,
         warnings=["Ceramic capacitors can lose much of their capacitance under DC bias."]
-        if data.voltage else [], provenance=CALCULATED)
+        if data.voltage else [],
+        working=working,
+        provenance=CALCULATED)
 
 
 class RcInput(ToolInput):
@@ -336,6 +383,14 @@ def calculate_rc_circuit(data: RcInput, ctx: ToolContext) -> ToolOutput:
     if data.supply_voltage is not None and data.time is not None:
         decay = math.exp(-data.time / tau)
         voltage = data.supply_voltage * (decay if data.mode == "discharging" else 1 - decay)
+    working = [step("Time constant", "R × C", tau, "s", R=data.resistance, C=data.capacitance,
+                    meaning="After this long, a charging capacitor is 63% full."),
+               step("Cutoff frequency", "1 / (2 × π × τ)", cutoff, "Hz", τ=tau)]
+    if voltage is not None and data.supply_voltage is not None and data.time is not None:
+        working.append(step(
+            "Capacitor voltage at that time",
+            "V × exp(-t / τ)" if data.mode == "discharging" else "V × (1 - exp(-t / τ))",
+            voltage, "V", V=data.supply_voltage, t=data.time, τ=tau))
     return ToolOutput(
         result=RcResult(time_constant=tau, cutoff_frequency=cutoff,
                         settling_time_1_percent=tau * math.log(100), capacitor_voltage=voltage),
@@ -347,4 +402,5 @@ def calculate_rc_circuit(data: RcInput, ctx: ToolContext) -> ToolOutput:
         assumptions=["Ideal components and an ideal step",
                      "The capacitor starts at the supply voltage" if data.mode == "discharging"
                      else "The capacitor starts at 0 V"],
+        working=working,
         provenance=CALCULATED)

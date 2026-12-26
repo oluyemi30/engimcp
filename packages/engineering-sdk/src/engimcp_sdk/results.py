@@ -7,6 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SerializeAsAny
 
+from .working import Step
+
 
 class Origin(StrEnum):
     CALCULATED = "calculated"
@@ -63,6 +65,7 @@ class ToolOutput(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     checks: list[Check] = Field(default_factory=list)
+    working: list[Step] = Field(default_factory=list)
 
 
 class ToolError(BaseModel):
@@ -90,6 +93,7 @@ class ToolResult(BaseModel):
     method: str = ""
     assumptions: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    working: list[Step] = Field(default_factory=list)
     validation: Validation = Field(default_factory=Validation)
     provenance: Provenance | None = None
     error: ToolError | None = None

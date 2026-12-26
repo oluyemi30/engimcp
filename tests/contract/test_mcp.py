@@ -33,7 +33,7 @@ LED = {"supply_voltage": "12 V", "led_forward_voltage": "2 V", "led_current": "2
 async def test_every_tool_has_a_complete_contract(platform: Platform) -> None:
     async with Client(build_server(platform)) as client:
         tools = (await client.list_tools()).tools
-    assert len(tools) == 7 + 9 + 7 + 8 + 5 + 3 + 1 + 6 + 6 + 2
+    assert len(tools) == 7 + 10 + 7 + 8 + 5 + 3 + 1 + 6 + 6 + 2
     for tool in tools:
         assert tool.name.split("_")[0] in TOOL_VERBS
         assert tool.description and tool.title and tool.annotations

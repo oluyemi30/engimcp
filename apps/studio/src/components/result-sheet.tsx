@@ -1,6 +1,7 @@
 import { quantity, when, words } from "@/lib/format";
 import type { ToolResult } from "@/lib/types";
 import { PartView } from "./part-view";
+import { Working } from "./working";
 import { type Trace, Waveforms } from "./waveforms";
 
 const isNumber = (v: unknown): v is number => typeof v === "number";
@@ -78,8 +79,8 @@ function Notes({ title, items, tone }: { title: string; items: string[]; tone?: 
 
 const ORIGIN = { calculated: "Calculated", generated: "Generated", simulated: "Simulated", measured: "Measured", inspected: "Read from source" };
 
-/** A result laid out like an engineering drawing: the content, then a title block that says where it came from. */
-export function ResultSheet({ data, date }: { data: ToolResult; date?: string }) {
+/** A result laid out like an engineering drawing: the content, then a title block that says where it came from. `working` opens the steps. */
+export function ResultSheet({ data, date, working }: { data: ToolResult; date?: string; working?: boolean }) {
   if (data.error) {
     return (
       <div role="status" className="panel space-y-2">
@@ -109,6 +110,7 @@ export function ResultSheet({ data, date }: { data: ToolResult; date?: string })
           ))}
         </dl>
         {data.method && <section><h3 className="font-medium text-soft">Method</h3><p className="mt-1 max-w-prose break-words">{data.method}</p></section>}
+        {!!data.working?.length && <Working steps={data.working} start={working} />}
         <Notes title="Warnings" items={data.warnings} tone="text-amber" />
         <Notes title="Assumptions" items={data.assumptions} />
         {data.validation.checks.length > 0 && (

@@ -252,7 +252,7 @@ class ExecutionManager:
                 warnings=[*output["warnings"],
                           *(f"Check failed: {c['name']}. Do not rely on this result."
                             for c in output["checks"] if not c["passed"])],
-                validation=Validation(checks=output["checks"]),
+                working=output["working"], validation=Validation(checks=output["checks"]),
                 provenance=Provenance.model_validate(output["provenance"]))
         else:
             result = self._error(spec, execution_id, error)

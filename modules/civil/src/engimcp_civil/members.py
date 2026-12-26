@@ -13,6 +13,7 @@ from engimcp_sdk import (
     ToolInput,
     ToolOutput,
     agree,
+    step,
 )
 from pydantic import BaseModel, Field, model_validator
 from scipy.optimize import brentq
@@ -155,6 +156,22 @@ def calculate_column_buckling(data: ColumnInput, ctx: ToolContext) -> ToolOutput
                         "a stocky column.")
     if slender > 200:
         warnings.append("The slenderness is above 200, which many steel codes discourage.")
+    working = [
+        step("Effective length", "K × L", effective, "m", K=data.effective_length_factor,
+             L=data.length, meaning="The length that bends in one half wave."),
+        step("Euler buckling load", "π^2 × E × I / Le^2", load, "N", E=data.elastic_modulus,
+             I=data.second_moment_of_area, Le=effective,
+             meaning="A perfect elastic column bows sideways at this load."),
+        step("Buckling stress", "P / A", stress, "Pa", P=load, A=data.area),
+        step("Slenderness", "Le / sqrt(I / A)", slender, "", Le=effective,
+             I=data.second_moment_of_area, A=data.area)]
+    if nominal and data.yield_strength:
+        working.append(
+            step("Strength with yielding", "0.658^(Fy / Fe) × Fy × A", nominal, "N",
+                 Fy=data.yield_strength, Fe=stress, A=data.area)
+            if slender <= 4.71 * math.sqrt(data.elastic_modulus / data.yield_strength) else
+            step("Strength of a slender column", "0.877 × Fe × A", nominal, "N", Fe=stress,
+                 A=data.area))
     return ToolOutput(
         result=ColumnResult(elastic_buckling_load=load, slenderness=slender,
                             elastic_buckling_stress=stress, nominal_strength=nominal),
@@ -165,6 +182,7 @@ def calculate_column_buckling(data: ColumnInput, ctx: ToolContext) -> ToolOutput
         assumptions=["A straight, uniform column loaded through its centre"], warnings=warnings,
         checks=[agree("euler_stress_from_slenderness", stress,
                       math.pi**2 * data.elastic_modulus / slender**2)],
+        working=working,
         provenance=SOLVED)
 
 
@@ -224,7 +242,18 @@ def calculate_concrete_beam(data: ConcreteBeamInput, ctx: ToolContext) -> ToolOu
                      "steel", "Normal-weight concrete that crushes at a strain of 0.003",
                      "Other codes, Eurocode 2 included, use different factors"],
         warnings=warnings,
-        checks=[agree("tension_equals_compression", tension, block * depth)], provenance=SOLVED)
+        checks=[agree("tension_equals_compression", tension, block * depth)],
+        working=[
+            step("Force in the steel", "As × fs", tension, "N", As=steel,
+                 fs=min(fy, modulus * strain)),
+            step("Depth of the compressed block", "T / (0.85 × fc × b)", beta * depth, "m",
+                 T=tension, fc=fc, b=b, meaning="The concrete has to push as hard as the steel "
+                                                "pulls."),
+            step("Nominal moment", "T × (d - a / 2)", nominal, "N*m", T=tension, d=d,
+                 a=beta * depth),
+            step("Design moment", "φ × Mn", factor * nominal, "N*m", φ=factor, Mn=nominal,
+                 meaning="The code lowers the strength to allow for uncertainty.")],
+        provenance=SOLVED)
 
 
 class BearingInput(ToolInput):
@@ -272,7 +301,20 @@ def calculate_bearing_capacity(data: BearingInput, ctx: ToolContext) -> ToolOutp
         warnings=["Settlement often governs, and it is not checked.",
                   "Soil values must come from a site investigation. Have a geotechnical engineer "
                   "review the result."],
-        checks=[agree("nc_and_nq_are_consistent", nc * tan + 1, nq)], provenance=SOLVED)
+        checks=[agree("nc_and_nq_are_consistent", nc * tan + 1, nq)],
+        working=[
+            step("Pressure of the soil beside the footing", "γ × D", over, "Pa",
+                 γ=data.unit_weight, D=data.depth),
+            step("From cohesion", "c × Nc × sc", parts[0], "Pa", c=data.cohesion, Nc=nc,
+                 sc=1 + ratio * nq / nc),
+            step("From depth", "q × Nq × sq", parts[1], "Pa", q=over, Nq=nq, sq=1 + ratio * tan),
+            step("From width", "0.5 × γ × B × Nγ × sγ", parts[2], "Pa", γ=data.unit_weight,
+                 B=data.width, Nγ=ng, sγ=1 - 0.4 * ratio),
+            step("Ultimate pressure", "qc + qd + qb", ultimate, "Pa", qc=parts[0], qd=parts[1],
+                 qb=parts[2]),
+            step("Allowable pressure", "qu / FS", ultimate / data.safety_factor, "Pa", qu=ultimate,
+                 FS=data.safety_factor)],
+        provenance=SOLVED)
 
 
 class ChannelInput(ToolInput):
@@ -341,4 +383,16 @@ def calculate_open_channel(data: ChannelInput, ctx: ToolContext) -> ToolOutput:
            if 0.8 < froude < 1.2 else []),
         checks=[agree("manning_equation", speed, (area / wet) ** (2 / 3)
                       * math.sqrt(data.bed_slope) / data.roughness)],
+        working=[
+            step("Area of the water", "(b + z × y) × y", area, "m^2", b=data.bottom_width,
+                 z=data.side_slope, y=y, meaning="" if data.depth is not None else
+                 "The depth was found by trying values until the flow matched."),
+            step("Wetted edge", "b + 2 × y × sqrt(1 + z^2)", wet, "m", b=data.bottom_width, y=y,
+                 z=data.side_slope),
+            step("Hydraulic radius", "A / P", area / wet, "m", A=area, P=wet),
+            step("Speed from Manning", "R^(2/3) × sqrt(S) / n", speed, "m/s", R=area / wet,
+                 S=data.bed_slope, n=data.roughness),
+            step("Flow", "V × A", q, "m^3/s", V=speed, A=area),
+            step("Froude number", "V / sqrt(9.80665 × A / T)", froude, "", V=speed, A=area, T=top,
+                 meaning="Below 1 the water is calm. Above 1 it rushes.")],
         provenance=SOLVED)

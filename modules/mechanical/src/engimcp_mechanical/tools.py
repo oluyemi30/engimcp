@@ -18,6 +18,7 @@ from engimcp_sdk import (
     ToolOutput,
     ToolSpec,
     agree,
+    step,
 )
 from pydantic import BaseModel, Field, model_validator
 
@@ -56,6 +57,21 @@ def calculate_stress_state(data: StressInput, ctx: ToolContext) -> ToolOutput:
     mises = math.sqrt(((high - mid) ** 2 + (mid - low) ** 2 + (high - low) ** 2) / 2)
     shear, fy = (high - low) / 2, data.yield_strength
     size = max(abs(v) for v in (x, y, z, xy, yz, zx))
+    working = []
+    if yz == zx == z == 0:  # plane stress, which Mohr's circle covers
+        centre, radius = (x + y) / 2, math.hypot((x - y) / 2, xy)
+        working = [
+            step("Centre of Mohr's circle", "(σx + σy) / 2", centre, "Pa", σx=x, σy=y),
+            step("Radius of Mohr's circle", "sqrt(((σx - σy) / 2)^2 + τ^2)", radius, "Pa", σx=x,
+                 σy=y, τ=xy),
+            step("Largest stress in the plane", "C + R", centre + radius, "Pa", C=centre, R=radius),
+            step("Smallest stress in the plane", "C - R", centre - radius, "Pa", C=centre,
+                 R=radius)]
+    working.append(step(
+        "Von Mises stress", "sqrt(((σ1 - σ2)^2 + (σ2 - σ3)^2 + (σ1 - σ3)^2) / 2)", mises, "Pa",
+        σ1=high, σ2=mid, σ3=low, meaning="One number to compare with the yield strength."))
+    if fy and mises > 1e-9 * size:
+        working.append(step("Safety factor", "Sy / σv", fy / mises, "", Sy=fy, σv=mises))
     return ToolOutput(
         result=StressResult(
             von_mises_stress=mises, principal_1=high, principal_2=mid, principal_3=low,
@@ -71,6 +87,7 @@ def calculate_stress_state(data: StressInput, ctx: ToolContext) -> ToolOutput:
                 agree("von_mises_from_components", mises, math.sqrt(
                     ((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2) / 2
                     + 3 * (xy**2 + yz**2 + zx**2)), scale=size)],
+        working=working,
         provenance=CALCULATED)
 
 
@@ -123,7 +140,21 @@ def calculate_shaft(data: ShaftInput, ctx: ToolContext) -> ToolOutput:
                   "Keyways, shoulders and critical speed are not included unless you give stress "
                   "concentration factors."],
         checks=[agree("stress_from_the_combined_load", mises,
-                      load * d / (2 * polar))], provenance=CALCULATED)
+                      load * d / (2 * polar))],
+        working=[
+            *([step("Diameter that gives the safety factor",
+                    "(16 × n × sqrt(4 × M^2 + 3 × T^2) / (π × Sy))^(1/3)", d, "m",
+                    n=data.safety_factor, M=bend, T=turn, Sy=data.yield_strength)]
+              if sized else []),
+            step("Polar second moment", "π × (D^4 - d^4) / 32", polar, "m^4", D=d,
+                 d=data.inner_diameter),
+            step("Bending stress at the surface", "M × D / J", sigma, "Pa", M=bend, D=d, J=polar),
+            step("Shear stress at the surface", "T × D / (2 × J)", tau, "Pa", T=turn, D=d, J=polar),
+            step("Combined stress", "sqrt(σ^2 + 3 × τ^2)", mises, "Pa", σ=sigma, τ=tau),
+            step("Safety factor", "Sy / σv", data.yield_strength / mises, "",
+                 Sy=data.yield_strength, σv=mises,
+                 meaning="How many times the load could grow before the shaft yields.")],
+        provenance=CALCULATED)
 
 
 class FatigueInput(ToolInput):
@@ -170,6 +201,15 @@ def calculate_fatigue(data: FatigueInput, ctx: ToolContext) -> ToolOutput:
         checks=[Check(name="soderberg_is_not_above_goodman", passed=soderberg <= goodman),
                 agree("amplitude_and_mean", mean + swing, data.maximum_stress,
                       scale=abs(mean) + swing)],
+        working=[
+            step("Amplitude", "(σmax - σmin) / 2", swing, "Pa", σmax=data.maximum_stress,
+                 σmin=data.minimum_stress, meaning="The swing is what drives a fatigue crack."),
+            step("Mean stress", "(σmax + σmin) / 2", mean, "Pa", σmax=data.maximum_stress,
+                 σmin=data.minimum_stress),
+            step("Goodman safety factor", "1 / (σa / Se + σm / Su)", goodman, "", σa=swing,
+                 Se=data.endurance_limit, σm=pull, Su=data.ultimate_strength),
+            step("Safety factor against yielding", "Sy / σ", first, "", Sy=data.yield_strength,
+                 σ=max(abs(data.maximum_stress), abs(data.minimum_stress)))],
         provenance=CALCULATED)
 
 
@@ -214,6 +254,16 @@ def calculate_helical_spring(data: SpringInput, ctx: ToolContext) -> ToolOutput:
         warnings=warnings,
         checks=[agree("deflection_from_wire_twist", move, data.force * big / 2 * wire * big / 2
                       / (data.shear_modulus * math.pi * d**4 / 32))],
+        working=[
+            step("Spring rate", "G × d^4 / (8 × D^3 × N)", rate, "N/m", G=data.shear_modulus, d=d,
+                 D=big, N=data.active_coils,
+                 meaning="Double the wire and the spring is 16 times stiffer."),
+            step("Deflection", "F / k", move, "m", F=data.force, k=rate),
+            step("Spring index", "D / d", index, "", D=big, d=d),
+            step("Wahl factor", "(4 × C - 1) / (4 × C - 4) + 0.615 / C", wahl, "", C=index,
+                 meaning="The inside of the coil is stressed more than the outside."),
+            step("Shear stress", "Kw × 8 × F × D / (π × d^3)", stress, "Pa", Kw=wahl, F=data.force,
+                 D=big, d=d)],
         provenance=CALCULATED)
 
 
@@ -271,6 +321,16 @@ def calculate_gear_pair(data: GearInput, ctx: ToolContext) -> ToolOutput:
         warnings=warnings,
         checks=[agree("power_from_force_and_velocity", push * turning * d1 / 2, data.power),
                 agree("output_power", out * turning / ratio, data.power * data.efficiency)],
+        working=[
+            step("Ratio", "z2 / z1", ratio, "", z1=z1, z2=z2),
+            step("Output speed", "n / i", data.pinion_speed / ratio, "rpm", n=data.pinion_speed,
+                 i=ratio),
+            step("Pinion torque", "P / (2 × π × n / 60)", torque, "N*m", P=data.power,
+                 n=data.pinion_speed),
+            step("Output torque", "T × i × η", out, "N*m", T=torque, i=ratio, η=data.efficiency,
+                 meaning="Slower, but stronger."),
+            step("Pitch diameter of the pinion", "m × z", d1, "m", m=m, z=z1),
+            step("Force between the teeth", "2 × T / d", push, "N", T=torque, d=d1)],
         provenance=CALCULATED)
 
 
@@ -319,7 +379,16 @@ def calculate_bolt(data: BoltInput, ctx: ToolContext) -> ToolOutput:
                      "the whole external load, which is conservative"],
         warnings=warnings,
         checks=[agree("bolt_stress_from_preload", preload / area,
-                      strength * data.preload_fraction)], provenance=CALCULATED)
+                      strength * data.preload_fraction)],
+        working=[
+            step("Tensile stress area", "π / 4 × ((d - 0.9382 × p) / 1000)^2", area, "m^2", d=d,
+                 p=PITCH[d], meaning="d and the pitch p are in millimetres."),
+            step("Proof load", "A × Sp", proof, "N", A=area, Sp=strength),
+            step("Preload", "f × Fp", preload, "N", f=data.preload_fraction, Fp=proof),
+            step("Tightening torque", "K × F × d", data.nut_factor * preload * d / 1000, "N*m",
+                 K=data.nut_factor, F=preload, d=d / 1000,
+                 meaning="Most of the torque only fights friction.")],
+        provenance=CALCULATED)
 
 
 class VesselInput(ToolInput):
@@ -358,6 +427,15 @@ def calculate_pressure_vessel(data: VesselInput, ctx: ToolContext) -> ToolOutput
                   "Weld efficiency, corrosion allowance and end caps are not included."],
         checks=[agree("force_balance_along_the_axis", axial * math.pi * gap, p * math.pi * ri**2),
                 agree("hoop_and_radial_sum", hoop + radial, 2 * axial, scale=hoop)],
+        working=[
+            step("Hoop stress inside", "p × (ro^2 + ri^2) / (ro^2 - ri^2)", hoop, "Pa", p=p, ro=ro,
+                 ri=ri, meaning="It tries to split the cylinder along its length."),
+            step("Axial stress", "p × ri^2 / (ro^2 - ri^2)", axial, "Pa", p=p, ro=ro, ri=ri),
+            step("Von Mises stress", "sqrt(((σh - σa)^2 + (σa - σr)^2 + (σr - σh)^2) / 2)", mises,
+                 "Pa", σh=hoop, σa=axial, σr=radial,
+                 meaning="The radial stress σr is minus the pressure."),
+            step("Safety factor", "Sy / σv", data.yield_strength / mises, "",
+                 Sy=data.yield_strength, σv=mises)],
         provenance=CALCULATED)
 
 
@@ -417,6 +495,16 @@ def analyze_vibration(data: VibrationInput, ctx: ToolContext) -> ToolOutput:
         ratio = w / wn
         checks.append(agree("amplification_from_the_frequency_ratio", gain,
                             1 / math.hypot(1 - ratio**2, 2 * zeta * ratio)))
+    working = [
+        step("Natural frequency", "sqrt(k / m) / (2 × π)", wn / (2 * math.pi), "Hz",
+             k=data.stiffness, m=data.mass, meaning="How often it swings when left alone."),
+        step("Damping ratio", "c / (2 × sqrt(k × m))", zeta, "", c=data.damping, k=data.stiffness,
+             m=data.mass, meaning="Below 1 it swings. At 1 or more it only creeps back.")]
+    if steady is not None and data.force_amplitude and data.force_frequency:
+        working.append(step(
+            "Size of the forced swing", "F / sqrt((k - m × w^2)^2 + (c × w)^2)", steady, "m",
+            F=data.force_amplitude, k=data.stiffness, m=data.mass, c=data.damping,
+            w=2 * math.pi * data.force_frequency, meaning="w is 2 × π × the force frequency."))
     return ToolOutput(
         result=VibrationResult(
             natural_frequency=wn / (2 * math.pi), damping_ratio=zeta,
@@ -428,7 +516,9 @@ def analyze_vibration(data: VibrationInput, ctx: ToolContext) -> ToolOutput:
         method="One mass, spring and damper: m x'' + c x' + k x = F cos(w t)",
         assumptions=["One direction of motion, a linear spring and viscous damping",
                      "The plot shows free vibration after release from the initial displacement"],
-        warnings=warnings, checks=checks, provenance=CALCULATED)
+        warnings=warnings, checks=checks,
+        working=working,
+        provenance=CALCULATED)
 
 
 TOOLS = (

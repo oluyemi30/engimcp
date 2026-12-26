@@ -3,6 +3,8 @@ import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { EXAMPLES } from "../src/lib/examples";
+import { FIELDS } from "../src/lib/fields";
+import { LESSONS } from "../src/lib/lessons";
 
 const token = () => readFileSync(join(process.env.ENGIMCP_HOME ?? "", "api_token"), "utf8").trim();
 
@@ -276,7 +278,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -286,3 +288,129 @@ for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflow
     });
   }
 }
+
+const digits = (text: string | null) => Number(text?.match(/-?[\d.]+(e[+-]?\d+)?/)?.[0]);
+
+test("a half adder is switched, rewired and simplified", async ({ page }) => {
+  await page.goto("/logic");
+  const table = page.getByRole("region", { name: "Truth table" });
+  await expect(table.locator("[aria-current]")).toHaveText("0000");
+  await page.getByRole("button", { name: "Switch A, off" }).click();
+  await expect(page.getByRole("button", { name: "Light SUM, on" })).toBeVisible();
+  await page.getByRole("button", { name: "Switch B, off" }).press("Enter");
+  await expect(table.locator("[aria-current]")).toHaveText("1101");
+  await page.getByRole("button", { name: "Simplify" }).click();
+  await expect(page.getByText("A·B' + A'·B", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("A ⊕ B", { exact: true })).toBeVisible();
+
+  // Build a NOT gate from nothing, with the keyboard for one wire and a drag for the other.
+  await page.getByRole("button", { name: "Clear the board" }).click();
+  for (const part of ["Add a switch", "Add a NOT gate", "Add a light"]) await page.getByRole("button", { name: part, exact: true }).click();
+  await page.getByRole("button", { name: "Output of A" }).press("Enter");
+  await page.getByRole("button", { name: "Input of G1, free" }).press("Enter");
+  const from = (await page.getByRole("button", { name: "Output of G1" }).boundingBox())!, to = (await page.getByRole("button", { name: "Input of L1, free" }).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Light L1, on" })).toBeVisible();
+  const gate = page.getByRole("button", { name: "NOT gate G1, on" }), before = (await gate.boundingBox())!;
+  await page.mouse.move(before.x + 20, before.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 80, before.y + 70, { steps: 5 });
+  await page.mouse.up();
+  expect((await gate.boundingBox())!.x).toBeGreaterThan(before.x + 30);
+  await page.getByRole("link", { name: "Dashboard" }).click(); // the board is still there on return
+  await page.getByRole("link", { name: "Logic gates", exact: true }).first().click();
+  await expect(page.getByRole("button", { name: "Light L1, on" })).toBeVisible();
+  await page.getByRole("button", { name: "Input of L1, connected to G1" }).press("Enter");
+  await expect(page.getByText("Connect a light to see the table", { exact: false })).toBeVisible();
+});
+
+test("the board and the tool give the same truth table", async ({ page, request }) => {
+  await page.goto("/logic");
+  for (const name of ["One gate", "Half adder", "Full adder", "Selector"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("button", { name: "Simplify" }).click();
+    await expect(page.getByText("Checked against every row", { exact: false })).toBeVisible();
+    const headers = { Authorization: `Bearer ${token()}` };
+    const [latest] = await (await request.get(`${api}/executions?limit=1`, { headers })).json();
+    const { result } = (await (await request.get(`${api}/executions/${latest.id}`, { headers })).json()).result;
+    const names = result.outputs.map((o: { name: string }) => o.name), rows = await page.getByRole("region", { name: "Truth table" }).locator("tbody tr").allTextContents();
+    expect(await page.getByRole("region", { name: "Truth table" }).locator("th").allTextContents()).toEqual([...result.inputs, ...names]);
+    expect(rows).toEqual(result.truth_table.map((r: { inputs: number[]; outputs: number[] }) => [...r.inputs, ...r.outputs].join("")));
+  }
+});
+
+test("a beam is drawn, dragged and solved", async ({ page }) => {
+  await page.goto("/beam");
+  await page.getByRole("button", { name: "Solve the beam" }).click();
+  await expect(page.getByRole("img", { name: /Bending moment from 0 to 6 m/ })).toBeVisible();
+  // 10 kN at 2 m and 4 kN/m from 3 to 6 m: 9.6667 kN and 12.333 kN by hand.
+  await expect(page.getByRole("group", { name: "Beam drawing" }).getByText("9.6667 kN")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Beam drawing" }).getByText("12.333 kN")).toBeVisible();
+  const load = page.getByRole("button", { name: "Point load at 2 m, 10 kN" }), box = (await load.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + 60, { steps: 6 });
+  await page.mouse.up();
+  await expect(load).toHaveCount(0);
+  await expect(page.getByText("The beam changed.", { exact: false })).toBeVisible();
+  await page.getByLabel("Position in metres").fill("3");
+  await page.getByLabel("Size in kN").fill("-5");
+  await expect(page.getByRole("button", { name: "Point load at 3 m, -5 kN" })).toBeVisible();
+  await page.getByLabel("Length in metres").fill("12");
+  await page.getByLabel("Length in metres").press("Enter");
+  await expect(page.getByRole("button", { name: "Point load at 6 m, -5 kN" })).toBeVisible();
+  await page.getByRole("button", { name: "Roller support at 12 m" }).press("Delete");
+  await page.getByRole("button", { name: "Solve the beam" }).click();
+  await expect(page.getByText("The beam can rotate freely", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Add fixed support" }).click();
+  await page.getByRole("button", { name: "Solve the beam" }).click();
+  await page.getByRole("button", { name: "Show the working" }).click();
+  await expect(page.getByText("There are more supports than", { exact: false })).toBeVisible();
+});
+
+test("every lesson gives the same numbers as its tool", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const headers = { Authorization: `Bearer ${token()}` };
+  for (const lesson of LESSONS) {
+    await page.goto(`/learn/${lesson.id}`);
+    await page.getByRole("button", { name: "Work it out" }).click();
+    await expect(page.getByRole("article", { name: "Result" }), lesson.id).toBeVisible();
+    for (const at of ["min", "max", "start"] as const) {
+      const values = Object.fromEntries(lesson.sliders.map((s) => [s.key, s[at]]));
+      const out = await (await request.post(`${api}/tools/${lesson.tool}/execute`, { headers, data: { arguments: lesson.args(values) } })).json();
+      expect(out.status, `${lesson.id} ${JSON.stringify(out.error)}`).toBe("success");
+      for (const o of lesson.outputs.filter((x) => x.field)) {
+        const tool = o.field!.split(".").reduce((v, k) => v[k], out.result);
+        expect(Math.abs(o.of(values) - tool), `${lesson.id} ${o.label} at ${at}`).toBeLessThanOrEqual(1e-9 * Math.abs(tool) + 1e-12);
+      }
+    }
+  }
+});
+
+test("a lesson moves, asks and explains", async ({ page }) => {
+  await page.goto("/learn/beam");
+  const moment = page.locator(".readout").first(), before = digits(await moment.textContent());
+  await page.getByLabel("Length").fill("12");
+  expect(digits(await moment.textContent())).toBe(before * 4);
+  await page.getByRole("button", { name: "3 times" }).click();
+  await expect(page.getByText("Not this one.")).toBeVisible();
+  await page.getByRole("button", { name: "9 times" }).click();
+  await expect(page.getByText("3 × 3 is 9", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Work it out" }).click();
+  await expect(page.getByText("The beam does not spin", { exact: false })).toBeVisible();
+});
+
+test("each kind of work has its own start", async ({ page, request }) => {
+  const tools = (await (await request.get(`${api}/tools`, { headers: { Authorization: `Bearer ${token()}` } })).json()).map((t: { name: string }) => t.name);
+  for (const field of FIELDS) {
+    expect(field.tools.filter((t) => !tools.includes(t) && !/firmware|devices/.test(t)), field.id).toEqual([]);
+    expect(field.lessons.filter((l) => !LESSONS.some((x) => x.id === l)), field.id).toEqual([]);
+  }
+  await page.goto("/");
+  await page.getByRole("link", { name: "Chemical, fluids and heat" }).click();
+  await page.getByRole("link", { name: /Why the last few percent/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Why the last few percent");
+});

@@ -3,6 +3,7 @@ import { ExecutionTable } from "@/components/execution-table";
 import { Glyph } from "@/components/glyph";
 import { Workbench } from "@/components/workbench";
 import { get } from "@/lib/api";
+import { FIELDS } from "@/lib/fields";
 import { WORKFLOW_GLYPH } from "@/lib/format";
 import type { Execution, Module, PlatformStatus, Project, WorkflowInfo } from "@/lib/types";
 
@@ -18,6 +19,12 @@ export default async function Dashboard() {
   return (
     <div className="space-y-6">
       <Workbench tools={start.map(({ name, title }) => ({ name, title }))}><Link href="/tools">See all {ready.length} tools</Link></Workbench>
+      <section className="space-y-3">
+        <h2>What do you do?</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {FIELDS.map((f) => <li key={f.id}><Link href={`/fields/${f.id}`} className="tile"><Glyph tool={f.glyph} /><span className="font-medium">{f.name}</span></Link></li>)}
+        </ul>
+      </section>
       <section className="space-y-3">
         <h2>Do the whole job at once</h2>
         <ul className="grid gap-3 xl:grid-cols-3">

@@ -68,6 +68,7 @@
     "calculate_pipe_flow",
     "calculate_pressure_vessel",
     "calculate_rc_circuit",
+    "analyze_logic",
     "calculate_reactor",
     "calculate_resistor_network",
     "calculate_resistor_value",

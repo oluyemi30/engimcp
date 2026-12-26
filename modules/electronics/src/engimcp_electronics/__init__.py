@@ -20,6 +20,7 @@ from engimcp_sdk import (
 
 from . import circuits as c
 from . import formulas as f
+from . import logic
 
 CONVENTIONS = """# EngiMCP electronics conventions
 
@@ -74,6 +75,11 @@ TOOLS = (
              permissions=frozenset({Permission.COMPUTE, Permission.ENGINE_RUN}),
              timeout_seconds=30,
              limitations=("Needs ngspice installed.", "Returns at most about 400 samples.")),
+    ToolSpec("analyze_logic", "Logic gates and truth tables",
+             "Truth table and simplified form of a Boolean expression or a circuit of logic gates.",
+             logic.LogicInput, logic.LogicResult, logic.analyze_logic,
+             limitations=("Combinational logic only: no flip-flops, clocks or gate delays.",
+                          "At most 8 inputs.")),
 )
 
 
@@ -81,8 +87,8 @@ class ElectronicsModule(EngineeringModule):
     manifest = ModuleManifest(
         id="engimcp.electronics",
         name="Electronics",
-        description="Ohm's law, power, dividers, LED resistors, RC circuits, DC circuit analysis "
-                    "and ngspice simulation.",
+        description="Ohm's law, power, dividers, LED resistors, RC circuits, DC circuit analysis, "
+                    "ngspice simulation and logic gates.",
         version="0.3.0",
         discipline=Discipline.ELECTRONICS,
         permissions=(Permission.COMPUTE, Permission.ENGINE_RUN),
@@ -91,7 +97,8 @@ class ElectronicsModule(EngineeringModule):
             install_url="https://ngspice.sourceforge.io/download.html"),),
         validation="Calculations check Kirchhoff's laws or an equivalent formula. The ngspice "
                    "tests compare simulations with closed-form results.",
-        test_suites=("tests/unit/test_electronics.py", "tests/integration/test_ngspice.py"),
+        test_suites=("tests/unit/test_electronics.py", "tests/unit/test_logic.py",
+                     "tests/integration/test_ngspice.py"),
         limitations=("Ideal components: no tolerance, parasitics or thermal effects.",),
     )
 

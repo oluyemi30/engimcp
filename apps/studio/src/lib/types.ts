@@ -2,6 +2,9 @@ import type { Listing } from "./hub";
 
 export type Origin = "calculated" | "generated" | "simulated" | "measured" | "inspected";
 
+/** One line of working. Results from before 0.4 have none. */
+export interface Step { title: string; formula: string; numbers: string; value: number | null; unit: string; meaning: string }
+
 export interface ToolResult {
   status: "success" | "error" | "approval_required";
   tool: string;
@@ -11,6 +14,7 @@ export interface ToolResult {
   method: string;
   assumptions: string[];
   warnings: string[];
+  working?: Step[];
   validation: { checks: { name: string; passed: boolean; detail: string }[]; physically_verified: false };
   provenance: { origin: Origin; engine: string; version: string } | null;
   error: { code: string; message: string; details: { field: string; message: string }[] } | null;

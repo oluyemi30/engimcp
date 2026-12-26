@@ -8,4 +8,4 @@ It stores nothing and needs no secrets. `PORT` is set by the host. Long simulati
 and anything that needs a disk do not belong there.
 
 Check a deployment with an MCP client, or in Studio: add the EngiMCP hosted server from the MCP Hub,
-then choose Test connection. It should answer with 40 tools.
+then choose Test connection. It should answer with 41 tools.

@@ -40,3 +40,9 @@ it("shows memory use, a log and a missing line number of a build", () => {
   expect(screen.queryByText("null")).toBeNull();
   expect(screen.getByLabelText("Log end").tagName).toBe("PRE");
 });
+
+it("shows the working when asked, and copes with older results", () => {
+  render(<ResultSheet data={{ ...base, working: [{ title: "Resistance", formula: "V / I", numbers: "5 / 0.01", value: 500, unit: "ohm", meaning: "" }] }} />);
+  expect(screen.getByRole("button", { name: "Show the working" }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByText("5 / 0.01")).toBeTruthy();
+});
