@@ -178,8 +178,8 @@ class LogicResult(BaseModel):
     outputs: list[LogicOutput]
     inputs: list[str]
     truth_table: list[LogicRow]
-    gate_levels: int | None = Field(description="Most gates in a row, without buffers, between an input and an "
-                                                "output")
+    gate_levels: int | None = Field(description="Most gates in a row between an "
+                                                "input and an output. Buffers do not count")
 
 
 def _circuit(gates: list[Gate], wanted: list[str] | None,

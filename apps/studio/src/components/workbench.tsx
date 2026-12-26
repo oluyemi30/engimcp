@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { View, World } from "@/world";
+import { AskForm } from "./ask-form";
 import { Glyph } from "./glyph";
 
 /** The machine on the board that shows each kind of work. Algebra has none, so the board turns back into its drawing. */
@@ -67,7 +68,7 @@ export function Workbench({ tools, children }: { tools: { name: string; title: s
   return (
     <section className="bench" aria-labelledby="ask">
       <div ref={stage} aria-hidden="true" className={`bench-stage ${shown}`} />
-      <div className="relative z-[2] flex min-h-[21rem] flex-col p-5 sm:min-h-[27rem] sm:p-8"><h1 id="ask" className="max-w-[9ch] sm:text-6xl">What are you working out?</h1></div>
+      <div className="relative z-[2] flex min-h-[21rem] flex-col p-5 sm:min-h-[27rem] sm:p-8"><h1 id="ask" className="max-w-[9ch] sm:text-6xl">What are you working out?</h1><div className="mt-auto"><AskForm big /></div></div>
       <ul className="relative grid gap-px border-t border-line bg-line sm:grid-cols-2 xl:grid-cols-3" onPointerLeave={() => visit.current("all")} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) visit.current("all"); }}>
         {tools.map((t) => (
           <li key={t.name}>

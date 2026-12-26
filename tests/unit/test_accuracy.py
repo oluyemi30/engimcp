@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from engimcp_core.platform import Platform
 
 SCRIPT = Path(__file__).parents[2] / "scripts/accuracy.py"
 
@@ -19,3 +20,11 @@ async def test_the_accuracy_page_is_true_and_up_to_date() -> None:
     for old, new in zip(shown, now, strict=True):
         assert old["engimcp"] == pytest.approx(new["engimcp"], rel=1e-6, abs=1e-12), old["title"]
         assert {**old, "engimcp": 0} == {**new, "engimcp": 0}
+
+
+def test_the_ask_box_is_tested_against_the_real_tools(platform: Platform) -> None:
+    """Refresh the file with scripts/tools_fixture.py."""
+    shown = json.loads((SCRIPT.parents[1] / "apps/studio/src/lib/tools.fixture.json").read_text())
+    real = json.loads(json.dumps(platform.ready_tools(), default=str))
+    assert shown == [{k: t[k] for k in ("name", "title", "description", "input_schema")}
+                     for t in real]

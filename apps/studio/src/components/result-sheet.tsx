@@ -8,10 +8,10 @@ const isNumber = (v: unknown): v is number => typeof v === "number";
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function traces(result: Record<string, unknown>): { axis: string; time: number[]; traces: Trace[] } | null {
-  const time = result.time ?? result.position, list = result.signals ?? result.nets;
+  const time = result.time ?? result.position ?? result.axis, list = result.signals ?? result.nets;
   if (!Array.isArray(time) || time.length < 2 || !Array.isArray(list)) return null;
   return {
-    axis: result.time ? "s" : "m",
+    axis: result.time ? "s" : result.position ? "m" : "",
     time: time as number[],
     traces: (list as Record<string, unknown>[]).map((s) => ({
       name: String(s.name ?? s.net_id), unit: String(s.unit ?? "V"), samples: s.samples as number[],
@@ -93,7 +93,7 @@ export function ResultSheet({ data, date, working }: { data: ToolResult; date?: 
   }
   const result = data.result ?? {};
   const plot = traces(result);
-  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "signals", "nets"].includes(k)));
+  const rows = Object.entries(result).filter(([k]) => !(plot && ["time", "position", "axis", "signals", "nets"].includes(k)));
   const failed = data.validation.checks.filter((c) => !c.passed).length;
   return (
     <article aria-label="Result" className="rounded-panel border border-edge bg-paper">

@@ -1,12 +1,12 @@
 /** Each lesson moves with a slider here, and ends on the real tool. lessons.test.ts and the browser tests hold the two together. */
 type Values = Record<string, number>;
 export interface Slider { key: string; label: string; unit: string; min: number; max: number; step: number; start: number }
-export interface Output { label: string; unit: string; of: (v: Values) => number; /** Where the tool gives the same number, such as "outputs.0". */ field?: string }
+export interface Output { label: string; unit: string; of: (v: Values) => number; /** Where the tool gives the same number, such as "outputs.0". */ field?: string; /** How to work it out, for a hint and the marking scheme. */ rule: string }
 export interface Question { ask: string; options: string[]; right: number; why: string }
 export interface Lesson {
   id: string; title: string; field: string; idea: string[]; sliders: Slider[]; outputs: Output[];
   /** The curve shows this output as this slider moves. */
-  curve?: { along: string; output: number }; notice: string; tool: string; args: (v: Values) => Record<string, unknown>; board?: [string, string]; questions: Question[];
+  curve?: { along: string; output: number }; notice: string; tool?: string; args?: (v: Values) => Record<string, unknown>; board?: [string, string]; questions: Question[];
 }
 const s = (key: string, label: string, unit: string, min: number, max: number, step: number, start: number): Slider => ({ key, label, unit, min, max, step, start });
 const n = (v: Values, k: string) => v[k] ?? 0;
@@ -15,7 +15,7 @@ export const LESSONS: Lesson[] = [
   { id: "beam", field: "Civil", title: "Why long beams need to be deep",
     idea: ["A floor pushes down along a beam, and the two supports push back up. In between, the beam bends. Its bottom is stretched and its top is squeezed.", "The bending moment says how hard the beam is being bent. For an even load it is largest in the middle: M = w L² / 8. The length is squared, so a little more length matters a lot."],
     sliders: [s("L", "Length", "m", 2, 12, 0.5, 6), s("w", "Load on each metre", "kN/m", 1, 20, 1, 4)],
-    outputs: [{ label: "Largest bending moment", unit: "N*m", of: (v) => (n(v, "w") * 1000 * n(v, "L") ** 2) / 8, field: "maximum_sagging_moment" }, { label: "Each support pushes up with", unit: "N", of: (v) => (n(v, "w") * 1000 * n(v, "L")) / 2, field: "reactions.0.force" }],
+    outputs: [{ label: "Largest bending moment", rule: "M = w L² / 8", unit: "N*m", of: (v) => (n(v, "w") * 1000 * n(v, "L") ** 2) / 8, field: "maximum_sagging_moment" }, { label: "Each support pushes up with", rule: "R = w L / 2", unit: "N", of: (v) => (n(v, "w") * 1000 * n(v, "L")) / 2, field: "reactions.0.force" }],
     curve: { along: "L", output: 0 }, notice: "Set the length to 4 m, then to 8 m. The supports carry twice as much, but the bending is four times as large.",
     tool: "analyze_beam", args: (v) => ({ length: n(v, "L"), supports: [{ position: 0, type: "pinned" }, { position: n(v, "L"), type: "roller" }], distributed_loads: [{ start: 0, end: n(v, "L"), start_value: n(v, "w") * 1000 }] }), board: ["/beam", "Draw your own beam"],
     questions: [
@@ -25,7 +25,7 @@ export const LESSONS: Lesson[] = [
   { id: "shaft", field: "Mechanical", title: "Why a slightly thicker shaft is much stronger",
     idea: ["A motor twists its shaft. The twist makes a shear stress, which is zero at the centre and largest at the surface.", "For a solid round shaft the stress at the surface is τ = 16 T / (π d³). The diameter is cubed, so it is the strongest thing you can change."],
     sliders: [s("d", "Diameter", "mm", 10, 80, 1, 30), s("T", "Torque", "N m", 50, 1000, 50, 300)],
-    outputs: [{ label: "Shear stress at the surface", unit: "Pa", of: (v) => (16 * n(v, "T")) / (Math.PI * (n(v, "d") / 1000) ** 3), field: "shear_stress" }],
+    outputs: [{ label: "Shear stress at the surface", rule: "τ = 16 T / (π d³)", unit: "Pa", of: (v) => (16 * n(v, "T")) / (Math.PI * (n(v, "d") / 1000) ** 3), field: "shear_stress" }],
     curve: { along: "d", output: 0 }, notice: "Go from 30 mm to 60 mm. The stress falls to one eighth, because 2 × 2 × 2 is 8.",
     tool: "calculate_shaft", args: (v) => ({ torque: n(v, "T"), diameter: n(v, "d") / 1000, yield_strength: "350 MPa" }),
     questions: [
@@ -34,7 +34,7 @@ export const LESSONS: Lesson[] = [
   { id: "vibration", field: "Mechanical", title: "Why machines shake at one speed",
     idea: ["A mass on a spring likes to swing at its own rate, the natural frequency: f = √(k / m) / 2π. A stiffer spring is faster. A heavier mass is slower.", "If something pushes it at that same rate, each push adds to the last and the swing grows. This is resonance. Damping is what limits it."],
     sliders: [s("f", "Pushes each second", "Hz", 0.5, 8, 0.1, 2), s("c", "Damping", "N s/m", 10, 200, 10, 40)],
-    outputs: [{ label: "Size of the swing", unit: "m", of: (v) => { const w = 2 * Math.PI * n(v, "f"); return 50 / Math.hypot(4000 - 10 * w * w, n(v, "c") * w); }, field: "steady_amplitude" }, { label: "Natural frequency", unit: "Hz", of: () => Math.sqrt(4000 / 10) / (2 * Math.PI), field: "natural_frequency" }],
+    outputs: [{ label: "Size of the swing", rule: "F / √((k − m ω²)² + (c ω)²), with F = 50 N, k = 4000 N/m, m = 10 kg and ω = 2 π f", unit: "m", of: (v) => { const w = 2 * Math.PI * n(v, "f"); return 50 / Math.hypot(4000 - 10 * w * w, n(v, "c") * w); }, field: "steady_amplitude" }, { label: "Natural frequency", rule: "f = √(k / m) / 2π, with k = 4000 N/m and m = 10 kg", unit: "Hz", of: () => Math.sqrt(4000 / 10) / (2 * Math.PI), field: "natural_frequency" }],
     curve: { along: "f", output: 0 }, notice: "This is 10 kg on a 4000 N/m spring, pushed with 50 N. Move the pushes past 3.2 Hz to see the peak, then add damping to flatten it.",
     tool: "analyze_vibration", args: (v) => ({ mass: 10, stiffness: 4000, damping: n(v, "c"), force_amplitude: 50, force_frequency: n(v, "f") }),
     questions: [
@@ -43,16 +43,25 @@ export const LESSONS: Lesson[] = [
   { id: "led", field: "Electrical", title: "Why an LED needs a resistor",
     idea: ["An LED keeps almost the same voltage across it, whatever the current. Connected straight to a battery, nothing limits the current, and it burns out.", "A resistor in line takes the voltage that is left. Ohm's law gives its value: R = (supply − LED voltage) / current."],
     sliders: [s("V", "Supply", "V", 3, 24, 0.5, 12), s("I", "Current you want", "mA", 2, 30, 1, 20)],
-    outputs: [{ label: "Resistor you need", unit: "ohm", of: (v) => (n(v, "V") - 2) / (n(v, "I") / 1000), field: "resistance" }, { label: "Heat in the resistor", unit: "W", of: (v) => (n(v, "V") - 2) * (n(v, "I") / 1000), field: "resistor_power" }],
+    outputs: [{ label: "Resistor you need", rule: "R = (V − 2) / I, for a 2 V LED", unit: "ohm", of: (v) => (n(v, "V") - 2) / (n(v, "I") / 1000), field: "resistance" }, { label: "Heat in the resistor", rule: "P = (V − 2) × I, for a 2 V LED", unit: "W", of: (v) => (n(v, "V") - 2) * (n(v, "I") / 1000), field: "resistor_power" }],
     curve: { along: "I", output: 0 }, notice: "This is a red LED that keeps 2 V. Raise the supply and see the heat grow: the extra voltage is all lost in the resistor.",
     tool: "calculate_resistor_value", args: (v) => ({ supply_voltage: n(v, "V"), led_forward_voltage: 2, led_current: n(v, "I") / 1000 }),
     questions: [
       { ask: "A 5 V supply feeds a 2 V LED at 10 mA. Which resistor is right?", options: ["500 Ω", "300 Ω", "200 Ω"], right: 1, why: "(5 − 2) / 0.01 = 300 Ω." },
       { ask: "The shop has no exact match. Should you take the next value up or down?", options: ["Up", "Down"], right: 0, why: "More resistance means less current, so the LED stays safe." }] },
+  { id: "transistor", field: "Electronics", title: "How a transistor works as a switch",
+    idea: ["A transistor has three legs: base, collector and emitter. A small current into the base lets a much larger current flow from collector to emitter. The ratio is the gain, about 100 here.", "The base needs about 0.7 V before anything happens. Push in more base current and the collector current grows, until the lamp takes all the supply voltage. Then the transistor is fully on, or saturated, and more base current changes nothing."],
+    sliders: [s("V", "Input voltage", "V", 0, 5, 0.1, 1.5), s("R", "Base resistor", "kΩ", 1, 50, 1, 10)],
+    outputs: [{ label: "Current through the lamp", unit: "A", rule: "the smaller of 100 × Ib and (12 − 0.2) / 240", of: (v) => Math.min(100 * Math.max(0, (n(v, "V") - 0.7) / (n(v, "R") * 1000)), 11.8 / 240) }, { label: "Current into the base", unit: "A", rule: "Ib = (V − 0.7) / R, or 0 below 0.7 V", of: (v) => Math.max(0, (n(v, "V") - 0.7) / (n(v, "R") * 1000)) }],
+    curve: { along: "V", output: 0 }, notice: "The lamp is 240 Ω on 12 V. Raise the input from zero: nothing until 0.7 V, then a slope, then flat. On the flat part it is a switch, and on the slope it is an amplifier.",
+    questions: [
+      { ask: "What does a transistor do as a switch?", options: ["A small current controls a large one", "It stores charge", "It turns AC into DC"], right: 0, why: "A microcontroller pin gives a few milliamperes, and the transistor lets a motor or lamp have far more." },
+      { ask: "The input is 0.4 V. What flows through the lamp?", options: ["Almost nothing", "Half the current", "The full current"], right: 0, why: "Below about 0.7 V the base does not conduct, so the transistor is off." },
+      { ask: "The gain is 100 and the base gets 0.2 mA, on the slope. What is the collector current?", options: ["2 mA", "20 mA", "0.2 mA"], right: 1, why: "100 × 0.2 mA = 20 mA." }] },
   { id: "logic", field: "Digital", title: "How gates decide",
     idea: ["A logic gate has inputs that are 0 or 1, and one output. AND gives 1 when every input is 1. OR gives 1 when at least one is. XOR gives 1 when they differ.", "A computer is built from these. Put XOR and AND side by side and you have a half adder: XOR gives the ones digit, and AND gives the digit to carry."],
     sliders: [s("A", "Input A", "", 0, 1, 1, 1), s("B", "Input B", "", 0, 1, 1, 0)],
-    outputs: [{ label: "A AND B, the carry", unit: "", of: (v) => n(v, "A") & n(v, "B") }, { label: "A OR B", unit: "", of: (v) => n(v, "A") | n(v, "B") }, { label: "A XOR B, the sum", unit: "", of: (v) => n(v, "A") ^ n(v, "B") }],
+    outputs: [{ label: "A AND B, the carry", rule: "1 only when both are 1", unit: "", of: (v) => n(v, "A") & n(v, "B") }, { label: "A OR B", rule: "1 when at least one is 1", unit: "", of: (v) => n(v, "A") | n(v, "B") }, { label: "A XOR B, the sum", rule: "1 when they differ", unit: "", of: (v) => n(v, "A") ^ n(v, "B") }],
     notice: "Set both inputs to 1. The carry is 1 and the sum is 0, which is how 1 + 1 = 2 looks in binary: 10.",
     tool: "analyze_logic", args: () => ({ gates: [{ id: "SUM", type: "XOR", inputs: ["A", "B"] }, { id: "CARRY", type: "AND", inputs: ["A", "B"] }] }), board: ["/logic", "Build it on the board"],
     questions: [
@@ -61,7 +70,7 @@ export const LESSONS: Lesson[] = [
   { id: "pipe", field: "Fluids", title: "What a wider pipe does",
     idea: ["The same water has to get through whatever the pipe is. In a narrow pipe it must go faster: speed is flow divided by area.", "The Reynolds number compares the push of the moving water with its stickiness. Below about 2300 the flow is smooth. Above about 4000 it is full of eddies, and those cost pressure."],
     sliders: [s("D", "Inside diameter", "mm", 20, 200, 5, 50), s("Q", "Flow", "L/s", 0.5, 10, 0.5, 2)],
-    outputs: [{ label: "Speed", unit: "m/s", of: (v) => n(v, "Q") / 1000 / ((Math.PI * (n(v, "D") / 1000) ** 2) / 4), field: "velocity" }, { label: "Reynolds number", unit: "", of: (v) => (998.2 * (n(v, "Q") / 1000 / ((Math.PI * (n(v, "D") / 1000) ** 2) / 4)) * (n(v, "D") / 1000)) / 1.002e-3, field: "reynolds_number" }],
+    outputs: [{ label: "Speed", rule: "v = Q / (π D² / 4)", unit: "m/s", of: (v) => n(v, "Q") / 1000 / ((Math.PI * (n(v, "D") / 1000) ** 2) / 4), field: "velocity" }, { label: "Reynolds number", rule: "Re = ρ v D / μ, with ρ = 998.2 kg/m³ and μ = 1.002 × 10⁻³ Pa s", unit: "", of: (v) => (998.2 * (n(v, "Q") / 1000 / ((Math.PI * (n(v, "D") / 1000) ** 2) / 4)) * (n(v, "D") / 1000)) / 1.002e-3, field: "reynolds_number" }],
     curve: { along: "D", output: 0 }, notice: "Double the diameter and the water moves at a quarter of the speed. Open the real tool to see how much pressure that saves.",
     tool: "calculate_pipe_flow", args: (v) => ({ flow_rate: n(v, "Q") / 1000, diameter: n(v, "D") / 1000, length: 100 }),
     questions: [
@@ -70,7 +79,7 @@ export const LESSONS: Lesson[] = [
   { id: "wall", field: "Heat", title: "How insulation keeps a room warm",
     idea: ["Heat flows from warm to cold. Every layer of a wall resists it, and the resistances add up: R = thickness / conductivity.", "Insulation conducts poorly, so a thin layer resists more than a thick layer of brick. The first few centimetres save the most."],
     sliders: [s("t", "Insulation", "mm", 10, 300, 10, 50), s("o", "Outside", "°C", -20, 15, 1, 0)],
-    outputs: [{ label: "Heat lost through 20 m² of wall", unit: "W", of: (v) => (20 * (20 - n(v, "o"))) / (1 / 8 + 0.1 / 0.77 + n(v, "t") / 1000 / 0.035 + 1 / 25), field: "heat_flow" }],
+    outputs: [{ label: "Heat lost through 20 m² of wall", rule: "Q = A (Ti − To) / (1/8 + 0.1/0.77 + t/0.035 + 1/25), with Ti = 20 °C", unit: "W", of: (v) => (20 * (20 - n(v, "o"))) / (1 / 8 + 0.1 / 0.77 + n(v, "t") / 1000 / 0.035 + 1 / 25), field: "heat_flow" }],
     curve: { along: "t", output: 0 }, notice: "Go from 10 to 60 mm, then from 200 to 250 mm. Both add 50 mm, but the first saves far more.",
     tool: "calculate_wall_heat_loss", args: (v) => ({ inside_temperature: 20, outside_temperature: n(v, "o"), area: 20, layers: [{ name: "Brick", thickness: 0.1, conductivity: 0.77 }, { name: "Insulation", thickness: n(v, "t") / 1000, conductivity: 0.035 }] }),
     questions: [
@@ -79,7 +88,7 @@ export const LESSONS: Lesson[] = [
   { id: "reactor", field: "Chemical", title: "Why the last few percent cost the most",
     idea: ["In a stirred tank the feed is mixed at once with what has already reacted. The whole tank is as weak as its outlet, so the reaction is slow.", "For a first-order reaction the time needed is t = X / (k (1 − X)). As the conversion X nears 1, the bottom of the fraction nears zero and the tank becomes huge."],
     sliders: [s("X", "Conversion", "%", 10, 98, 1, 80), s("k", "Rate constant", "per minute", 0.1, 1, 0.1, 0.3)],
-    outputs: [{ label: "Tank volume for 2 L/s", unit: "m^3", of: (v) => (0.002 * (n(v, "X") / 100)) / ((n(v, "k") / 60) * (1 - n(v, "X") / 100)), field: "volume" }],
+    outputs: [{ label: "Tank volume for 2 L/s", rule: "V = Q X / (k (1 − X)), with k in 1/s", unit: "m^3", of: (v) => (0.002 * (n(v, "X") / 100)) / ((n(v, "k") / 60) * (1 - n(v, "X") / 100)), field: "volume" }],
     curve: { along: "X", output: 0 }, notice: "Go from 80% to 90%, then to 95%. Each step more than doubles the tank.",
     tool: "calculate_reactor", args: (v) => ({ reactor: "stirred_tank", order: 1, rate_constant: n(v, "k") / 60, inlet_concentration: 1000, conversion: n(v, "X") / 100, flow_rate: 0.002 }),
     questions: [
@@ -88,7 +97,7 @@ export const LESSONS: Lesson[] = [
   { id: "arm", field: "Robotics", title: "How a robot knows where its hand is",
     idea: ["A robot measures its joint angles, not its position. Trigonometry does the rest: each link adds its own step across and up.", "x = a cos s + b cos(s + e) and y = a sin s + b sin(s + e). The second link starts from the direction of the first, so the angles add up."],
     sliders: [s("s", "Shoulder", "°", -90, 180, 5, 30), s("e", "Elbow", "°", -150, 150, 5, 45)],
-    outputs: [{ label: "Across", unit: "m", of: (v) => 0.3 * Math.cos(rad(n(v, "s"))) + 0.25 * Math.cos(rad(n(v, "s") + n(v, "e"))), field: "x" }, { label: "Up", unit: "m", of: (v) => 0.3 * Math.sin(rad(n(v, "s"))) + 0.25 * Math.sin(rad(n(v, "s") + n(v, "e"))), field: "y" }],
+    outputs: [{ label: "Across", rule: "x = 0.3 cos s + 0.25 cos(s + e)", unit: "m", of: (v) => 0.3 * Math.cos(rad(n(v, "s"))) + 0.25 * Math.cos(rad(n(v, "s") + n(v, "e"))), field: "x" }, { label: "Up", rule: "y = 0.3 sin s + 0.25 sin(s + e)", unit: "m", of: (v) => 0.3 * Math.sin(rad(n(v, "s"))) + 0.25 * Math.sin(rad(n(v, "s") + n(v, "e"))), field: "y" }],
     curve: { along: "s", output: 1 }, notice: "The links are 300 and 250 mm. Set the elbow to 0 and the arm is straight: its reach is 550 mm at any shoulder angle.",
     tool: "calculate_arm_position", args: (v) => ({ joints: [{ angle: n(v, "s"), length: 0.3 }, { angle: n(v, "e"), length: 0.25 }] }),
     questions: [

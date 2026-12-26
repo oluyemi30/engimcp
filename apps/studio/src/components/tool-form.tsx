@@ -13,11 +13,13 @@ const UNITS: Record<string, string> = { volt: "volts", ampere: "amperes", ohm: "
 /** "newton / metre**2" reads as "newton / metre²". */
 const unitName = (unit: string) => UNITS[unit] ?? unit.replace("delta_degC", "°C").replaceAll("**2", "²").replaceAll("**3", "³").replaceAll("**4", "⁴").replaceAll(" * ", " ");
 
-export function ToolForm({ tool, projects, example, projectId, workflow }: { tool: Tool; projects: Project[]; workflow?: string; example?: Record<string, unknown>; projectId?: string }) {
+const typed = (values: Record<string, unknown>) => Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)]));
+
+export function ToolForm({ tool, projects, example, projectId, workflow, fill }: { tool: Tool; projects: Project[]; workflow?: string; fill?: Record<string, unknown>; example?: Record<string, unknown>; projectId?: string }) {
   const router = useRouter();
   const fields = useMemo(() => fieldsOf(tool.input_schema), [tool]);
   const blank = () => Object.fromEntries(fields.map((f) => [f.name, f.initial]));
-  const [values, setValues] = useState<Record<string, string>>(blank);
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...blank(), ...typed(fill ?? {}) }));
   const [project, setProject] = useState(projectId ?? projects[0]?.id ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
@@ -92,7 +94,7 @@ export function ToolForm({ tool, projects, example, projectId, workflow }: { too
           {example && (
             <button type="button" className="button" disabled={busy} onClick={() => {
               setErrors({});
-              setValues({ ...blank(), ...Object.fromEntries(Object.entries(example).map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)])) });
+              setValues({ ...blank(), ...typed(example) });
             }}>Fill in an example</button>
           )}
         </div>

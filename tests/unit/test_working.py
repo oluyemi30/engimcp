@@ -96,6 +96,27 @@ CASES: list[tuple[str, dict[str, Any], str | None]] = [
       for aim in ({"conversion": 0.8}, {"residence_time": 600})),
     ("calculate_arm_angles", {"first_link": 0.3, "second_link": 0.25, "x": 0.35, "y": 0.2},
      "distance"),
+    ("calculate_solar_system", {"loads": [{"name": "Lamp", "power": 10, "quantity": 6, "hours": 5},
+                                          {"power": 150, "hours": 8}], "sun_hours": 4.5,
+                                "prices": {"panel": 1000, "battery": 2000, "inverter": 3000}},
+     "total_price"),
+    *(("calculate_cable", {"current": 32, "length": 40, "system": s, **more}, "voltage_drop")
+      for s in ("single_phase", "three_phase", "dc")
+      for more in ({}, {"conductor": "aluminium", "size": 25})),
+    *(("calculate_ac_power", {"voltage": 400, "system": s, "target_power_factor": 0.95, **g}, w)
+      for s in ("single_phase", "three_phase")
+      for g, w in (({"current": 20}, "real_power"), ({"power": 9000}, "corrected_current"))),
+    ("calculate_transformer", {"rating": 1e5, "primary_voltage": 11000, "secondary_voltage": 415,
+                               "iron_loss": 300, "copper_loss": 1500, "impedance_percent": 4},
+     "short_circuit_current"),
+    ("calculate_transformer", {"rating": 1000, "primary_voltage": 230, "secondary_voltage": 24,
+                               "system": "single_phase"}, "secondary_current"),
+    ("calculate_concrete_quantities", {"length": 5, "width": 4, "thickness": 0.15,
+                                       "prices": {"cement_bag": 10, "sand": 20, "gravel": 30}},
+     "cost"),
+    ("calculate_block_wall", {"length": 10, "height": 3, "openings_area": 3,
+                              "prices": {"block": 5, "cement_bag": 10, "sand": 20}}, "cost"),
+    ("analyze_data", {"x": [0, 1, 2, 3, 4], "y": [1.1, 2.9, 5.2, 6.8, 9.1]}, None),
 ]
 
 

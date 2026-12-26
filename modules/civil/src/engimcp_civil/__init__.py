@@ -6,6 +6,7 @@ from engimcp_sdk import Discipline, EngineeringModule, ModuleManifest, ToolSpec
 
 from . import beams as b
 from . import members as m
+from . import quantities as q
 
 TOOLS = (
     ToolSpec("analyze_beam", "Beam analysis",
@@ -30,18 +31,25 @@ TOOLS = (
     ToolSpec("calculate_open_channel", "Open channel flow",
              "Normal depth or flow in a drain, canal or channel, with Manning's equation.",
              m.ChannelInput, m.ChannelResult, m.calculate_open_channel),
+    ToolSpec("calculate_concrete_quantities", "Concrete materials",
+             "Cement bags, sand, gravel and water for a slab, footing, column or beam, and the "
+             "cost with your prices.", q.ConcreteInput, q.ConcreteResult,
+             q.calculate_concrete_quantities),
+    ToolSpec("calculate_block_wall", "Block wall materials",
+             "Blocks, cement and sand for a wall, and the cost with your prices.",
+             q.BlockWallInput, q.BlockWallResult, q.calculate_block_wall),
 )
 
 
 class CivilModule(EngineeringModule):
     manifest = ModuleManifest(
         id="engimcp.civil", name="Civil and structural",
-        description="Beams, frames, trusses, sections, columns, concrete, foundations and "
-                    "channels.",
+        description="Beams, frames, trusses, sections, columns, concrete, foundations, "
+                    "channels, and materials for concrete and walls.",
         version="0.3.0", discipline=Discipline.CIVIL,
         validation="Structures are checked for equilibrium separately from the solver. The tests "
                    "compare results with published formulas.",
-        test_suites=("tests/unit/test_civil.py",),
+        test_suites=("tests/unit/test_civil.py", "tests/unit/test_quantities.py"),
         limitations=("Not a complete design-code check.", "Linear, static and two-dimensional."))
 
     def tools(self) -> Sequence[ToolSpec]:

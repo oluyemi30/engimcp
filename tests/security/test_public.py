@@ -40,7 +40,7 @@ def test_an_older_client_can_connect_without_signing_in(client: TestClient) -> N
                 clientInfo={"name": "test", "version": "1"})["result"]
     assert hello["serverInfo"]["name"] == "engimcp"
     names = {t["name"] for t in rpc(client, "tools/list")["result"]["tools"]}
-    assert len(names) == 7 + 10 + 7 + 8 + 5 + 3 + 1
+    assert len(names) == 9 + 10 + 4 + 9 + 8 + 5 + 3 + 1
     assert not {n for n in names if "openbench" in n or "kicad" in n
                 or n in ("inspect_execution", "generate_part")}
 

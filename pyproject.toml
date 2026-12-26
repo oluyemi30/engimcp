@@ -11,6 +11,7 @@ dependencies = [
   "engimcp-hub",
   "engimcp-mathematics",
   "engimcp-electronics",
+  "engimcp-electrical",
   "engimcp-civil",
   "engimcp-mechanical",
   "engimcp-fluids",
@@ -39,6 +40,7 @@ engimcp-api = { workspace = true }
 engimcp-hub = { workspace = true }
 engimcp-mathematics = { workspace = true }
 engimcp-electronics = { workspace = true }
+engimcp-electrical = { workspace = true }
 engimcp-civil = { workspace = true }
 engimcp-mechanical = { workspace = true }
 engimcp-fluids = { workspace = true }

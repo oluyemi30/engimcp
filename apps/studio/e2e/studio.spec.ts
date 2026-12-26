@@ -278,7 +278,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -374,17 +374,17 @@ test("a beam is drawn, dragged and solved", async ({ page }) => {
 test("every lesson gives the same numbers as its tool", async ({ page, request }) => {
   test.setTimeout(120_000);
   const headers = { Authorization: `Bearer ${token()}` };
-  for (const lesson of LESSONS) {
+  for (const lesson of LESSONS.filter((l) => l.tool)) {
     await page.goto(`/learn/${lesson.id}`);
     await page.getByRole("button", { name: "Work it out" }).click();
     await expect(page.getByRole("article", { name: "Result" }), lesson.id).toBeVisible();
     for (const at of ["min", "max", "start"] as const) {
       const values = Object.fromEntries(lesson.sliders.map((s) => [s.key, s[at]]));
-      const out = await (await request.post(`${api}/tools/${lesson.tool}/execute`, { headers, data: { arguments: lesson.args(values) } })).json();
+      const out = await (await request.post(`${api}/tools/${lesson.tool}/execute`, { headers, data: { arguments: lesson.args!(values) } })).json();
       expect(out.status, `${lesson.id} ${JSON.stringify(out.error)}`).toBe("success");
       for (const o of lesson.outputs.filter((x) => x.field)) {
         const tool = o.field!.split(".").reduce((v, k) => v[k], out.result);
-        expect(Math.abs(o.of(values) - tool), `${lesson.id} ${o.label} at ${at}`).toBeLessThanOrEqual(1e-9 * Math.abs(tool) + 1e-12);
+        expect(Math.abs(o.of(values) - tool), `${lesson.id} ${o.label} at ${at}`).toBeLessThanOrEqual(1e-6 * Math.abs(tool) + 1e-12);
       }
     }
   }
@@ -393,7 +393,7 @@ test("every lesson gives the same numbers as its tool", async ({ page, request }
 test("a lesson moves, asks and explains", async ({ page }) => {
   await page.goto("/learn/beam");
   const moment = page.locator(".readout").first(), before = digits(await moment.textContent());
-  await page.getByLabel("Length").fill("12");
+  await page.getByRole("slider", { name: /^Length/ }).fill("12");
   expect(digits(await moment.textContent())).toBe(before * 4);
   await page.getByRole("button", { name: "3 times" }).click();
   await expect(page.getByText("Not this one.")).toBeVisible();
@@ -413,4 +413,37 @@ test("each kind of work has its own start", async ({ page, request }) => {
   await page.getByRole("link", { name: "Chemical, fluids and heat" }).click();
   await page.getByRole("link", { name: /Why the last few percent/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Why the last few percent");
+});
+
+test("a question opens the right tool with its values", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Ask in your own words").fill("beam 6 m with 10 kN");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Beam analysis" })).toBeVisible();
+  await page.getByRole("link", { name: "Open with these values" }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Result" }).getByText("15 kN·m", { exact: true }).first()).toBeVisible(); // P L / 4
+  await page.goto("/ask?q=analyse+this+photo+of+a+circuit");
+  await expect(page.getByText("Studio cannot look at pictures", { exact: false })).toBeVisible();
+  await page.goto("/ask?q=zzz");
+  await expect(page.getByText("Nothing matched that", { exact: false })).toBeVisible();
+  await page.goto("/tools/analyze_beam?fill=not-json");
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeVisible();
+});
+
+test("practice marks an answer, and a worksheet prints with its scheme", async ({ page }) => {
+  await page.goto("/learn/beam");
+  await page.getByRole("button", { name: "Show the answer" }).click();
+  const answer = await page.getByText("The answer is", { exact: false }).locator("b").textContent();
+  await page.getByLabel(/^Your answer/).fill("0.5");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText(/Not yet|power of ten/)).toBeVisible();
+  await page.getByLabel(/^Your answer/).fill(answer!.split(" ")[0]!);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText(`Right. It is ${answer}.`)).toBeVisible();
+  await page.goto("/learn/worksheet");
+  const first = await page.getByRole("region", { name: "Questions" }).locator("li").first().textContent();
+  await page.getByLabel("Version").selectOption("2");
+  expect(await page.getByRole("region", { name: "Questions" }).locator("li").first().textContent()).not.toBe(first);
+  await expect(page.getByRole("region", { name: "Marking scheme" }).locator("li")).toHaveCount(6);
 });

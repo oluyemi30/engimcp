@@ -19,6 +19,7 @@ from engimcp_sdk import (
 )
 from pydantic import BaseModel, Field
 
+from . import data as d
 from .expressions import evaluate, names, parse, to_sympy
 
 Finite = Annotated[float, Field(allow_inf_nan=False)]
@@ -428,4 +429,10 @@ TOOLS = (
              "Determinant, inverse, transpose, rank, eigenvalues, product, or solve A X = B. "
              "Up to 50 by 50.",
              MatrixInput, MatrixResult, calculate_matrix),
+    ToolSpec("analyze_function", "Plot a function",
+             "Curve and slope of a function over a range, with its roots and turning points.",
+             d.FunctionInput, d.FunctionResult, d.analyze_function),
+    ToolSpec("analyze_data", "Analyse measurements",
+             "Fit a curve to laboratory data, find unusual points, and compare with theory.",
+             d.DataInput, d.DataResult, d.analyze_data),
 )

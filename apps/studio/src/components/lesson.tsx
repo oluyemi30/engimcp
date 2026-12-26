@@ -6,6 +6,7 @@ import { runTool } from "@/lib/actions";
 import { quantity } from "@/lib/format";
 import { type Lesson as Data, LESSONS } from "@/lib/lessons";
 import type { ToolResult } from "@/lib/types";
+import { Practice } from "./practice";
 import { ResultSheet } from "./result-sheet";
 
 const W = 560, H = 240;
@@ -48,8 +49,9 @@ export function Lesson({ id, projectId }: { id: string; projectId: string }) {
   const lesson = LESSONS.find((l) => l.id === id)!;
   const [values, setValues] = useState<Record<string, number>>(() => Object.fromEntries(lesson.sliders.map((s) => [s.key, s.start])));
   const [result, setResult] = useState<ToolResult | null>(null), [problem, setProblem] = useState(""), [busy, start] = useTransition();
-  const check = () => start(async () => {
-    const reply = await runTool(lesson.tool, lesson.args(values), projectId).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
+  const { tool, args } = lesson;
+  const check = () => tool && args && start(async () => {
+    const reply = await runTool(tool, args(values), projectId).catch(() => ({ ok: false as const, message: "Studio lost its connection. Try again." }));
     setProblem(reply.ok ? "" : reply.message); setResult(reply.ok ? reply.data : null);
   });
   return (
@@ -66,15 +68,16 @@ export function Lesson({ id, projectId }: { id: string; projectId: string }) {
         </div>
         <p className="max-w-prose">{lesson.notice}</p>
       </section>
-      <section className="space-y-4">
+      {tool && <section className="space-y-4">
         <h2>Worked example</h2>
         <p className="max-w-prose">Run the real tool with the numbers you chose, and read each step of its working.</p>
         <div className="flex flex-wrap gap-3"><button type="button" className="button button-primary" disabled={busy} onClick={check}>{busy ? "Running" : "Work it out"}</button>{lesson.board && <Link href={lesson.board[0]} className="button">{lesson.board[1]}</Link>}</div>
         {problem && <p role="alert" className="text-red">{problem}</p>}
         {result && <ResultSheet data={result} working />}
-      </section>
+      </section>}
       <section className="space-y-4"><h2>Check yourself</h2><Quiz lesson={lesson} /></section>
-      <p><Link href={`/tools/${lesson.tool}`} className="text-blue underline">Open the full tool</Link></p>
+      <section className="space-y-4"><h2>Practice</h2><Practice lesson={lesson} /></section>
+      {tool && <p><Link href={`/tools/${tool}`} className="text-blue underline">Open the full tool</Link></p>}
     </div>
   );
 }

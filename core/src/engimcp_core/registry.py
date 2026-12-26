@@ -21,6 +21,7 @@ GROUP = "engimcp.modules"
 FIRST_PARTY = {
     "engimcp-mathematics:engimcp.mathematics",
     "engimcp-electronics:engimcp.electronics",
+    "engimcp-electrical:engimcp.electrical",
     "engimcp-civil:engimcp.civil",
     "engimcp-mechanical:engimcp.mechanical",
     "engimcp-fluids:engimcp.fluids",

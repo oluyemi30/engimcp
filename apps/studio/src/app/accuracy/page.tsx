@@ -28,7 +28,7 @@ export default function Accuracy() {
       </div>
       <section className="space-y-3">
         <h2>Against published answers</h2>
-        <div tabIndex={0} role="region" aria-label="Comparisons" className="panel overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Comparisons" className="panel relative overflow-x-auto">
           <table className="w-full">
             <thead className="text-soft"><tr>{["Problem", "Published", "EngiMCP", ""].map((h, i) => <th key={i} scope="col" className="py-2 pr-5 font-normal">{h || <span className="sr-only">Agrees</span>}</th>)}</tr></thead>
             {fields.map((f) => (
@@ -45,7 +45,7 @@ export default function Accuracy() {
       <section className="space-y-3">
         <h2>Which code each tool follows</h2>
         <p className="max-w-prose">Most tools use general theory. Check your local design code before you build anything.</p>
-        <div tabIndex={0} role="region" aria-label="Design codes" className="panel overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Design codes" className="panel relative overflow-x-auto">
           <table className="w-full">
             <thead className="text-soft"><tr>{["Tool", "Follows", "Does not check"].map((h) => <th key={h} scope="col" className="py-2 pr-5 font-normal">{h}</th>)}</tr></thead>
             <tbody>{CODES.map(([tool, name, code, not]) => <tr key={tool} className="border-t border-line"><td className="py-2 pr-5"><Link href={`/tools/${tool}`}>{name}</Link></td><td className="py-2 pr-5">{code}</td><td className="py-2">{not}</td></tr>)}</tbody>

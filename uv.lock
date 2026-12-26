@@ -22,6 +22,7 @@ members = [
     "engimcp-control",
     "engimcp-core",
     "engimcp-design",
+    "engimcp-electrical",
     "engimcp-electronics",
     "engimcp-embedded",
     "engimcp-fluids",
@@ -685,6 +686,7 @@ dependencies = [
     { name = "engimcp-control" },
     { name = "engimcp-core" },
     { name = "engimcp-design" },
+    { name = "engimcp-electrical" },
     { name = "engimcp-electronics" },
     { name = "engimcp-embedded" },
     { name = "engimcp-fluids" },
@@ -701,6 +703,7 @@ requires-dist = [
     { name = "engimcp-control", editable = "modules/control" },
     { name = "engimcp-core", editable = "core" },
     { name = "engimcp-design", editable = "modules/design" },
+    { name = "engimcp-electrical", editable = "modules/electrical" },
     { name = "engimcp-electronics", editable = "modules/electronics" },
     { name = "engimcp-embedded", editable = "modules/embedded" },
     { name = "engimcp-fluids", editable = "modules/fluids" },
@@ -807,6 +810,17 @@ requires-dist = [
     { name = "manifold3d", specifier = ">=3" },
     { name = "numpy", specifier = ">=2" },
 ]
+
+[[package]]
+name = "engimcp-electrical"
+version = "0.3.0"
+source = { editable = "modules/electrical" }
+dependencies = [
+    { name = "engimcp-sdk" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "engimcp-sdk", editable = "packages/engineering-sdk" }]
 
 [[package]]
 name = "engimcp-electronics"
@@ -977,6 +991,7 @@ dependencies = [
     { name = "engimcp-control" },
     { name = "engimcp-core" },
     { name = "engimcp-design" },
+    { name = "engimcp-electrical" },
     { name = "engimcp-electronics" },
     { name = "engimcp-embedded" },
     { name = "engimcp-fluids" },
@@ -1008,6 +1023,7 @@ requires-dist = [
     { name = "engimcp-control", editable = "modules/control" },
     { name = "engimcp-core", editable = "core" },
     { name = "engimcp-design", editable = "modules/design" },
+    { name = "engimcp-electrical", editable = "modules/electrical" },
     { name = "engimcp-electronics", editable = "modules/electronics" },
     { name = "engimcp-embedded", editable = "modules/embedded" },
     { name = "engimcp-fluids", editable = "modules/fluids" },

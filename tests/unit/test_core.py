@@ -70,7 +70,7 @@ def discover(*entries: Any, trusted: tuple[str, ...] = ("acme:acme.test", "acme:
 def test_first_party_modules_are_found(platform: Platform) -> None:
     assert {r.id for r in platform.registry.ready()} == {
         f"engimcp.{n}" for n in ("mathematics", "electronics", "civil", "mechanical", "fluids",
-                                "control", "design", "embedded", "openbench")}
+                                "control", "design", "embedded", "openbench", "electrical")}
 
 
 def test_a_broken_module_does_not_stop_the_others() -> None:
