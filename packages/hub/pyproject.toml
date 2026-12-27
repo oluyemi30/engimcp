@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://engimcp.vercel.app/hub/"
+Homepage = "https://www.engimcp.space/hub/"
 Repository = "https://github.com/oluyemi30/engimcp"
 Issues = "https://github.com/oluyemi30/engimcp/issues"
 

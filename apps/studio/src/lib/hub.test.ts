@@ -32,9 +32,9 @@ describe("settings for AI clients", () => {
     expect(setup(mongo, "desktop").note).toContain("plain text");
   });
   it("covers remote servers, and says when a client cannot use one", () => {
-    expect(setup(hosted, "code").command).toBe("claude mcp add --scope user --transport http demo https://engimcp.vercel.app/mcp");
-    expect(JSON.parse(setup(hosted, "vscode").file!.text)).toEqual({ servers: { demo: { type: "http", url: "https://engimcp.vercel.app/mcp" } } });
-    expect(setup(hosted, "desktop").command).toBe("https://engimcp.vercel.app/mcp");
+    expect(setup(hosted, "code").command).toBe("claude mcp add --scope user --transport http demo https://www.engimcp.space/mcp");
+    expect(JSON.parse(setup(hosted, "vscode").file!.text)).toEqual({ servers: { demo: { type: "http", url: "https://www.engimcp.space/mcp" } } });
+    expect(setup(hosted, "desktop").command).toBe("https://www.engimcp.space/mcp");
     expect(setup(folderWay, "claude").steps).toBeNull();
     const token = get("context7").connect[1]!;
     expect(setup(token, "claude").steps).toBeNull();
@@ -42,7 +42,7 @@ describe("settings for AI clients", () => {
   });
   it("makes a Cursor link that holds the same settings", () => {
     const url = new URL(setup(hosted, "cursor").link!.url);
-    expect(JSON.parse(atob(url.searchParams.get("config")!))).toEqual({ url: "https://engimcp.vercel.app/mcp" });
+    expect(JSON.parse(atob(url.searchParams.get("config")!))).toEqual({ url: "https://www.engimcp.space/mcp" });
     expect(setup(folderWay, "cursor").link).toBeUndefined();
   });
   it("works for every listing and never shows a real-looking key", () => {

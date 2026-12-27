@@ -1,6 +1,6 @@
 # EngiMCP: Engineering Without Boundaries
 
-[Website](https://engimcp.vercel.app) | [Quick start](#quick-start) | [Roadmap](docs/roadmap.md) | [Contributing](CONTRIBUTING.md) | [Apache 2.0](LICENSE)
+[Website](https://www.engimcp.space) | [Quick start](#quick-start) | [Roadmap](docs/roadmap.md) | [Contributing](CONTRIBUTING.md) | [Apache 2.0](LICENSE)
 
 EngiMCP is an open-source engineering infrastructure platform that connects AI assistants with
 engineering software, calculations, simulations and hardware through a modular MCP ecosystem.
@@ -41,7 +41,7 @@ workspace that runs on your computer.
 
 ## Find other MCP servers
 
-The [MCP Hub](https://engimcp.vercel.app/hub/) lists servers for CAD, electronics, robotics and software
+The [MCP Hub](https://www.engimcp.space/hub/) lists servers for CAD, electronics, robotics and software
 work, says what each can reach, and gives the settings for your AI client. EngiMCP Studio has the same
 list, and can also test a connection. Community servers are marked "Not reviewed" until a maintainer has
 read their code. [Submit one](docs/modules/publishing.md), or read about
@@ -60,9 +60,9 @@ The hosted server has 49 calculation tools, ngspice included. There is no accoun
 
 1. In Claude, open [Customize > Connectors](https://claude.ai/customize/connectors) and choose
    **Add custom connector**.
-2. Name it EngiMCP and enter `https://engimcp.vercel.app/mcp`. Leave the sign-in fields empty.
+2. Name it EngiMCP and enter `https://www.engimcp.space/mcp`. Leave the sign-in fields empty.
 
-For Claude Code: `claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp`
+For Claude Code: `claude mcp add --transport http engimcp https://www.engimcp.space/mcp`
 
 The server does not save what you send, but requests do pass through its hosting provider. Run
 EngiMCP on your own computer for confidential work, projects, history, schematics and KiCad export.

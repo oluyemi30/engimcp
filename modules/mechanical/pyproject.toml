@@ -13,7 +13,7 @@ dependencies = [
 "engimcp.mechanical" = "engimcp_mechanical:module"
 
 [project.urls]
-Homepage = "https://engimcp.vercel.app"
+Homepage = "https://www.engimcp.space"
 Repository = "https://github.com/oluyemi30/engimcp"
 Issues = "https://github.com/oluyemi30/engimcp/issues"
 

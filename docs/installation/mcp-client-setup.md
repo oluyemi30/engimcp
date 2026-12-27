@@ -2,11 +2,11 @@
 
 ## The hosted server
 
-Use `https://engimcp.vercel.app/mcp` as a remote MCP server (streamable HTTP, no sign-in).
+Use `https://www.engimcp.space/mcp` as a remote MCP server (streamable HTTP, no sign-in).
 
 - **Claude:** Customize > Connectors > Add custom connector. On Team and Enterprise plans an owner
   adds it first.
-- **Claude Code:** `claude mcp add --transport http engimcp https://engimcp.vercel.app/mcp`
+- **Claude Code:** `claude mcp add --transport http engimcp https://www.engimcp.space/mcp`
 
 It has every tool that needs neither files nor OpenBench. It saves no inputs or results, and has limits on
 request size and rate. It is a free service without an uptime promise.
@@ -43,6 +43,6 @@ There is one token and no user accounts, so anyone who has it can use everything
 
 ## Other servers, and other clients
 
-The [MCP Hub](https://engimcp.vercel.app/hub/) makes settings for Claude, Claude Desktop, Claude Code,
+The [MCP Hub](https://www.engimcp.space/hub/) makes settings for Claude, Claude Desktop, Claude Code,
 Cursor, VS Code and Codex. Each uses its own file and its own way to keep a key out of that file, so do
 not copy settings from one client to another.

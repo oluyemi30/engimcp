@@ -3,7 +3,7 @@
 | | On your computer | Hosted |
 | --- | --- | --- |
 | Tools | All of them | Calculations only |
-| Transport | stdio, and HTTP on this computer | Streamable HTTP at `https://engimcp.vercel.app/mcp` |
+| Transport | stdio, and HTTP on this computer | Streamable HTTP at `https://www.engimcp.space/mcp` |
 | Projects, history, files | Yes, in `~/.engimcp` | No |
 | Engineering programs, boards, your files | Yes | Never. A cloud server cannot reach your computer |
 | Sign-in | A token on this computer | None. It has no private data to protect |

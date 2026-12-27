@@ -7,7 +7,7 @@ const { createServer } = require("node:net");
 const { homedir } = require("node:os");
 const { delimiter, join } = require("node:path");
 
-const WEBSITE = "https://engimcp.vercel.app";
+const WEBSITE = "https://www.engimcp.space";
 const windows = process.platform === "win32";
 const resources = app.isPackaged ? process.resourcesPath : join(__dirname, "../out");
 const python = windows ? join(resources, "engine", "python.exe") : join(resources, "engine", "bin", "python3.13");

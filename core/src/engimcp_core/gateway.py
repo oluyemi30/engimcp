@@ -22,7 +22,7 @@ INSTRUCTIONS = """EngiMCP provides engineering tools that return structured resu
 - 'provenance.origin' says if a result was calculated, generated, simulated or inspected.
 - 'physically_verified' is always false: never describe a design as tested on hardware.
 - If the status is 'approval_required', tell the user. Only a person can approve it."""
-WEBSITE = "https://engimcp.vercel.app"
+WEBSITE = "https://www.engimcp.space"
 
 _BUILT_IN = [
     types.Tool(

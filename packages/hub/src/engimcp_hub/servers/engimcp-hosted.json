@@ -31,7 +31,7 @@
   "connect": [
     {
       "type": "http",
-      "url": "https://engimcp.vercel.app/mcp"
+      "url": "https://www.engimcp.space/mcp"
     }
   ],
   "tools": [
