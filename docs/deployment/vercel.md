@@ -1,10 +1,10 @@
 # The website on Vercel
 
 The project `engimcp` serves https://www.engimcp.space from `apps/site`: a static Vite build with two
+pages, `/` and `/hub/`. Settings are in `apps/site/vercel.json`. There are no environment variables.
 
 The address without `www` forwards to it, and https://engimcp.vercel.app keeps working. Give people the `www`
 MCP address: some MCP clients do not follow a forward.
-pages, `/` and `/hub/`. Settings are in `apps/site/vercel.json`. There are no environment variables.
 
 The build also reads `packages/hub/src/engimcp_hub/servers` and `apps/studio/src/lib/hub.ts`, so files
 outside the root folder must stay available to it, which is Vercel's default.
