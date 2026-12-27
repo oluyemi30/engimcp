@@ -1,5 +1,19 @@
 # Changelog
 
+## Not released yet
+
+### Added
+
+- CAD files in Studio: opens STEP, IGES, BREP, STL, OBJ, 3MF and DXF on this computer, without sending
+  them anywhere. It shows size, surface area, volume, mass, centre of mass, parts and layers, the
+  diameter of a round face, distances, and a cut through the inside. For a closed shape in a DXF it
+  gives area, cutting length and second moments of area. Saves STL, OBJ and SVG.
+- "Measure it" on every 3D model that a tool makes.
+
+### Fixed
+
+- The Hub listing of the hosted server gives the current number of tools.
+
 ## Desktop app 0.4.0, December 2026
 
 ### Added

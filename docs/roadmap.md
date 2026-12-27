@@ -19,7 +19,7 @@ Next, in this order:
    more moving simulations.
 1. **Workflows**: more of them, use from AI clients, and a register of which clause and edition each
    tool follows.
-2. **Design**: any shape with build123d, and STEP files.
+2. **Design**: any shape with build123d, saving STEP files, DWG, and a tool that lets an AI measure a CAD file. Opening and measuring CAD files in Studio is done.
 3. **Electronics**: AC analysis, and KiCad rule checks through `kicad-cli`.
 4. **Simulation**: finite elements for solids, then flow.
 5. **Electrical power**: load flow with pandapower.

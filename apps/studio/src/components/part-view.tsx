@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type * as THREE_ from "three";
 import { useEffect, useRef, useState } from "react";
 
@@ -75,6 +76,7 @@ export function PartView({ id, filename }: { id: string; filename: string }) {
         <span className="number font-medium">{size || "Opening the part"}</span>
         <span className="flex flex-wrap gap-2">
           {(["solid", "drawing"] as const).map((name) => <button key={name} type="button" disabled={!size} aria-pressed={look === name} onClick={() => pick(name)} className="button aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">{name === "solid" ? "Solid" : "Drawing"}</button>)}
+          <Link href={`/cad?file=${encodeURIComponent(id)}&name=${encodeURIComponent(filename)}`} className="button">Measure it</Link>
           <button type="button" className="button" disabled={!size} aria-label="Turn left" onClick={() => stage.current?.turn(-Math.PI / 8)}>←</button>
           <button type="button" className="button" disabled={!size} aria-label="Turn right" onClick={() => stage.current?.turn(Math.PI / 8)}>→</button>
         </span>

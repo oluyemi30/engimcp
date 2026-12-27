@@ -23,5 +23,10 @@ project, product or place.
 three.js, https://github.com/mrdoob/three.js, MIT License
   Draws the 3D pictures in EngiMCP Studio and on the website.
 
+occt-import-js, https://github.com/kovacsv/occt-import-js, and Open CASCADE Technology,
+https://dev.opencascade.org, GNU Lesser General Public License 2.1, Open CASCADE with its exception
+  Reads STEP, IGES and BREP files in EngiMCP Studio. It is an unchanged, separate file in the "occt"
+  folder of Studio, next to its licenses, so that you can replace it.
+
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.

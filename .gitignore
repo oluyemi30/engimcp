@@ -23,3 +23,5 @@ playwright-report/
 .engimcp/
 *.log
 .DS_Store
+# Copied from npm by scripts/occt.mjs
+apps/studio/public/occt/

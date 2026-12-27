@@ -13,6 +13,7 @@ tests cover it. A page alone does not count.
 | Finding the right tool | Ask, with fixed rules. In an AI app, the AI chooses the tools |
 | Learning | Lessons with sliders, quizzes, practice with hints, worksheets with a marking scheme, formulas in plain words |
 | Measurements | Curve fits, unusual points, comparison with theory |
+| Opening CAD files | STEP, IGES, BREP, STL, OBJ, 3MF and DXF: view, cut, measure, mass, parts and layers. In Studio only, compared with CadQuery and ezdxf in the tests. No editing, DWG, tolerances or hidden-line drawings |
 | Design files | Plates, flanges, brackets and gears as STL and DXF. Schematics through OpenBench, with KiCad export |
 | Firmware | Inspect, check and compile PlatformIO projects. No flashing |
 | MCP | Tool schemas, resources, prompts, approval, history, a hosted server, the Hub, and modules that plug in |

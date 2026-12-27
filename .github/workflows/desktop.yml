@@ -38,6 +38,7 @@ jobs:
             apps/desktop/dist/*.exe
             apps/desktop/dist/smoke.png
             apps/desktop/dist/dashboard.png
+            apps/desktop/dist/cad.png
           if-no-files-found: error
   release:
     needs: build

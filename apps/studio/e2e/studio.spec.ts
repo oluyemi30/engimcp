@@ -281,7 +281,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/cad", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -555,4 +555,51 @@ test("the moving simulations agree with the tools", async ({ page, request }) =>
   await page.goto("/lab/arm");
   await page.getByRole("button", { name: /^Target/ }).press("ArrowRight");
   await expect(page.getByText("310 mm across, 250 mm up")).toBeVisible();
+});
+
+const files = join(__dirname, "files"), facts = JSON.parse(readFileSync(join(files, "facts.json"), "utf8")) as { bracket: { volume: number } };
+test("a STEP file is opened, looked at, cut, measured and saved, and never sent anywhere", async ({ page }) => {
+  const sent: string[] = []; page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+  await page.goto("/cad");
+  await page.getByRole("button", { name: "Bearing bracket (STEP)" }).click();
+  const facts3d = page.getByRole("region", { name: "Measurements" }), view = page.getByRole("img", { name: /3D view of bearing-bracket.step, 140 by 80 by/ });
+  await expect(view).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
+  expect(Math.abs(digits(await facts3d.getByText(/cm³/).first().textContent()) - facts.bracket.volume / 1000)).toBeLessThan(0.1);
+  await expect(facts3d.getByText(/^2.085 kg$/)).toBeVisible();
+  await facts3d.getByLabel("Material").selectOption("Aluminium"); await expect(facts3d.getByText(/^717\.\d+ g$/)).toBeVisible();
+  const box = (await view.boundingBox())!; await page.mouse.click(box.x + box.width * 0.46, box.y + box.height * 0.42);
+  await expect(facts3d.getByText("Round", { exact: true })).toBeVisible(); await expect(facts3d.getByText(/^40 mm$/)).toBeVisible();
+  const before = await view.screenshot(); await page.getByLabel("Cut it open").selectOption("0"); await expect(page.getByLabel(/^Where/)).toBeVisible(); expect((await view.screenshot()).equals(before)).toBe(false);
+  await page.getByLabel("Cut it open").selectOption("");
+  await page.getByRole("button", { name: "Measure a distance" }).click(); await view.scrollIntoViewIfNeeded(); const now = (await view.boundingBox())!; for (const at of [0.4, 0.55]) await page.mouse.click(now.x + now.width * at, now.y + now.height * 0.62);
+  await expect(page.getByText(/The distance is/)).toBeVisible();
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "STL" }).click()]); expect(saved.suggestedFilename()).toBe("bearing-bracket.stl");
+  await page.getByLabel("CAD file").setInputFiles(await saved.path().then((path) => ({ name: "again.stl", mimeType: "model/stl", buffer: readFileSync(path) })));
+  await expect(page.getByRole("img", { name: /3D view of again.stl/ })).toBeVisible(); expect(Math.abs(digits(await facts3d.getByText(/cm³/).first().textContent()) - facts.bracket.volume / 1000)).toBeLessThan(0.1);
+  await page.getByLabel(/does not say its unit/).selectOption("in"); await expect(page.getByRole("img", { name: /3D view of again.stl, 3,556 by/ })).toBeVisible();
+  expect(sent).toEqual([]);
+});
+
+test("IGES, 3MF and an assembly open", async ({ page }) => {
+  await page.goto("/cad"); const input = page.getByLabel("CAD file"), panel = page.getByRole("region", { name: "Measurements" });
+  for (const name of ["bracket.igs", "bracket.3mf"]) { await input.setInputFiles(join(files, name)); await expect(page.getByRole("img", { name: new RegExp(`3D view of ${name}, 140 by 80 by`) })).toBeVisible({ timeout: 60_000 }); expect(Math.abs(digits(await panel.getByText(/cm³/).first().textContent()) - facts.bracket.volume / 1000)).toBeLessThan(0.7); }
+  await input.setInputFiles(join(files, "assembly.step")); const parts = page.getByRole("region", { name: "Parts", exact: true }); await expect(parts.getByRole("heading")).toHaveText("2 parts", { timeout: 60_000 });
+  await parts.getByRole("button", { name: "Disc" }).click(); await expect(panel.getByRole("heading")).toHaveText("Disc"); await parts.getByLabel("Show Disc").uncheck(); await expect(panel.getByRole("heading")).toHaveText("assembly.step");
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+});
+
+test("a DXF drawing is measured, and files that cannot open say why", async ({ page }) => {
+  await page.goto("/cad"); await page.getByRole("button", { name: "Gasket (DXF)" }).click();
+  const view = page.getByRole("img", { name: "Drawing of gasket.dxf, 160 by 100 millimetres" }), panel = page.getByRole("region", { name: "Measurements" }); await expect(view).toBeVisible(); await expect(panel.getByText(/^813\.\d+ mm$/)).toBeVisible();
+  const box = (await view.boundingBox())!; await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.5); await expect(panel.getByText(/^12,73\d\.?\d* mm²$/)).toBeVisible(); await expect(panel.getByText("5", { exact: true })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByLabel("CUT").uncheck(); await expect(panel.getByText("0 mm", { exact: true })).toBeVisible();
+  const input = page.getByLabel("CAD file"), buffer = Buffer.from("not a cad file");
+  for (const [name, why] of [["house.dwg", /save it as DXF/], ["broken.step", /did not find a shape/], ["broken.stl", /cut short/], ["broken.3mf", /damaged/], ["broken.dxf", /not a DXF file/]] as const) { await input.setInputFiles({ name, mimeType: "", buffer }); await expect(page.getByRole("alert").filter({ hasText: why })).toBeVisible({ timeout: 30_000 }); }
+  await expect(panel.getByRole("heading")).toHaveText("gasket.dxf"); // the open file stays
+});
+
+test("a part that a tool made opens in the CAD page", async ({ page }) => {
+  await page.goto("/tools/generate_part"); await page.getByRole("button", { name: "Fill in an example" }).click(); await page.getByRole("button", { name: "Request approval" }).click(); await page.getByRole("button", { name: "Approve and run" }).click();
+  await page.getByRole("link", { name: "Measure it" }).click({ timeout: 30_000 }); await expect(page.getByRole("img", { name: /3D view of .*\.stl, 60 by 80 by 50/ })).toBeVisible({ timeout: 30_000 });
 });

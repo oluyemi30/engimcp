@@ -64,6 +64,12 @@ try {
   await page.getByRole("button", { name: "Run every step" }).click();
   await page.getByText("Bending strength is enough").waitFor({ timeout: 60_000 });
   console.log("Hub and workflow: ok");
+  await page.getByRole("link", { name: "CAD files", exact: true }).click();
+  await page.getByRole("button", { name: "Bearing bracket (STEP)" }).click();
+  await page.getByText("2.085 kg").waitFor({ timeout: 90_000 });
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: join(dist, "cad.png") });
+  console.log("STEP file: ok");
   await page.getByRole("link", { name: "Connect AI" }).click();
   await page.getByText("engimcp_cli.main").first().waitFor();
   await page.screenshot({ path: join(dist, "smoke.png") });

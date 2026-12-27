@@ -5,6 +5,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3000",
+    "prebuild": "node scripts/occt.mjs",
+    "predev": "node scripts/occt.mjs",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3000",
     "typecheck": "next typegen && tsc --noEmit",
@@ -19,6 +21,7 @@
     "@fontsource/barlow": "^6.0.0",
     "@fontsource/barlow-semi-condensed": "^6.0.0",
     "next": "^16.5.3",
+    "occt-import-js": "0.0.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",

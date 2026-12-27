@@ -26,6 +26,7 @@ const ALSO: Record<string, string> = {
   inspect_firmware_projects: "firmware arduino esp32 microcontroller code",
 };
 const CANNOT: [RegExp, string, string, string][] = [
+  [/\b(cad files?|dwg|dxf|iges|(step|stl|3mf|obj) (file|model)s?)\b/i, "Studio can open CAD files and measure them: STEP, IGES, STL, OBJ, 3MF and DXF. Save a DWG file as DXF first.", "/cad", "Open a CAD file"],
   [/\b(photo|picture|image|scan|this (engineering )?(diagram|drawing|schematic))\b/i, "Studio cannot look at pictures. That needs an AI. Connect EngiMCP to an AI app that can see images, and it will use these tools on what it reads.", "/connect", "Connect an AI app"],
   [/\b(pcb|circuit board)\b/i, "EngiMCP does not lay out circuit boards. It can make the schematic and hand it to KiCad, where the board is drawn.", "/tools/generate_openbench_schematic", "Make a schematic"],
   [/\b(finite element|fea|cfd|openfoam)\b/i, "EngiMCP has no finite element or flow solver yet. It covers beams, frames, shafts, vessels and pipes with formulas.", "/tools", "See the tools"],
