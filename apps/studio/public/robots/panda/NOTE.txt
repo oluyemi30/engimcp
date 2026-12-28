@@ -1,5 +1,6 @@
 This robot model comes from MuJoCo Menagerie, https://github.com/google-deepmind/mujoco_menagerie,
 folder franka_emika_panda, commit 0b8773ab17a2472e819ac366cd9f73d4df352435. Its licence is in LICENSE.
 
-EngiMCP changed it: the drawn meshes were joined and made simpler, a "grip" site was added between the
-fingers, the poses were left out, and the hand grips with up to 70 N, as in its data sheet. Masses, joints, arm motors and motor limits are unchanged.
+EngiMCP changed it: the drawn meshes were joined and made simpler, a "grip" site was added
+between the fingers, the poses were left out, and the hand grips with up to 70 N, as in its data sheet.
+Masses, joints, arm motors and motor limits are unchanged.

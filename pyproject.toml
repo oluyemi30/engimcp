@@ -73,6 +73,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S"]
 ignore = ["RUF001", "RUF002", "RUF003", "RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
+"apps/studio/scripts/*" = ["S101", "S314"]
 "tests/**" = ["S101", "S104", "S603", "S607"]
 "**/migrations/versions/*" = ["E501"]
 
