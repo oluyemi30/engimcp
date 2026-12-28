@@ -103,5 +103,15 @@ export const LESSONS: Lesson[] = [
     questions: [
       { ask: "The shoulder is at 90° and the elbow at 0°. Where is the hand?", options: ["Straight up", "Straight ahead", "Behind"], right: 0, why: "Both links point up, so it is 550 mm above the shoulder." },
       { ask: "How many elbow positions reach a point inside the arm's range?", options: ["One", "Two", "None"], right: 1, why: "The elbow can bend up or down, except when the arm is straight." }] },
+  { id: "torque", field: "Robotics", title: "Why a robot arm tires when it reaches out",
+    idea: ["Hold a full bottle close to your chest, then hold it out straight. It weighs the same, but your shoulder works much harder.", "A joint feels a turning effect called torque: the weight times the distance from the joint, measured along the floor. T = m g d. A robot's motor has a largest torque, so the same arm can lift less when it reaches further."],
+    sliders: [s("m", "Mass in the hand", "kg", 0.1, 5, 0.1, 1), s("d", "Distance from the shoulder", "m", 0.05, 1, 0.05, 0.4)],
+    outputs: [{ label: "Torque at the shoulder", rule: "T = m × 9.81 × d", unit: "N*m", of: (v) => n(v, "m") * 9.81 * n(v, "d") }],
+    curve: { along: "d", output: 0 }, notice: "This is only the load in the hand. The arm's own weight adds more, and on a small robot it is often the larger part. The Robot Lab shows both.",
+    board: ["/robot", "Try it in the Robot Lab"],
+    questions: [
+      { ask: "The arm holds 2 kg at 0.5 m. It pulls the load in to 0.25 m. What happens to the torque?", options: ["It halves", "It stays the same", "It doubles"], right: 0, why: "The weight is the same and the distance is half, so the turning effect is half." },
+      { ask: "Where is a load easiest for the shoulder to hold?", options: ["Straight out to the side", "Directly above or below the shoulder", "It makes no difference"], right: 1, why: "There the distance along the floor is zero, so the load has no turning effect on the shoulder." },
+      { ask: "A motor can give 20 N m. About how much can it hold at 1 m, if the arm weighs nothing?", options: ["20 kg", "2 kg", "200 g"], right: 1, why: "20 / (9.81 × 1) is about 2 kg. The weight of a real arm leaves less." }] },
 ];
 function rad(degrees: number) { return (degrees * Math.PI) / 180; }

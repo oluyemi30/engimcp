@@ -70,6 +70,12 @@ try {
   await page.waitForTimeout(3000);
   await page.screenshot({ path: join(dist, "cad.png") });
   console.log("STEP file: ok");
+  await page.getByRole("link", { name: "Robot Lab", exact: true }).click();
+  await page.locator("[data-state=ready]").waitFor({ timeout: 90_000 });
+  await page.getByRole("button", { name: "Stack it on the blue one" }).click();
+  await page.getByText("The orange block is on the blue one.").waitFor({ timeout: 180_000 });
+  await page.screenshot({ path: join(dist, "robot.png") });
+  console.log("Robot Lab: ok");
   await page.getByRole("link", { name: "Connect AI" }).click();
   await page.getByText("engimcp_cli.main").first().waitFor();
   await page.screenshot({ path: join(dist, "smoke.png") });

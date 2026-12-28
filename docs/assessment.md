@@ -9,6 +9,7 @@ tests cover it. A page alone does not count.
 | --- | --- |
 | Calculations | 49 tools for civil, mechanical, electrical, electronics, fluids, heat, chemical, control, robotics, aerospace and mathematics, with units, assumptions, warnings and checks. Most show their working |
 | Simulation | Circuits on a drawing board with ngspice, logic gates, flip-flops and counters, beams and frames, control loops, and moving gears, robot arm, PID, spring and thrown ball. Each says that it is ideal |
+| Robots | Robot Lab in Studio: SO-ARM100 and Franka Panda in MuJoCo, with joints, reach, picking up, stacking, motor loads and gravity. In the tests, each motor agrees with a separate sum of the weights. No own robots, no cameras, and no real robot is controlled |
 | Floor plans | Rectangular rooms on one floor, with doors and windows: DXF plan, four elevations, a 3D model without a roof, and areas |
 | Finding the right tool | Ask, with fixed rules. In an AI app, the AI chooses the tools |
 | Learning | Lessons with sliders, quizzes, practice with hints, worksheets with a marking scheme, formulas in plain words |
@@ -36,7 +37,7 @@ tests cover it. A page alone does not count.
 | --- | --- |
 | Reading photos, drawings and diagrams | It needs an AI model that can see. It works today only through an AI app that is connected to EngiMCP |
 | An assistant inside Studio | Left out on purpose for now. A free model on the person's own computer is the plan |
-| Finite elements, flow and robot simulation | CalculiX, OpenFOAM, Gazebo and MuJoCo are not connected |
+| Finite elements, flow and other robots | CalculiX, OpenFOAM and Gazebo are not connected, and the Robot Lab has two arms |
 | Circuit boards | KiCad does this. EngiMCP hands it the schematic |
 | Accounts and shared projects | Studio is for one person on one computer, so there is no data of other users to keep apart |
 

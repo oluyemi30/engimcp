@@ -33,6 +33,7 @@ Most calculations show their working: each formula, the numbers put in, and what
 - a page that opens and measures CAD files: STEP, IGES, BREP, STL, OBJ, 3MF and DXF. The files stay on your computer
 - boards for circuits, logic gates and flip-flops, beams and floor plans: draw, drag and run
 - moving simulations of gears, a robot arm, a PID controller, a spring and a thrown ball
+- a Robot Lab: two real robot arms in a physics engine, with gravity, grip and motor loads. It does not control a real robot
 - short lessons with sliders and practice problems, a formula library, and worksheets with a marking scheme
 - an accuracy page that compares the tools with published answers
 

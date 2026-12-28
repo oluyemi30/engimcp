@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 
 const GROUPS: [string, [string, string][]][] = [
   ["Engineering", [["/", "Dashboard"], ["/ask", "Ask"], ["/workflows", "Workflows"], ["/tools", "Tools"], ["/projects", "Projects"], ["/executions", "Executions"]]],
-  ["Design and simulate", [["/lab", "Simulations"], ["/circuit", "Circuits"], ["/logic", "Logic gates"], ["/beam", "Draw a beam"], ["/plan", "Floor plan"], ["/cad", "CAD files"], ["/firmware", "Firmware"]]],
+  ["Design and simulate", [["/lab", "Simulations"], ["/robot", "Robot Lab"], ["/circuit", "Circuits"], ["/logic", "Logic gates"], ["/beam", "Draw a beam"], ["/plan", "Floor plan"], ["/cad", "CAD files"], ["/firmware", "Firmware"]]],
   ["Learn", [["/learn", "Lessons"], ["/formulas", "Formulas"], ["/learn/worksheet", "Worksheets"], ["/accuracy", "Accuracy"]]],
   ["Connect", [["/hub", "MCP Hub"], ["/hub/connections", "My connections"], ["/connect", "Connect AI"]]],
   ["Set up", [["/modules", "Modules"]]],

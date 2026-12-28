@@ -1,5 +1,14 @@
 # Changelog
 
+## Not released yet
+
+### Added
+
+- Robot Lab in Studio: an SO-ARM100 and a Franka Panda in the MuJoCo physics engine, on this computer.
+  Move each joint or the hand, pick up and stack blocks, change their weight and surface, change
+  gravity, or switch the motors off. A graph compares each motor with the weight worked out by hand.
+- A lesson on why a robot arm tires when it reaches out.
+
 ## Desktop app 0.5.0, December 2026
 
 ### Added

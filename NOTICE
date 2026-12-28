@@ -28,5 +28,13 @@ https://dev.opencascade.org, GNU Lesser General Public License 2.1, Open CASCADE
   Reads STEP, IGES and BREP files in EngiMCP Studio. It is an unchanged, separate file in the "occt"
   folder of Studio, next to its licenses, so that you can replace it.
 
+MuJoCo, https://github.com/google-deepmind/mujoco, Apache License 2.0
+  Runs the physics of the Robot Lab in EngiMCP Studio. It is an unchanged file in the "mujoco" folder.
+
+MuJoCo Menagerie, https://github.com/google-deepmind/mujoco_menagerie
+  The robot models in the Robot Lab: SO-ARM100 by The Robot Studio and Franka Emika Panda, both Apache
+  License 2.0. EngiMCP made them smaller and changed some values. The note next to each says what. Their
+  names belong to their owners, who are not affiliated with EngiMCP.
+
 The Barlow typeface in EngiMCP Studio comes from the @fontsource/barlow package,
 SIL Open Font License 1.1.

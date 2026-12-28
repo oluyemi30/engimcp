@@ -281,7 +281,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/cad", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/cad", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw", "/robot", "/learn/torque"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -602,4 +602,19 @@ test("a DXF drawing is measured, and files that cannot open say why", async ({ p
 test("a part that a tool made opens in the CAD page", async ({ page }) => {
   await page.goto("/tools/generate_part"); await page.getByRole("button", { name: "Fill in an example" }).click(); await page.getByRole("button", { name: "Request approval" }).click(); await page.getByRole("button", { name: "Approve and run" }).click();
   await page.getByRole("link", { name: "Measure it" }).click({ timeout: 30_000 }); await expect(page.getByRole("img", { name: /3D view of .*\.stl, 60 by 80 by 50/ })).toBeVisible({ timeout: 30_000 });
+});
+
+test("a robot arm is moved, stacks and picks up a block, and falls without power", async ({ page }) => {
+  test.setTimeout(240_000); const problems: string[] = [], sent: string[] = []; page.on("pageerror", (e) => problems.push(e.message)); page.on("request", (r) => { if (r.method() !== "GET" || !/^(blob:|data:|http:\/\/(127\.0\.0\.1|localhost):)/.test(r.url())) sent.push(r.url()); });
+  await page.goto("/robot"); const says = page.locator("main p[role=status]"), load = page.getByRole("region", { name: "Load on a motor" });
+  await expect(page.getByRole("img", { name: "SO-ARM100 robot arm with three blocks on the floor" })).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
+  const turn = page.getByLabel(/^Base turn/); await turn.fill("30"); await expect(page.getByText(/^(29|30|31)°$/)).toBeVisible({ timeout: 30_000 }); await expect(load.getByRole("heading")).toHaveText("Load on the base turn motor");
+  await page.getByRole("button", { name: "Start again" }).click(); await page.getByRole("button", { name: "Stack it on the blue one" }).click();
+  await expect(says).toHaveText("The orange block is on the blue one.", { timeout: 90_000 });
+  await page.getByRole("button", { name: "Pick up the orange block" }).click(); await expect(says).toHaveText("The arm is holding the block.", { timeout: 90_000 }); await expect(load.getByText(/50 g × 9.81 × 0\.\d+ m/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the load on the shoulder motor" }).click(); await expect(load.getByText(/50 g × 9.81 × 0\.\d+ m/)).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByRole("button", { name: "Motors off" }).click(); await expect(says).toHaveText("The motors are off, so only gravity moves the arm."); await page.getByRole("button", { name: "Up", exact: true }).click(); await expect(says).toHaveText("Switch the motors on first.");
+  await page.getByRole("button", { name: /Franka Panda/ }).click(); await expect(page.getByRole("img", { name: /^Franka Panda/ })).toHaveAttribute("data-state", "ready", { timeout: 60_000 }); await expect(page.getByLabel(/^Forearm turn/)).toBeVisible();
+  expect(problems).toEqual([]); expect(sent).toEqual([]);
 });

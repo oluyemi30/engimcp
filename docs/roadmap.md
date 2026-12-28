@@ -23,7 +23,7 @@ Next, in this order:
 3. **Electronics**: AC analysis, and KiCad rule checks through `kicad-cli`.
 4. **Simulation**: finite elements for solids, then flow.
 5. **Electrical power**: load flow with pandapower.
-6. **Robotics**: ROS 2, then Gazebo.
+6. **Robotics**: more robots in the Robot Lab, then ROS 2 and Gazebo. The Robot Lab with two arms is done.
 7. **Embedded**: flashing. It will always need approval.
 8. **Hub**: reviews of community servers, and accounts if a hosted service is ever needed.
 9. **Platform**: signed installers, Mac and Linux downloads, automatic updates, user accounts, and packages

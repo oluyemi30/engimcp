@@ -23,5 +23,6 @@ playwright-report/
 .engimcp/
 *.log
 .DS_Store
-# Copied from npm by scripts/occt.mjs
+# Copied from npm by scripts/engines.mjs
 apps/studio/public/occt/
+apps/studio/public/mujoco/

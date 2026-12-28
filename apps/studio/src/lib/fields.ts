@@ -2,7 +2,7 @@
 export interface Field { id: string; name: string; about: string; glyph: string; tools: string[]; lessons: string[]; boards?: [string, string][]; workflows?: string[] }
 
 /** The symbol of each page that is not a tool. */
-export const BOARD_GLYPH: Record<string, string> = { "/beam": "analyze_beam", "/logic": "analyze_logic", "/circuit": "simulate_circuit", "/plan": "generate_floor_plan", "/cad": "generate_part", "/firmware": "generate_firmware", "/lab": "analyze_vibration", "/lab/gears": "calculate_gear_pair", "/lab/spring": "analyze_vibration", "/lab/throw": "calculate_expression", "/lab/arm": "calculate_arm_position", "/lab/pid": "analyze_control_system" };
+export const BOARD_GLYPH: Record<string, string> = { "/beam": "analyze_beam", "/logic": "analyze_logic", "/circuit": "simulate_circuit", "/plan": "generate_floor_plan", "/cad": "generate_part", "/firmware": "generate_firmware", "/lab": "analyze_vibration", "/lab/gears": "calculate_gear_pair", "/lab/spring": "analyze_vibration", "/lab/throw": "calculate_expression", "/lab/arm": "calculate_arm_position", "/robot": "calculate_arm_angles", "/lab/pid": "analyze_control_system" };
 
 export const FIELDS: Field[] = [
   { id: "civil", name: "Civil and structural", about: "Beams, frames, columns, concrete, footings and channels.", glyph: "analyze_beam", boards: [["/beam", "Draw a beam"]], workflows: ["concrete-beam"], lessons: ["beam"],
@@ -15,7 +15,7 @@ export const FIELDS: Field[] = [
     tools: ["analyze_logic", "simulate_logic", "calculate_resistor_value", "inspect_firmware_projects", "inspect_devices"] },
   { id: "chemical", name: "Chemical, fluids and heat", about: "Pipes, pumps, heat exchangers, walls, gases and reactors.", glyph: "calculate_reactor", lessons: ["pipe", "wall", "reactor"],
     tools: ["calculate_pipe_flow", "calculate_heat_exchanger", "calculate_wall_heat_loss", "calculate_reactor", "calculate_compressible_flow"] },
-  { id: "control", name: "Control and robotics", about: "Feedback, stability, and robot arms.", glyph: "calculate_arm_position", boards: [["/lab/arm", "Robot arm"], ["/lab/pid", "PID controller"], ["/lab/spring", "Mass on a spring"]], lessons: ["arm", "vibration"],
+  { id: "control", name: "Control and robotics", about: "Feedback, stability, and robot arms.", glyph: "calculate_arm_position", boards: [["/robot", "Robot Lab"], ["/lab/arm", "Robot arm"], ["/lab/pid", "PID controller"], ["/lab/spring", "Mass on a spring"]], lessons: ["arm", "torque", "vibration"],
     tools: ["analyze_control_system", "calculate_arm_position", "calculate_arm_angles", "analyze_vibration"] },
   { id: "aerospace", name: "Aerospace", about: "Fast air, shocks, light structures, fatigue and control.", glyph: "calculate_compressible_flow", lessons: ["beam", "vibration"],
     tools: ["calculate_compressible_flow", "calculate_fatigue", "analyze_frame", "calculate_stress_state", "analyze_control_system", "analyze_vibration"] },
