@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## Desktop app 0.6.0, December 2026
 
 ### Added
 
