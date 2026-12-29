@@ -5,6 +5,7 @@ import { SIMS } from "@/lib/lab";
 
 export const metadata: Metadata = { title: "Simulations" };
 const BOARDS = [
+  ["/design", "Design a part", "Build a 3D part in steps, and save it as STEP or STL.", "generate_part"],
   ["/robot", "Robot Lab", "Move a real robot arm with real weight, and pick up blocks.", "calculate_arm_angles"],
   ["/circuit", "Circuits", "Draw a circuit with diodes, transistors and op-amps, and run it.", "simulate_circuit"], ["/logic", "Logic gates", "Switches, gates, flip-flops, counters and a clock.", "analyze_logic"], ["/beam", "Beams", "Drag supports and loads, and see the beam bend.", "analyze_beam"],
 ];

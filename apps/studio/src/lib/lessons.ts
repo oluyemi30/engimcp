@@ -31,6 +31,16 @@ export const LESSONS: Lesson[] = [
     questions: [
       { ask: "The diameter doubles and the torque stays the same. What happens to the stress?", options: ["It halves", "It falls to a quarter", "It falls to an eighth"], right: 2, why: "The diameter is cubed: 2³ is 8." },
       { ask: "Where in a twisted solid shaft is the stress largest?", options: ["At the surface", "At the centre", "Halfway"], right: 0, why: "It grows evenly from zero at the centre to the surface. That is why hollow shafts save weight." }] },
+  { id: "hollow", field: "Mechanical", title: "Why a tube beats a rod",
+    idea: ["When a bar bends, the metal near its middle hardly works. The metal far from the middle does almost all of it, and its share grows with the distance squared.", "The second moment of area, I, measures how well a shape resists bending. For a tube, I = π (D⁴ − d⁴) / 64, where D is the outside diameter and d is the inside one. Taking metal from the middle makes a part much lighter, but only a little less stiff."],
+    sliders: [s("D", "Outside diameter", "mm", 20, 100, 5, 40), s("t", "Wall", "mm", 1, 10, 0.5, 4)],
+    outputs: [{ label: "Stiffness in bending, I", rule: "I = π (D⁴ − d⁴) / 64, with d = D − 2 t", unit: "m^4", of: (v) => (Math.PI * ((n(v, "D") / 1000) ** 4 - ((n(v, "D") - 2 * n(v, "t")) / 1000) ** 4)) / 64, field: "second_moment_strong_axis" }, { label: "Metal in the cross-section", rule: "A = π (D² − d²) / 4", unit: "m^2", of: (v) => (Math.PI * ((n(v, "D") / 1000) ** 2 - ((n(v, "D") - 2 * n(v, "t")) / 1000) ** 2)) / 4, field: "area" }],
+    curve: { along: "t", output: 0 }, notice: "Make the wall thicker and watch the curve flatten. The last millimetres are close to the middle, so they add weight and little stiffness.",
+    tool: "calculate_section_properties", args: (v) => ({ shape: "tube", depth: n(v, "D") / 1000, web_thickness: n(v, "t") / 1000 }), board: ["/design", "Hollow out a part of your own"],
+    questions: [
+      { ask: "A solid rod becomes twice as thick. How much stiffer is it in bending?", options: ["2 times", "8 times", "16 times"], right: 2, why: "I goes with the diameter to the fourth power, and 2 × 2 × 2 × 2 is 16." },
+      { ask: "You drill out the middle of a rod, up to half of its diameter. How much stiffness does it lose?", options: ["About 6%", "About 25%", "About 50%"], right: 0, why: "(1/2)⁴ is 1/16, or about 6%. It loses 25% of its weight." },
+      { ask: "Two parts use the same weight of steel. Which bends less?", options: ["A solid rod", "A wider tube", "They bend the same"], right: 1, why: "The tube holds its metal further from the middle. If its wall is very thin, though, it can buckle." }] },
   { id: "vibration", field: "Mechanical", title: "Why machines shake at one speed",
     idea: ["A mass on a spring likes to swing at its own rate, the natural frequency: f = √(k / m) / 2π. A stiffer spring is faster. A heavier mass is slower.", "If something pushes it at that same rate, each push adds to the last and the swing grows. This is resonance. Damping is what limits it."],
     sliders: [s("f", "Pushes each second", "Hz", 0.5, 8, 0.1, 2), s("c", "Damping", "N s/m", 10, 200, 10, 40)],

@@ -14,6 +14,7 @@ tests cover it. A page alone does not count.
 | Finding the right tool | Ask, with fixed rules. In an AI app, the AI chooses the tools |
 | Learning | Lessons with sliders, quizzes, practice with hints, worksheets with a marking scheme, formulas in plain words |
 | Measurements | Curve fits, unusual points, comparison with theory |
+| Designing parts | Design a part in Studio: shapes, outlines, spun shapes, holes, rounded and bevelled edges, hollow parts and mirror images, saved as STEP and STL. The tests compare volumes with hand calculations and read the STEP files back. One part at a time: no assemblies, drawings or strength checks |
 | Opening CAD files | STEP, IGES, BREP, STL, OBJ, 3MF and DXF: view, cut, measure, mass, parts and layers. In Studio only, compared with CadQuery and ezdxf in the tests. No editing, DWG, tolerances or hidden-line drawings |
 | Design files | Plates, flanges, brackets and gears as STL and DXF. Schematics through OpenBench, with KiCad export |
 | Firmware | Inspect, check and compile PlatformIO projects. No flashing |

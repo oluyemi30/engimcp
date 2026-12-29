@@ -30,6 +30,7 @@ Most calculations show their working: each formula, the numbers put in, and what
 
 - an Ask box that finds the right tool from a plain question and fills in the values. It uses fixed rules, not
   an AI, so it needs no key and costs nothing
+- a part designer: build a 3D part in steps, change any number later, and save it as STEP or STL
 - a page that opens and measures CAD files: STEP, IGES, BREP, STL, OBJ, 3MF and DXF. The files stay on your computer
 - boards for circuits, logic gates and flip-flops, beams and floor plans: draw, drag and run
 - moving simulations of gears, a robot arm, a PID controller, a spring and a thrown ball

@@ -26,3 +26,4 @@ playwright-report/
 # Copied from npm by scripts/engines.mjs
 apps/studio/public/occt/
 apps/studio/public/mujoco/
+apps/studio/public/occt-make/

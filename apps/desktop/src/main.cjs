@@ -2,7 +2,7 @@
 // Starts the EngiMCP engine and Studio on this computer, and shows Studio in a window.
 const { app, BrowserWindow, Menu, dialog, shell, utilityProcess } = require("electron");
 const { spawn } = require("node:child_process");
-const { existsSync, mkdirSync, createWriteStream, readFileSync } = require("node:fs");
+const { existsSync, mkdirSync, createWriteStream, readFileSync, writeFileSync } = require("node:fs");
 const { createServer } = require("node:net");
 const { homedir } = require("node:os");
 const { delimiter, join } = require("node:path");
@@ -17,9 +17,9 @@ const EXTRA_PATHS = windows ? ["C:\\Spice64\\bin", "C:\\Program Files\\Spice64\\
 
 let window = null, engine = null, studio = null, address = "", quitting = false, log = null;
 
-const freePort = () => new Promise((resolve, reject) => {
-  const server = createServer().once("error", reject);
-  server.listen(0, "127.0.0.1", () => { const { port } = server.address(); server.close(() => resolve(port)); });
+const freePort = (wish = 0) => new Promise((resolve, reject) => {
+  const server = createServer().once("error", (error) => (wish ? resolve(freePort()) : reject(error)));
+  server.listen(wish, "127.0.0.1", () => { const { port } = server.address(); server.close(() => resolve(port)); });
 });
 
 async function answers(url, check = () => true) {
@@ -61,7 +61,10 @@ async function start() {
     engine.on("exit", () => { engine = null; stopped("The engineering engine"); });
     await until(() => answers(`http://127.0.0.1:${port}/health`, (_, r) => r.ok), 90, () => engine);
   }
-  const view = await freePort();
+  // Studio keeps drafts in its window's storage, which belongs to one address, so the same port is used again when it is free.
+  const last = join(home, "studio-port"); let wish = 0; try { wish = Number(readFileSync(last, "utf8")); } catch { /* the first start */ }
+  const view = await freePort(Number.isInteger(wish) && wish > 1023 && wish < 65536 ? wish : 0);
+  try { writeFileSync(last, String(view)); } catch { /* only the drafts depend on it */ }
   studio = utilityProcess.fork(join(resources, "studio", "server.js"), [], {
     cwd: join(resources, "studio"), stdio: "pipe", serviceName: "EngiMCP Studio",
     env: {

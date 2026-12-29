@@ -6,25 +6,26 @@ import type { Part, Vec } from "@/lib/cad";
 
 export type Side = "3d" | "front" | "right" | "top";
 export interface Hit { part: number; triangle: number; at: Vec }
-export interface Look { drawing: boolean; hidden: ReadonlySet<number>; chosen: number | null; face: [number, number] | null; cut: { axis: 0 | 1 | 2; at: number } | null; marks: Vec[] }
+export interface Look { drawing: boolean; hidden: ReadonlySet<number>; chosen: number | null; face: [number, number] | null; cut: { axis: 0 | 1 | 2; at: number } | null; marks: Vec[]; /** no line between the marks */ loose?: boolean }
 export interface CadStage { view(side: Side): void; turn(angle: number): void; zoom(by: number): void }
-interface Stage extends CadStage { look(l: Look): void; close(): void }
+interface Stage extends CadStage { look(l: Look): void; swap(parts: Part[], min: Vec, max: Vec): void; close(): void }
 
 const STEEL = "#c6ced5", BLUE = "#1b4fd8", ORANGE = "#ff6a3a";
 const TURNS: Record<Side, Vec> = { "3d": [0.8, 0.62, 1], front: [0, 0, 1], right: [1, 0, 0], top: [0, 1, 0.0001] };
 
 async function show(box: HTMLElement, parts: Part[], min: Vec, max: Vec, onHit: (hit: Hit | null) => void): Promise<Stage> {
   const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([import("three"), import("three/addons/controls/OrbitControls.js"), import("three/addons/environments/RoomEnvironment.js")]);
-  const middle = new THREE.Vector3(...min).add(new THREE.Vector3(...max)).multiplyScalar(0.5), reach = Math.max(new THREE.Vector3(...max).sub(new THREE.Vector3(...min)).length() / 2, 1e-6);
+  const centre = (a: Vec, b: Vec) => new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(0.5), long = (a: Vec, b: Vec) => Math.max(new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).length() / 2, 1e-6);
+  let middle = centre(min, max), reach = long(min, max);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.localClippingEnabled = true;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, reach / 100, reach * 100), room = new THREE.PMREMGenerator(renderer), light = room.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environment = light; const sun = new THREE.DirectionalLight("#fff6e8", 1.4); sun.position.set(-1, 2, 1.4); scene.add(sun);
   // The file has z up and may lie far from zero, so the model is moved to the middle first.
   const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
-  const knife = new THREE.Plane(), total = parts.reduce((n, p) => n + p.index.length / 3, 0), soft = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  const knife = new THREE.Plane(), soft = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   const inside = new THREE.MeshBasicMaterial({ color: ORANGE, side: THREE.BackSide, toneMapped: false, ...soft }), glow = new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, opacity: 0.55, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  const bodies = parts.map((p, i) => {
+  const build = (parts: Part[]) => { const total = parts.reduce((n, p) => n + p.index.length / 3, 0); return parts.map((p, i) => {
     const at = new Float32Array(p.positions.length); for (let k = 0; k < at.length; k += 3) { at[k] = p.positions[k]! - middle.x; at[k + 1] = p.positions[k + 1]! - middle.y; at[k + 2] = p.positions[k + 2]! - middle.z; }
     const shared = new THREE.BufferGeometry(); shared.setAttribute("position", new THREE.BufferAttribute(at, 3)); shared.setIndex(new THREE.BufferAttribute(p.index, 1));
     const flat = shared.toNonIndexed(); // each triangle keeps its own corners, so a flat face looks flat
@@ -34,9 +35,11 @@ async function show(box: HTMLElement, parts: Part[], min: Vec, max: Vec, onHit: 
     const body = new THREE.Mesh<THREE_.BufferGeometry, THREE_.Material>(flat, skin), back = new THREE.Mesh(flat, inside), edges = total <= 400_000 ? new THREE.LineSegments(new THREE.EdgesGeometry(shared, 24), ink) : null;
     body.userData.part = i; const group = new THREE.Group(); group.add(body, back); if (edges) group.add(edges); world.add(group); shared.dispose();
     return { group, body, back, edges, skin, sheet, ink, colour };
-  });
+  }); };
+  let bodies = build(parts);
+  const clear = () => { for (const b of bodies) { world.remove(b.group); b.body.geometry.dispose(); b.edges?.geometry.dispose(); b.skin.dispose(); b.sheet.dispose(); b.ink.dispose(); } };
   const lit = new THREE.Mesh(new THREE.BufferGeometry(), glow); lit.visible = false; world.add(lit);
-  const dot = new THREE.SphereGeometry(1, 16, 12), dotInk = new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false, depthTest: false }), dots = [0, 1].map(() => { const m = new THREE.Mesh(dot, dotInk); m.visible = false; m.renderOrder = 3; world.add(m); return m; });
+  const dot = new THREE.SphereGeometry(1, 16, 12), dotInk = new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false, depthTest: false }), dots: THREE_.Mesh[] = [], addDot = () => { const m = new THREE.Mesh(dot, dotInk); m.visible = false; m.renderOrder = 3; world.add(m); dots.push(m); };
   const tape = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: ORANGE, toneMapped: false, depthTest: false })); tape.visible = false; tape.renderOrder = 2; tape.frustumCulled = false; world.add(tape);
 
   const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = false; controls.minDistance = reach / 20; controls.maxDistance = reach * 40;
@@ -62,18 +65,24 @@ async function show(box: HTMLElement, parts: Part[], min: Vec, max: Vec, onHit: 
   return {
     view, turn(angle) { camera.position.sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle).add(controls.target); controls.update(); draw(); },
     zoom(by) { camera.position.sub(controls.target).multiplyScalar(by).clampLength(controls.minDistance, controls.maxDistance).add(controls.target); controls.update(); draw(); },
-    look({ drawing, hidden, chosen, face, cut, marks }) {
+    /** Shows a changed part from the same place, so that the picture does not jump. */
+    swap(parts, min, max) {
+      clear(); const next = centre(min, max), shift = next.clone().sub(middle).applyEuler(world.rotation).negate(); middle = next; reach = long(min, max); bodies = build(parts);
+      controls.target.add(shift); camera.position.add(shift); camera.near = reach / 100; camera.far = reach * 100; camera.updateProjectionMatrix(); controls.minDistance = reach / 20; controls.maxDistance = reach * 40; controls.update();
+    },
+    look({ drawing, hidden, chosen, face, cut, marks, loose }) {
       cutting = Boolean(cut);
       if (cut) { const n: Vec = [0, 0, 0]; n[cut.axis] = -1; knife.setFromNormalAndCoplanarPoint(new THREE.Vector3(...n), new THREE.Vector3(...middle.toArray().map((v, k) => (k === cut.axis ? cut.at - v : 0)) as Vec)); world.updateMatrixWorld(); knife.applyMatrix4(world.matrixWorld); }
       const planes = cut ? [knife] : null; inside.clippingPlanes = planes; glow.clippingPlanes = planes;
       bodies.forEach((b, i) => { b.group.visible = !hidden.has(i); b.body.material = drawing ? b.sheet : b.skin; b.back.visible = Boolean(cut); b.skin.color.copy(b.colour); b.skin.emissive.set(chosen === i && !face ? BLUE : "#000"); b.skin.emissiveIntensity = 0.35; b.skin.side = b.sheet.side = cut ? THREE.FrontSide : THREE.DoubleSide; b.sheet.color.set(chosen === i && !face ? "#cfdbfa" : "#fbfcfd"); b.ink.opacity = drawing ? 1 : 0.35; for (const m of [b.skin, b.sheet, b.ink]) { m.clippingPlanes = planes; m.needsUpdate = true; } });
       lit.visible = Boolean(face) && chosen !== null && !hidden.has(chosen);
       if (face && chosen !== null) { const from = bodies[chosen]!.body.geometry.getAttribute("position").array as Float32Array; lit.geometry.dispose(); lit.geometry = new THREE.BufferGeometry(); lit.geometry.setAttribute("position", new THREE.BufferAttribute(from.slice(face[0] * 9, (face[1] + 1) * 9), 3)); }
+      while (dots.length < marks.length) addDot();
       dots.forEach((d, i) => { const m = marks[i]; d.visible = Boolean(m); if (m) d.position.set(...m).sub(middle); });
-      tape.visible = marks.length === 2; if (marks.length === 2) { tape.geometry.dispose(); tape.geometry = new THREE.BufferGeometry().setFromPoints(marks.map((m) => new THREE.Vector3(...m).sub(middle))); }
+      tape.visible = marks.length === 2 && !loose; if (tape.visible) { tape.geometry.dispose(); tape.geometry = new THREE.BufferGeometry().setFromPoints(marks.map((m) => new THREE.Vector3(...m).sub(middle))); }
       draw();
     },
-    close() { watch.disconnect(); controls.dispose(); light.dispose(); room.dispose(); for (const b of bodies) { b.body.geometry.dispose(); b.edges?.geometry.dispose(); b.skin.dispose(); b.sheet.dispose(); b.ink.dispose(); } for (const m of [inside, glow, dotInk, tape.material as THREE_.Material]) m.dispose(); lit.geometry.dispose(); tape.geometry.dispose(); dot.dispose(); renderer.dispose(); canvas.remove(); },
+    close() { watch.disconnect(); controls.dispose(); light.dispose(); room.dispose(); clear(); for (const m of [inside, glow, dotInk, tape.material as THREE_.Material]) m.dispose(); lit.geometry.dispose(); tape.geometry.dispose(); dot.dispose(); renderer.dispose(); canvas.remove(); },
   };
 
   /** Round faces from a CAD file are shaded smoothly, and only within the face. */
@@ -84,14 +93,16 @@ async function show(box: HTMLElement, parts: Part[], min: Vec, max: Vec, onHit: 
   }
 }
 
-export function CadView({ parts, min, max, look, label, onHit, stageRef }: { parts: Part[]; min: Vec; max: Vec; look: Look; label: string; onHit: (hit: Hit | null) => void; stageRef: Ref<CadStage> }) {
+export function CadView({ parts, min, max, look, label, onHit, stageRef, steady = false }: { parts: Part[]; min: Vec; max: Vec; look: Look; label: string; onHit: (hit: Hit | null) => void; stageRef: Ref<CadStage>; /** keep the same view when the part changes */ steady?: boolean }) {
   const box = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), hit = useRef(onHit), now = useRef(look), [state, setState] = useState<"opening" | "ready" | "problem">("opening");
   useEffect(() => { hit.current = onHit; now.current = look; stage.current?.look(look); });
   useImperativeHandle(stageRef, () => ({ view: (s) => stage.current?.view(s), turn: (a) => stage.current?.turn(a), zoom: (b) => stage.current?.zoom(b) }), []);
+  const made = useRef({ parts, min, max }), first = steady ? "steady" : parts;
+  useEffect(() => { if (made.current.parts === parts) return; made.current = { parts, min, max }; if (steady && stage.current) { stage.current.swap(parts, min, max); stage.current.look(now.current); } }, [parts, min, max, steady]);
   useEffect(() => {
-    let gone = false;
-    show(box.current!, parts, min, max, (h) => hit.current(h)).then((made) => { if (gone) return made.close(); stage.current = made; made.look(now.current); setState("ready"); }, () => { if (!gone) setState("problem"); });
+    let gone = false; const { parts, min, max } = made.current;
+    show(box.current!, parts, min, max, (h) => hit.current(h)).then((s) => { if (gone) return s.close(); stage.current = s; if (made.current.parts !== parts) s.swap(made.current.parts, made.current.min, made.current.max); s.look(now.current); setState("ready"); }, () => { if (!gone) setState("problem"); });
     return () => { gone = true; stage.current?.close(); stage.current = null; };
-  }, [parts, min, max]);
+  }, [first]);
   return <div ref={box} role="img" aria-label={label} data-state={state} className="drawing-grid relative h-[26rem] overflow-hidden lg:h-[36rem]">{state === "problem" && <p className="p-4">The 3D view did not open, because this computer has no 3D graphics here. The measurements still work.</p>}</div>;
 }

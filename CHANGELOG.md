@@ -1,5 +1,19 @@
 # Changelog
 
+## Not released yet
+
+### Added
+
+- Design a part, in Studio: build a 3D part from steps with OpenCascade, on this computer. Shapes,
+  outlines, spun shapes, holes, rounded and bevelled edges, hollow parts and mirror images. Each step
+  can be changed later. The volume is exact. Parts save as STEP and STL, and designs as a file.
+- A lesson on why a tube beats a rod.
+
+### Changed
+
+- The desktop app opens Studio at the same local address each time when it can, so that a design is
+  still there after the app closes.
+
 ## Desktop app 0.6.0, December 2026
 
 ### Added

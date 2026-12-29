@@ -4,19 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCEPT, CadError, faceAt, measure, type Model, scaled, toObj, together, toStl, type Unit, UNITS, type Vec } from "@/lib/cad";
 import { boxOf, contains, type Drawing, lengthOf, type Point, type Shape, shapes, toSvg } from "@/lib/dxf";
 import { openCad } from "@/lib/open-cad";
+import { area, mass, MATERIALS, num, save, stem, volume } from "@/lib/solid";
 import { type CadStage, CadView, type Hit, type Look, type Side } from "./cad-view";
 import { DrawingView, type SheetStage } from "./drawing-view";
 
 interface Opened { name: string; model: Model | Drawing }
 let kept: Opened | null = null; // stays open while the person looks at another page
 const EXAMPLES = [["bearing-bracket.step", "Bearing bracket (STEP)"], ["gasket.dxf", "Gasket (DXF)"]] as const;
-const MATERIALS: [string, number][] = [["Steel", 7850], ["Stainless steel", 8000], ["Aluminium", 2700], ["Brass", 8500], ["Copper", 8960], ["Titanium", 4430], ["PLA plastic", 1240], ["ABS plastic", 1040], ["Concrete", 2400], ["Hardwood", 700]];
 const UNIT_WORDS: Record<Unit, string> = { mm: "millimetres", cm: "centimetres", m: "metres", in: "inches", ft: "feet" };
-
-const num = (v: number) => (v === 0 ? "0" : Math.abs(v) >= 1e7 || Math.abs(v) < 1e-3 ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString("en-GB", { maximumFractionDigits: 3 }));
-const area = (v: number) => (v >= 1e6 ? `${num(v / 1e6)} m²` : `${num(v)} mm²`), volume = (v: number) => (v >= 1e9 ? `${num(v / 1e9)} m³` : v >= 1e3 ? `${num(v / 1e3)} cm³` : `${num(v)} mm³`), mass = (kg: number) => (kg >= 1 ? `${num(kg)} kg` : `${num(kg * 1000)} g`);
-const save = (name: string, data: BlobPart, type: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); };
-const stem = (name: string) => name.replace(/\.[^.]+$/, "");
 
 export function CadDesk({ artifact }: { artifact: { id: string; name: string } | null }) {
   const [opened, setOpened] = useState<Opened | null>(artifact ? null : kept), [busy, setBusy] = useState(""), [problem, setProblem] = useState(""), [over, setOver] = useState(false);

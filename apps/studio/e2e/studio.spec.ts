@@ -281,7 +281,7 @@ test("the token never reaches the browser, and other host names are refused", as
   expect((await request.get("/", { headers: { Host: "evil.example" } })).status()).toBe(421);
 });
 
-for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/cad", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw", "/robot", "/learn/torque"]) {
+for (const path of ["/", "/tools", "/tools/calculate_resistor_value", "/workflows", "/workflows/motor-shaft", "/projects", "/firmware", "/firmware/lamp", "/hub", "/hub?q=pcb", "/hub/platformio-community", "/hub/context7", "/hub/connections", "/hub/submit", "/modules", "/executions", "/connect", "/logic", "/beam", "/learn", "/learn/vibration", "/learn/logic", "/fields/civil", "/fields/student", "/accuracy", "/ask", "/ask?q=beam+6+m+with+10+kN", "/ask?q=how+does+a+transistor+work", "/formulas", "/learn/worksheet", "/learn/transistor", "/tools/calculate_solar_system", "/circuit", "/plan", "/cad", "/lab", "/lab/gears", "/lab/arm", "/lab/pid", "/lab/spring", "/lab/throw", "/robot", "/learn/torque", "/design", "/learn/hollow"]) {
   for (const width of [390, 1280]) {
     test(`${path} is accessible and fits at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -617,4 +617,31 @@ test("a robot arm is moved, stacks and picks up a block, and falls without power
   await page.getByRole("button", { name: "Motors off" }).click(); await expect(says).toHaveText("The motors are off, so only gravity moves the arm."); await page.getByRole("button", { name: "Up", exact: true }).click(); await expect(says).toHaveText("Switch the motors on first.");
   await page.getByRole("button", { name: /Franka Panda/ }).click(); await expect(page.getByRole("img", { name: /^Franka Panda/ })).toHaveAttribute("data-state", "ready", { timeout: 60_000 }); await expect(page.getByLabel(/^Forearm turn/)).toBeVisible();
   expect(problems).toEqual([]); expect(sent).toEqual([]);
+});
+
+test("a part is designed in steps, changed, saved as STEP and opened again", async ({ page }) => {
+  test.setTimeout(180_000); const problems: string[] = [], sent: string[] = []; page.on("pageerror", (e) => problems.push(e.message)); page.on("request", (r) => { if (!/^(blob:|data:|http:\/\/(127\.0\.0\.1|localhost):)/.test(r.url())) sent.push(r.url()); });
+  await page.goto("/design"); const says = page.getByRole("status", { name: "Part" }), sizes = page.getByRole("region", { name: "Measurements" }), steps = page.getByRole("region", { name: "Steps" }), idle = () => expect(says).not.toHaveText(/Building|^$/, { timeout: 60_000 });
+  await expect(page.getByRole("img", { name: "3D view of Motor plate, 60 by 60 by 6 millimetres" })).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
+  await page.getByLabel("Start from").selectOption("new"); await page.getByLabel("Length in x, mm").fill("100"); await page.getByLabel("Length in y, mm").fill("50"); await page.getByLabel("Material").selectOption("Steel");
+  await expect(sizes.getByText("100 × 50 × 10 mm")).toBeVisible({ timeout: 30_000 }); await expect(sizes.getByText("50 cm³")).toBeVisible(); await expect(sizes.getByText("392.5 g")).toBeVisible();
+  await steps.getByRole("button", { name: "Hole", exact: true }).click(); await page.getByLabel("Diameter, mm").fill("20"); await expect(sizes.getByText("46.858 cm³")).toBeVisible({ timeout: 30_000 }); // 50 − π × 1² × 1
+  await steps.getByRole("button", { name: "Round edges" }).click(); await page.getByLabel("Radius, mm").fill("30"); await expect(steps.getByRole("alert")).toHaveText(/smaller/, { timeout: 30_000 }); await expect(says).toHaveText(/One step did not work/); await expect(page.getByRole("button", { name: "STEP", exact: true })).toBeDisabled();
+  await page.getByLabel("Radius, mm").fill("5"); await expect(steps.getByRole("alert")).toHaveCount(0, { timeout: 30_000 }); await expect(sizes.getByText("46.644 cm³")).toBeVisible(); // less (4 − π) × 0.25 × 1
+  await page.getByLabel("Which edges").selectOption("picked"); await expect(steps.getByRole("alert")).toHaveText("Click an edge in the picture."); await page.getByRole("button", { name: "Top", exact: true }).click();
+  const box = (await page.getByRole("img", { name: /^3D view of/ }).boundingBox())!; await page.mouse.click(box.x + box.width / 2 + 120, box.y + box.height / 2); await expect(page.getByText("1 chosen, shown as orange dots.")).toBeVisible(); await idle(); await expect(steps.getByRole("alert")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click(); await page.getByRole("button", { name: "Undo" }).click(); await expect(sizes.getByText("46.644 cm³")).toBeVisible({ timeout: 30_000 });
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  const file = page.waitForEvent("download"); await page.getByRole("button", { name: "STEP", exact: true }).click(); const step = await (await file).path(); expect((await file).suggestedFilename()).toBe("My part.step");
+  await page.reload(); await expect(sizes.getByText("46.644 cm³")).toBeVisible({ timeout: 60_000 }); // the design is still there
+  await page.goto("/cad"); await page.getByLabel("CAD file", { exact: true }).setInputFiles({ name: "My part.step", mimeType: "model/step", buffer: await (await import("node:fs/promises")).readFile(step) }); await expect(page.getByText("100 × 50 × 10 mm")).toBeVisible({ timeout: 60_000 });
+  expect(problems).toEqual([]); expect(sent).toEqual([]);
+});
+
+test("an outline is drawn with points, by mouse and by keyboard", async ({ page }) => {
+  test.setTimeout(120_000); await page.goto("/design"); await page.getByLabel("Start from").selectOption("new"); await page.getByLabel(/^Shape/).and(page.locator("select")).selectOption("outline"); const sizes = page.getByRole("region", { name: "Measurements" });
+  await expect(sizes.getByText("40 × 30 × 10 mm")).toBeVisible({ timeout: 60_000 }); await page.getByRole("button", { name: "Add a point after point 1" }).click(); await expect(page.getByRole("button", { name: /^Point 2, x 0, y -15/ })).toBeVisible();
+  await page.getByLabel("y", { exact: true }).fill("-25"); await expect(sizes.getByText("40 × 40 × 10 mm")).toBeVisible({ timeout: 30_000 });
+  const point = page.getByRole("button", { name: /^Point 1,/ }), at = (await point.boundingBox())!; await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await page.mouse.down(); await page.mouse.move(at.x + at.width / 2 - 20, at.y + at.height / 2, { steps: 4 }); await page.mouse.up(); await expect(sizes.getByText("40 × 40 × 10 mm")).toHaveCount(0, { timeout: 30_000 });
+  await point.focus(); await page.keyboard.press("Delete"); await expect(page.getByRole("button", { name: /^Point \d,/ })).toHaveCount(5);
 });
