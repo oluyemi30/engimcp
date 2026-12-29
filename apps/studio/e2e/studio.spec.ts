@@ -614,6 +614,7 @@ test("a robot arm is moved, stacks and picks up a block, and falls without power
   await page.getByRole("button", { name: "Pick up the orange block" }).click(); await expect(says).toHaveText("The arm is holding the block.", { timeout: 90_000 }); await expect(load.getByText(/50 g × 9.81 × 0\.\d+ m/)).toHaveCount(0);
   await page.getByRole("button", { name: "Show the load on the shoulder motor" }).click(); await expect(load.getByText(/50 g × 9.81 × 0\.\d+ m/)).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByLabel(/^Orange block/).press("End"); await page.getByLabel(/^Surface/).selectOption("2"); await expect(says).toHaveText("The block slipped out of the gripper.", { timeout: 60_000 }); // the message follows the block
   await page.getByRole("button", { name: "Motors off" }).click(); await expect(says).toHaveText("The motors are off, so only gravity moves the arm."); await page.getByRole("button", { name: "Up", exact: true }).click(); await expect(says).toHaveText("Switch the motors on first.");
   await page.getByRole("button", { name: /Franka Panda/ }).click(); await expect(page.getByRole("img", { name: /^Franka Panda/ })).toHaveAttribute("data-state", "ready", { timeout: 60_000 }); await expect(page.getByLabel(/^Forearm turn/)).toBeVisible();
   expect(problems).toEqual([]); expect(sent).toEqual([]);

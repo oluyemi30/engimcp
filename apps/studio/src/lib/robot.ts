@@ -23,6 +23,7 @@ export const ROBOTS: Robot[] = [
     files: stl("link0_off_white link0_black link0_white link0_c_hull link1_white link1_c_hull link2_white link2_c_hull link3_white link3_black link3_c_hull link4_white link4_black link4_c_hull link5_black link5_white link5_c0_hull link5_c1_hull link5_c2_hull link6_off_white link6_white link6_black link6_light_blue link6_green link6_c_hull link7_white link7_black link7_c_hull hand_off_white hand_black hand_white hand_c_hull left_finger_off_white left_finger_black right_finger_off_white right_finger_black finger_0_hull"),
   },
 ];
+export const HELD = "The arm is holding the block.", SLIPPED = "The block slipped out of the gripper.";
 export const PLACES: [string, number][] = [["Earth", 9.81], ["Mars", 3.73], ["the Moon", 1.62], ["Space, no gravity", 0]];
 export const GRIPS: [string, number][] = [["Rubber", 1], ["Wood", 0.5], ["Wet soap", 0.05]];
 export const BLOCKS = [{ name: "orange", rgba: "1 0.42 0.23 1" }, { name: "blue", rgba: "0.11 0.31 0.85 1" }, { name: "green", rgba: "0.1 0.55 0.33 1" }];
@@ -203,7 +204,7 @@ export class Rig {
     }
     this.outcome = null; this.goal = this.goal.map((_, i) => data.ctrl[i] as number);
     this.plan = { steps, from: [...from], trim: from.map((q, i) => (data.ctrl[i] as number) - q), start: data.time as number, done: () => {
-      const now = this.where(0).at; if (on === null) return this.holding() === name ? "The arm is holding the block." : "The block slipped out of the gripper.";
+      const now = this.where(0).at; if (on === null) return this.holding() === name ? HELD : SLIPPED;
       const under = this.where(on).at; return Math.abs(now[2] - under[2] - robot.block) < robot.block * 0.1 && Math.hypot(now[0] - under[0], now[1] - under[1]) < robot.block / 2 ? `The ${name} block is on the ${BLOCKS[on]!.name} one.` : "The block did not stay on top.";
     } };
     return null;

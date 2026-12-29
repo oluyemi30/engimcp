@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { MainModule } from "@mujoco/mujoco";
 import { useEffect, useRef, useState } from "react";
-import { GRIPS, PLACES, Rig, type Robot, ROBOTS, type State, type V3 } from "@/lib/robot";
+import { HELD, SLIPPED, GRIPS, PLACES, Rig, type Robot, ROBOTS, type State, type V3 } from "@/lib/robot";
 import type { RobotSide, RobotStage } from "./robot-view";
 
 const PRESSED = "button aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
@@ -58,7 +58,7 @@ function Bench({ robot }: { robot: Robot }) {
   const choose = (j: number) => { watch.current = j; trace.current = []; setPoints([]); setJoint(j); stage.current?.mark(j); };
   const nudge = (by: V3) => act((r) => { if (!r.powered) return "Switch the motors on first."; const k = robot.block * 0.5; return r.nudge(by.map((v) => v * k) as V3) ? null : "The arm cannot reach further that way."; });
   const s = state, now = s?.joints[joint], off = ready !== "ready", strained = s?.motors ? s.joints.findIndex((j) => Math.abs(j.torque) > j.limit * 0.98) : -1;
-  const status = ready === "problem" ? "" : off ? "Loading the physics engine and the robot." : s?.busy ?? (note || (strained >= 0 ? `The ${robot.joints[strained]!.label.toLowerCase()} motor is at its limit. It cannot push any harder.` : !s?.motors ? "The motors are off, so only gravity moves the arm." : s.holding ? `The gripper holds the ${s.holding} block with ${s.grip.toFixed(0)} N on each side.` : "Move a joint, or let the arm pick up the block."));
+  const status = ready === "problem" ? "" : off ? "Loading the physics engine and the robot." : s?.busy ?? ((note === HELD && s && !s.holding ? SLIPPED : note) || (strained >= 0 ? `The ${robot.joints[strained]!.label.toLowerCase()} motor is at its limit. It cannot push any harder.` : !s?.motors ? "The motors are off, so only gravity moves the arm." : s.holding ? `The gripper holds the ${s.holding} block with ${s.grip.toFixed(0)} N on each side.` : "Move a joint, or let the arm pick up the block."));
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="space-y-4">

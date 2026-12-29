@@ -14,6 +14,10 @@
 - The desktop app opens Studio at the same local address each time when it can, so that a design is
   still there after the app closes.
 
+### Fixed
+
+- The Robot Lab still said that the arm was holding the block after the block had slipped out.
+
 ## Desktop app 0.6.0, December 2026
 
 ### Added
