@@ -21,7 +21,8 @@ The footage on the website is computer-generated, with Google Gemini and Blender
 project, product or place.
 
 RayTracing, https://github.com/DCC-Lab/RayTracing, MIT License
-  Used only by the tests, to check the lens tool against separate code. It is not included in EngiMCP.
+  Its answers are written down in the tests, to check the lens tool against separate code. EngiMCP does
+  not include or install it.
 
 three.js, https://github.com/mrdoob/three.js, MIT License
   Draws the 3D pictures in EngiMCP Studio and on the website.

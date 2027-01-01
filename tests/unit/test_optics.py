@@ -1,7 +1,6 @@
 from typing import Any
 
 import pytest
-from raytracing import ImagingPath, Lens, Space
 
 from ..conftest import Run, refused, succeed
 
@@ -64,27 +63,25 @@ async def test_an_image_that_lands_on_the_next_lens(run: Run) -> None:
     assert out["magnification"] == pytest.approx(-0.5)
 
 
-@pytest.mark.parametrize(("u", "lenses"), [
-    (0.3, [(0, 0.1)]), (0.05, [(0, 0.1)]), (0.4, [(0, -0.15)]),
-    (0.3, [(0, 0.1), (0.05, 0.08)]), (0.3, [(0, 0.1), (0.4, 0.05)]),
-    (0.5, [(0, 0.05), (0.02, -0.04), (0.02, 0.05)]),
-    (0.012, [(0, 0.01), (0.16, 0.025)]),
+# Answers from RayTracing 1.4.7 (DCC-Lab, MIT), written down so that the tests do not install it:
+# ImagingPath().append(Space(d=...)) and Lens(f=...) for each part, then forwardConjugate().
+@pytest.mark.parametrize(("u", "lenses", "distance", "size"), [
+    (0.3, [(0, 0.1)], 0.15, -0.5),
+    (0.05, [(0, 0.1)], -0.1, 2.0),
+    (0.4, [(0, -0.15)], -0.10909090909090909, 0.2727272727272727),
+    (0.3, [(0, 0.1), (0.05, 0.08)], 0.04444444444444444, -0.2222222222222221),
+    (0.3, [(0, 0.1), (0.4, 0.05)], 0.0625, 0.125),
+    (0.5, [(0, 0.05), (0.02, -0.04), (0.02, 0.05)], 0.04285714285714286, -0.1428571428571429),
+    (0.012, [(0, 0.01), (0.16, 0.025)], 0.03333333333333333, 1.6666666666666679),
 ])
-async def test_agrees_with_the_raytracing_library(run: Run, u: float,
-                                                  lenses: list[tuple[float, float]]) -> None:
-    """RayTracing (DCC-Lab, MIT) is separate code, so a shared mistake is unlikely."""
-    path = ImagingPath()
-    path.append(Space(d=u))
-    for gap, f in lenses:
-        if gap:
-            path.append(Space(d=gap))
-        path.append(Lens(f=f))
-    distance, conjugate = path.forwardConjugate()
+async def test_agrees_with_the_raytracing_library(
+        run: Run, u: float, lenses: list[tuple[float, float]], distance: float,
+        size: float) -> None:
     more: list[dict[str, Any]] = [{"distance": g, "focal_length": f} for g, f in lenses[1:]]
     out = await succeed(run, "calculate_lens_image", focal_length=lenses[0][1], object_distance=u,
                         more_lenses=more)
     assert out["image_distance"] == pytest.approx(distance, rel=1e-9)
-    assert out["magnification"] == pytest.approx(conjugate.A, rel=1e-9)
+    assert out["magnification"] == pytest.approx(size, rel=1e-9)
 
 
 async def test_bad_input(run: Run) -> None:

@@ -7,7 +7,7 @@
 - Optics: `calculate_lens_image` finds where one or more thin lenses form an image, its size and which
   way up it is. It uses ray matrices and is checked lens by lens.
 - A lesson on how a lens makes a picture.
-- The tests compare the lens tool with RayTracing by DCC-Lab. It is used in tests only.
+- The tests compare the lens tool with answers from RayTracing by DCC-Lab.
 
 ## Desktop app 0.7.0, December 2026
 
