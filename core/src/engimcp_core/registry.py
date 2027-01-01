@@ -25,6 +25,7 @@ FIRST_PARTY = {
     "engimcp-civil:engimcp.civil",
     "engimcp-mechanical:engimcp.mechanical",
     "engimcp-fluids:engimcp.fluids",
+    "engimcp-optics:engimcp.optics",
     "engimcp-control:engimcp.control",
     "engimcp-design:engimcp.design",
     "engimcp-embedded:engimcp.embedded",

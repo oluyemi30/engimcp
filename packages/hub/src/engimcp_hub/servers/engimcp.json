@@ -27,7 +27,8 @@
     "pid",
     "firmware",
     "robotics",
-    "fluids"
+    "fluids",
+    "optics"
   ],
   "connect": [
     {
@@ -60,6 +61,7 @@
     "calculate_gear_pair",
     "calculate_heat_exchanger",
     "calculate_helical_spring",
+    "calculate_lens_image",
     "calculate_matrix",
     "calculate_numerical_integral",
     "calculate_numerical_root",

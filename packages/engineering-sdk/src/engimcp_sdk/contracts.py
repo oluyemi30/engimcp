@@ -29,6 +29,7 @@ class Discipline(StrEnum):
     ROBOTICS = "robotics"
     CIVIL = "civil"
     FLUIDS = "fluids"
+    OPTICS = "optics"
     CONTROL = "control"
     DESIGN = "design"
     CHEMICAL = "chemical"

@@ -11,7 +11,7 @@ const find = (q: string) => ask(q, tools as unknown as Tool[]);
 it.each([
   ["Explain Kirchhoff's laws", "analyze_circuit"], ["Simulate an AND gate", "analyze_logic"], ["Calculate the concrete required for a slab", "calculate_concrete_quantities"],
   ["Analyse a mechanical shaft", "calculate_shaft"], ["Calculate solar panel requirements", "calculate_solar_system"], ["Teach me Boolean algebra from scratch", "analyze_logic"],
-  ["how do I size a cable for my workshop", "calculate_cable"], ["water pump for a pipe", "calculate_pipe_flow"], ["roof truss", "analyze_frame"], ["plot sin(x)", "analyze_function"],
+  ["how do I size a cable for my workshop", "calculate_cable"], ["water pump for a pipe", "calculate_pipe_flow"], ["where does a lens form an image", "calculate_lens_image"], ["roof truss", "analyze_frame"], ["plot sin(x)", "analyze_function"],
   ["fit my lab results", "analyze_data"], ["PID tuning", "analyze_control_system"], ["how many blocks for a wall", "calculate_block_wall"], ["design a simple robotic arm", "calculate_arm_position"],
   ["convert psi to bar", "convert_units"], ["Generate a building floor plan", "generate_floor_plan"], ["simulate a JK flip-flop", "simulate_logic"], ["op-amp amplifier", "simulate_circuit"], ["heat lost through insulation", "calculate_wall_heat_loss"], ["gear ratio for a gearbox", "calculate_gear_pair"],
 ])("%s", (question, tool) => expect(find(question).tool?.name).toBe(tool));

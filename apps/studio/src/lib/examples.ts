@@ -51,6 +51,7 @@ export const EXAMPLES: Record<string, Record<string, unknown>> = {
   calculate_bolt: { size: "M12", property_class: "8.8", tension_per_bolt: "10 kN" },
   calculate_pressure_vessel: { inner_diameter: "500 mm", wall_thickness: "8 mm", pressure: "20 bar", yield_strength: "250 MPa" },
   analyze_vibration: { mass: "10 kg", stiffness: "4000 N/m", damping: "20 N*s/m", initial_displacement: "10 mm", force_amplitude: "50 N", force_frequency: "2.8 Hz" },
+  calculate_lens_image: { focal_length: "100 mm", object_distance: "300 mm", object_height: "20 mm" },
   calculate_pipe_flow: { flow_rate: "10 L/s", diameter: "100 mm", length: "200 m", fittings_loss: 4, rise: "12 m" },
   calculate_wall_heat_loss: { inside_temperature: "20 degC", outside_temperature: "2 degC", area: "20 m^2", layers: [{ name: "Brick", thickness: "100 mm", conductivity: 0.77 }, { name: "Insulation", thickness: "100 mm", conductivity: 0.035 }, { name: "Block", thickness: "100 mm", conductivity: 0.5 }] },
   calculate_heat_exchanger: { hot_inlet: "100 degC", hot_outlet: "60 degC", cold_inlet: "20 degC", cold_outlet: "50 degC", heat_duty: "50 kW", overall_coefficient: 800 },

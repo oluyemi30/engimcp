@@ -94,6 +94,10 @@ CASES: list[tuple[str, dict[str, Any], str | None]] = [
                              **aim}, "outlet_concentration")
       for r in ("batch", "stirred_tank", "plug_flow") for o in (1, 2)
       for aim in ({"conversion": 0.8}, {"residence_time": 600})),
+    ("calculate_lens_image", {"focal_length": 0.1, "object_distance": 0.3}, "image_distance"),
+    ("calculate_lens_image", {"focal_length": -0.1, "object_distance": 0.3}, "magnification"),
+    ("calculate_lens_image", {"focal_length": 0.1, "object_distance": 0.3, "more_lenses": [
+        {"distance": 0.05, "focal_length": 0.08}]}, "image_distance"),
     ("calculate_arm_angles", {"first_link": 0.3, "second_link": 0.25, "x": 0.35, "y": 0.2},
      "distance"),
     ("calculate_solar_system", {"loads": [{"name": "Lamp", "power": 10, "quantity": 6, "hours": 5},

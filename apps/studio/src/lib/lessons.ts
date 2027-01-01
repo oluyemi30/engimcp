@@ -95,6 +95,16 @@ export const LESSONS: Lesson[] = [
     questions: [
       { ask: "Which resists heat more?", options: ["100 mm of brick, k = 0.77", "50 mm of insulation, k = 0.035"], right: 1, why: "0.05 / 0.035 = 1.43, and 0.1 / 0.77 = 0.13. The insulation resists 11 times as much." },
       { ask: "It is 20 °C inside. Outside it falls from 10 °C to 0 °C. How does the heat loss change?", options: ["It doubles", "It stays the same", "It grows by a tenth"], right: 0, why: "The difference grows from 10 to 20 degrees." }] },
+  { id: "lens", field: "Optics", title: "How a lens makes a picture",
+    idea: ["Light spreads out from every point of an object. A lens that is thicker in the middle bends it back, so that it meets again at one point on the other side. Put a screen there and you see a picture, upside down.", "Where it meets depends on the focal length f and on how far away the object is, u: 1/v = 1/f − 1/u, where v is the distance from the lens to the picture. The picture is v / u times the size of the object."],
+    sliders: [s("u", "Object to lens", "mm", 120, 1000, 10, 300), s("f", "Focal length", "mm", 30, 100, 5, 100)],
+    outputs: [{ label: "Lens to picture", rule: "v = 1 / (1/f − 1/u)", unit: "m", of: (v) => 1 / (1000 / n(v, "f") - 1000 / n(v, "u")), field: "image_distance" }, { label: "Size compared with the object (minus means upside down)", rule: "m = −v / u", unit: "", of: (v) => -n(v, "f") / (n(v, "u") - n(v, "f")), field: "magnification" }],
+    curve: { along: "u", output: 0 }, notice: "Set the focal length to 100 mm and the object to 200 mm. The picture is also 200 mm away and the same size. Move the object closer and the picture races away and grows. That is how a projector works.",
+    tool: "calculate_lens_image", args: (v) => ({ focal_length: n(v, "f") / 1000, object_distance: n(v, "u") / 1000 }),
+    questions: [
+      { ask: "An object is very far away, such as the Moon. Where does the lens form its picture?", options: ["At the focal length", "At twice the focal length", "Nowhere"], right: 0, why: "1/u is almost zero, so v is almost equal to f." },
+      { ask: "A 50 mm lens has an object 100 mm away. How large is the picture?", options: ["Half the size", "The same size", "Twice the size"], right: 1, why: "1/v = 1/50 − 1/100, so v = 100 mm, and v / u = 1." },
+      { ask: "You hold a magnifying glass closer to a page than its focal length. What do you see?", options: ["A small picture, upside down", "A large picture, the right way up", "No picture"], right: 1, why: "The light still spreads after the lens, so it only seems to come from a larger page behind it. A screen cannot catch this picture." }] },
   { id: "reactor", field: "Chemical", title: "Why the last few percent cost the most",
     idea: ["In a stirred tank the feed is mixed at once with what has already reacted. The whole tank is as weak as its outlet, so the reaction is slow.", "For a first-order reaction the time needed is t = X / (k (1 − X)). As the conversion X nears 1, the bottom of the fraction nears zero and the tank becomes huge."],
     sliders: [s("X", "Conversion", "%", 10, 98, 1, 80), s("k", "Rate constant", "per minute", 0.1, 1, 0.1, 0.3)],

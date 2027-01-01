@@ -29,7 +29,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from mcp.server.transport_security import TransportSecuritySettings
 
 MODULES = {f"engimcp.{name}" for name in ("mathematics", "electronics", "electrical", "civil",
-                                          "mechanical", "fluids", "control")}
+                                          "mechanical", "fluids", "optics", "control")}
 ALLOWED = {Permission.COMPUTE, Permission.ENGINE_RUN}
 MAX_BODY = 256 << 10
 MAX_ACTIVE = 24

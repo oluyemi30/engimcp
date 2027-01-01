@@ -15,6 +15,7 @@ engineering software, calculations, simulations and hardware through a modular M
 | Civil and structural | Beams, plane frames and trusses, sections, columns, concrete beams, footings, open channels, materials for concrete and block walls | Nothing extra |
 | Electrical power | Solar and battery systems, cable size and voltage drop, AC power and power factor, transformers | Nothing extra |
 | Mechanical | Stress, shafts, fatigue, springs, gears, bolts, pressure vessels, vibration | Nothing extra |
+| Optics | Image position, size and orientation for one or more thin lenses | Nothing extra |
 | Fluids, heat and process | Pipe flow, wall heat loss, heat exchangers, compressible flow, reactors | Nothing extra |
 | Control and robotics | Transfer functions with PID feedback, arm position and joint angles | Nothing extra |
 | Parts and floor plans | Plates, flanges, brackets and gears as STL and DXF files, and preliminary floor plans with elevations and a 3D model | Nothing extra. Not on the hosted server |

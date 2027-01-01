@@ -176,6 +176,28 @@
     "agrees": true
   },
   {
+    "field": "Optics",
+    "tool": "calculate_lens_image",
+    "title": "100 mm lens, object at 300 mm: image distance",
+    "source": "Thin lens equation: 1/v = 1/f - 1/u",
+    "unit": "m",
+    "published": 0.15,
+    "engimcp": 0.15,
+    "tolerance": 1e-06,
+    "agrees": true
+  },
+  {
+    "field": "Optics",
+    "tool": "calculate_lens_image",
+    "title": "Two lenses a small gap apart: focal length",
+    "source": "Gullstrand: f1 f2 / (f1 + f2 - d)",
+    "unit": "m",
+    "published": 0.038461538,
+    "engimcp": 0.038461538,
+    "tolerance": 1e-06,
+    "agrees": true
+  },
+  {
     "field": "Heat",
     "tool": "calculate_heat_exchanger",
     "title": "100 to 60 °C against 20 to 50 °C: mean difference",

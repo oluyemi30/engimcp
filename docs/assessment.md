@@ -7,7 +7,7 @@ tests cover it. A page alone does not count.
 
 | Area | What there is |
 | --- | --- |
-| Calculations | 49 tools for civil, mechanical, electrical, electronics, fluids, heat, chemical, control, robotics, aerospace and mathematics, with units, assumptions, warnings and checks. Most show their working |
+| Calculations | 50 tools for civil, mechanical, electrical, electronics, optics, fluids, heat, chemical, control, robotics, aerospace and mathematics, with units, assumptions, warnings and checks. Most show their working |
 | Simulation | Circuits on a drawing board with ngspice, logic gates, flip-flops and counters, beams and frames, control loops, and moving gears, robot arm, PID, spring and thrown ball. Each says that it is ideal |
 | Robots | Robot Lab in Studio: SO-ARM100 and Franka Panda in MuJoCo, with joints, reach, picking up, stacking, motor loads and gravity. In the tests, each motor agrees with a separate sum of the weights. No own robots, no cameras, and no real robot is controlled |
 | Floor plans | Rectangular rooms on one floor, with doors and windows: DXF plan, four elevations, a 3D model without a roof, and areas |

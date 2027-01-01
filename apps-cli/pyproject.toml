@@ -13,6 +13,7 @@ dependencies = [
   "engimcp-civil",
   "engimcp-mechanical",
   "engimcp-fluids",
+  "engimcp-optics",
   "engimcp-control",
   "engimcp-design",
   "engimcp-embedded",
@@ -44,6 +45,7 @@ engimcp-electrical = { workspace = true }
 engimcp-civil = { workspace = true }
 engimcp-mechanical = { workspace = true }
 engimcp-fluids = { workspace = true }
+engimcp-optics = { workspace = true }
 engimcp-control = { workspace = true }
 engimcp-design = { workspace = true }
 engimcp-embedded = { workspace = true }

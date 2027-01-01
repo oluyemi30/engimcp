@@ -21,6 +21,6 @@ export const FIELDS: Field[] = [
     tools: ["calculate_compressible_flow", "calculate_fatigue", "analyze_frame", "calculate_stress_state", "analyze_control_system", "analyze_vibration"] },
   { id: "architecture", name: "Architecture and building", about: "Floor plans in 3D, quantities, heat loss, and solar for a house.", glyph: "generate_floor_plan", boards: [["/plan", "Floor plan"], ["/cad", "CAD files"], ["/beam", "Draw a beam"]], lessons: ["wall", "beam"],
     tools: ["generate_floor_plan", "calculate_concrete_quantities", "calculate_block_wall", "calculate_wall_heat_loss", "calculate_solar_system", "analyze_beam", "calculate_section_properties"] },
-  { id: "student", name: "Studying", about: "Short lessons, the maths tools, and the working behind every answer.", glyph: "calculate_symbolic", boards: [["/learn", "Lessons"], ["/formulas", "Formulas and ideas"], ["/lab", "Simulations"]], lessons: ["beam", "led", "logic", "pipe"],
-    tools: ["analyze_function", "analyze_data", "calculate_symbolic", "calculate_equation_solution", "calculate_matrix", "calculate_expression", "calculate_numerical_integral", "convert_units"] },
+  { id: "student", name: "Studying", about: "Short lessons, the maths tools, and the working behind every answer.", glyph: "calculate_symbolic", boards: [["/learn", "Lessons"], ["/formulas", "Formulas and ideas"], ["/lab", "Simulations"]], lessons: ["beam", "led", "logic", "pipe", "lens"],
+    tools: ["analyze_function", "analyze_data", "calculate_lens_image", "calculate_symbolic", "calculate_equation_solution", "calculate_matrix", "calculate_expression", "calculate_numerical_integral", "convert_units"] },
 ];
